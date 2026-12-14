@@ -120,6 +120,18 @@ class ReleasedDate(unittest.TestCase):
         self.assertEqual(out['releaseInfo'], '2024')
         self.assertEqual(out['imdbRating'], '7.8')
 
+    def test_first_seen_card_drops_future_candidates(self):
+        old = build.FS_CANDIDATES
+        build.FS_CANDIDATES = {'magellantv': [
+            {'id': 'tmdb:1', 'type': 'series', 'name': 'Released', 'first_seen': build.TODAY, 'popularity': 10, 'released': '2020-01-01T00:00:00.000Z'},
+            {'id': 'tmdb:3', 'type': 'series', 'name': 'Future', 'first_seen': build.TODAY, 'popularity': 30, 'released': '2099-01-01T00:00:00.000Z'},
+        ]}
+        try:
+            got = build.first_seen_card({'slug': 'streaming-magellantv-new', 'provider': 'magellantv'}, 10)
+        finally:
+            build.FS_CANDIDATES = old
+        self.assertEqual([m['id'] for m in got], ['tmdb:1'])
+
 
 if __name__ == '__main__':
     unittest.main()

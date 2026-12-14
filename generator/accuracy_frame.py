@@ -74,13 +74,14 @@ def card_rules(kind, card, media, spec):
     # a union card (#143) holds titles from its Popular, New and Top Rated parts: each title is judged by the loosest part
     # (lowest vote floor, no age floor when any part has none), so a 3-vote arrival is not "on the card but breaks its own rule"
     parts = (card.get('parts') or [card]) if card.get('kind') == 'union' else [card]
+    has_new = any(p.get('sort') == 'new' and p.get('provider') for p in parts)
     votes = min(floor(p) for p in parts)
     min_age = min(p.get('min_age_days', 0) for p in parts)
     d = spec['defaults']
     kw = {int(x) for x in str(d.get('without_keywords', '')).split('|') if x}
     if media == 'series':
         kw |= {int(x) for x in str(d.get('without_keywords_tv', '')).split('|') if x}
-    return {'min_votes': votes, 'min_age_days': min_age,
+    return {'min_votes': votes, 'min_age_days': min_age, 'has_new': has_new,
             'min_runtime': 40 if (media == 'movie' and card['sort'] in ('top', 'votes')) else 0,
             'depth': card.get('depth') or d['depth'][card['sort']], 'keywords_out': kw,
             'deny': {e['tmdb'] for e in d.get('deny', []) if e['type'] == media}}
@@ -121,7 +122,7 @@ def on_provider(f, card, media):
     return any(f['providers'].get(kd, set()) & ids for kd in str(p['with_watch_monetization_types']).split('|'))
 
 
-def rule_breaks(f, media, r, today):
+def rule_breaks(f, media, r, today, union_extra=False):
     """The card's own rules a title fails (empty list = the title may be on the card). Text = the rule in words."""
     out = []
     if not f['date'] or f['date'] > today:
@@ -133,10 +134,10 @@ def rule_breaks(f, media, r, today):
     if media == 'movie':
         if r['min_runtime'] and f['runtime'] < r['min_runtime']:
             out.append(f"runtime {f['runtime']} min, floor {r['min_runtime']}")
-        if not f['release_types'] & {4, 5, 6}:
+        if not (union_extra and r.get('has_new')) and not f['release_types'] & {4, 5, 6}:
             out.append('no digital / physical / TV release (release types 4|5|6)')
     else:
-        if f['status'] not in STATUS_OK:
+        if not (union_extra and r.get('has_new')) and f['status'] not in STATUS_OK:
             out.append(f"status {f['status']}")
         if f['genres'] & TV_GENRES_OUT:
             out.append('talk show / news (TV genre exclusion)')
@@ -161,7 +162,7 @@ def classify_missing(f, media, r, today, medium_count, rank):
 
 def classify_extra(f, media, card, r, today):
     """Label ONE sampled card title that does not meet the claim, or None when it does. -> (label, reason) | None."""
-    breaks = rule_breaks(f, media, r, today)
+    breaks = rule_breaks(f, media, r, today, union_extra=True)
     if breaks:
         return 'code bug', 'on the card but breaks its own rule: ' + '; '.join(breaks)
     if not on_provider(f, card, media):

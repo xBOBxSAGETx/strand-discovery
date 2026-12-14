@@ -700,8 +700,9 @@ def apply_corrections(card, metas, depth, dflt=None):
             skipped.append(f"correction skipped: {e.get('title') or tid} ({why})")
             continue
         m = preview(d, media)
-        twin = next((o for o in metas if o['type'] != media and (o.get('name') or '').casefold() == (m.get('name') or '').casefold()
-                     and o.get('releaseInfo') == m.get('releaseInfo')), None)
+        twin = None if (card['kind'] == 'franchise' and media == 'movie') else next(
+            (o for o in metas if o['type'] != media and (o.get('name') or '').casefold() == (m.get('name') or '').casefold()
+             and o.get('releaseInfo') == m.get('releaseInfo')), None)
         if twin:           # a TV film that Wikidata also lists as a movie: the shelf must not show one film twice
             skipped.append(f"correction skipped: {e.get('title') or tid} (same title and year already on the card as a {twin['type']})")
             continue
@@ -1184,7 +1185,9 @@ def first_seen_mode(card):
 def first_seen_card(card, depth):
     """New on X = titles first seen on the service within the window: the last RECENT_DAYS most popular first, then
     older ones newest first; no vote floor (arrivals are often obscure); movies and TV interleaved."""
-    c = sorted(FS_CANDIDATES[card['provider']], key=lambda m: recent_first_key(m['first_seen'], m['popularity']), reverse=True)
+    c = sorted((m for m in FS_CANDIDATES[card['provider']]
+                if not m.get('released') or m['released'][:10] <= TODAY),
+               key=lambda m: recent_first_key(m['first_seen'], m['popularity']), reverse=True)
     strip = lambda m: {k: v for k, v in m.items() if k not in ('first_seen', 'popularity')}
     for m in c:                                  # issue #129: the order key a hand-added title is placed by
         _new_keys[(card['slug'], m['type'], int(m['id'].split(':', 1)[1]))] = recent_first_key(m['first_seen'], m['popularity'])

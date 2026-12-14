@@ -1377,8 +1377,8 @@
       "source": "https://en.wikipedia.org/wiki/Atom_Man_vs._Superman",
       "wikidata": "Q4817223",
       "added": "2026-10-16",
-      "side": "add",
-      "why": "1950s superhero films"
+      "side": "keep",
+      "why": "TMDB tv/338321 returns 404 (deleted); movie:106358 is theatrical-only (release type 3)"
     },
     {
       "type": "movie",
