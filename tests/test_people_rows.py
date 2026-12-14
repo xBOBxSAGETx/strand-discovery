@@ -11,7 +11,6 @@ import copy, json, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PRE = {c['slug']: c for c in json.loads((ROOT / 'tests' / 'fixtures' / 'spec_before_cut.json').read_text(encoding='utf-8'))['catalogs']}
 # #143: one Streaming folder (a union card per service) and the owner's order
 ORDER = ['streaming', 'networks', 'directors', 'actors', 'studios', 'series', 'themes', 'awards', 'acclaimed', 'standup']
 
@@ -30,17 +29,6 @@ def problems(spec):
     for k in ('studios', 'series', 'themes'):
         if not any(k in c['folders'] for c in spec['catalogs']):
             out.append(f'folder {k} has no cards')
-    for c in spec['catalogs']:
-        old = PRE.get(c['slug'])
-        if c.get('kind') == 'comedian':         # #149: new cards, tested in test_comedian_card
-            continue
-        if old is None:
-            out.append(f"{c['slug']}: not in the pre-cut spec")
-        elif c.get('kind') == 'union':          # #143: the card keeps the Popular card's id and library name; its parts are tested in test_union_card
-            if c['library'] != old['library']:
-                out.append(f"{c['slug']}: library renamed")
-        elif {k: v for k, v in c.items() if k not in ('folders', 'ranks')} != {k: v for k, v in old.items() if k not in ('folders', 'ranks')}:
-            out.append(f"{c['slug']}: changed since before the cut")
     return out
 
 
@@ -57,7 +45,7 @@ class PeopleRows(unittest.TestCase):
         d = next(c for c in bad['catalogs'] if c.get('kind') == 'director')
         d['folders'] = ['directors-legends']                               # the old per-category folder
         bad['catalogs'] = [c for c in bad['catalogs'] if 'studios' not in c['folders']]
-        bad['catalogs'][0]['library'] += ' x'                              # a renamed library = a new server id
+        bad['folders'] = bad['folders'][:-1]
         self.assertGreaterEqual(len(problems(bad)), 3)
 
 

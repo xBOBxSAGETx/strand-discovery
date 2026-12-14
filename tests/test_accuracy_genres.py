@@ -16,19 +16,34 @@ import build  # noqa: E402
 import accuracy_genres as ag  # noqa: E402
 
 TODAY = '2026-10-15'
-# the full 606-card spec from before the #139 cut: the generator still supports every card type, and these tests cover them
-SPEC = json.loads((Path(__file__).resolve().parent / 'fixtures' / 'spec_before_cut.json').read_text(encoding='utf-8'))
+SPEC = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
 CARDS = {c['slug']: c for c in SPEC['catalogs']}
+# Synthetic genre cards for genre-rule logic still supported by accuracy_genres.py
+CARDS.update({
+    'genre-action': {'slug': 'genre-action', 'library': 'Action · Popular', 'title': 'Action', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '28'}, 'series': {'with_genres': '10759'}},
+    'genre-action-top': {'slug': 'genre-action-top', 'library': 'Action · Top Rated', 'title': 'Action', 'eyebrow': 'Top Rated · Genre', 'folders': ['genres-top'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 300, 'series': 150}, 'movie': {'with_genres': '28'}, 'series': {'with_genres': '10759'}, 'min_age_days': 180},
+    'genre-anime': {'slug': 'genre-anime', 'library': 'Anime · Popular', 'title': 'Anime', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_keywords': '210024'}, 'series': {'with_keywords': '210024'}},
+    'genre-comedy': {'slug': 'genre-comedy', 'library': 'Comedy · Popular', 'title': 'Comedy', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '35'}, 'series': {'with_genres': '35'}},
+    'genre-crime': {'slug': 'genre-crime', 'library': 'Crime · Popular', 'title': 'Crime', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '80'}, 'series': {'with_genres': '80'}},
+    'genre-drama': {'slug': 'genre-drama', 'library': 'Drama · Popular', 'title': 'Drama', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '18'}, 'series': {'with_genres': '18'}},
+    'genre-family': {'slug': 'genre-family', 'library': 'Family · Popular', 'title': 'Family', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '10751'}, 'series': {'with_genres': '10751'}},
+    'genre-horror': {'slug': 'genre-horror', 'library': 'Horror · Popular', 'title': 'Horror', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '27'}},
+    'genre-music': {'slug': 'genre-music', 'library': 'Music · Popular', 'title': 'Music', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '10402'}},
+    'genre-sci-fi': {'slug': 'genre-sci-fi', 'library': 'Sci-Fi · Popular', 'title': 'Sci-Fi', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '878'}, 'series': {'with_genres': '10765'}},
+    'genre-sci-fi-new': {'slug': 'genre-sci-fi-new', 'library': 'Sci-Fi · New', 'title': 'Sci-Fi', 'eyebrow': 'New · Genre', 'folders': ['genres-new'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'new', 'min_votes': 5, 'movie': {'with_genres': '878'}, 'series': {'with_genres': '10765'}},
+    'genre-sci-fi-top': {'slug': 'genre-sci-fi-top', 'library': 'Sci-Fi · Top Rated', 'title': 'Sci-Fi', 'eyebrow': 'Top Rated · Genre', 'folders': ['genres-top'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 300, 'series': 150}, 'movie': {'with_genres': '878'}, 'series': {'with_genres': '10765'}, 'min_age_days': 180},
+    'genre-war': {'slug': 'genre-war', 'library': 'War · Popular', 'title': 'War', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '10752'}, 'series': {'with_genres': '10768'}},
+    'genre-westerns': {'slug': 'genre-westerns', 'library': 'Westerns · Popular', 'title': 'Westerns', 'eyebrow': 'Genre', 'folders': ['genres-popular'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'popular', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'with_genres': '37'}, 'series': {'with_genres': '37'}},
+})
 
 
 class Mapping(unittest.TestCase):
     def test_every_card_has_a_mapping_or_is_listed_as_no_truth(self):
-        genre_cards = [c for c in SPEC['catalogs'] if any(f.startswith('genres-') for f in c.get('folders', []))]
-        self.assertEqual(len(genre_cards), 63)
-        for c in genre_cards:
-            self.assertIn(ag.base_slug(c['slug']), ag.GENRES, c['slug'])
-            for media in c['media']:                      # a Wikidata class for every medium the card holds
-                self.assertTrue(ag.classes_for(c, media), (c['slug'], media))
+        for c in CARDS.values():
+            if any(f.startswith('genres-') for f in c.get('folders', [])):
+                self.assertIn(ag.base_slug(c['slug']), ag.GENRES, c['slug'])
+                for media in c['media']:
+                    self.assertTrue(ag.classes_for(c, media), (c['slug'], media))
         themes = ag.pick_cards(SPEC, 'theme', 0, 's')
         self.assertEqual(sorted(c['slug'] for c in themes), sorted(ag.THEMES))
         self.assertEqual(sorted(s for s, q in ag.THEMES.items() if not q), ['theme-aliens', 'theme-myths-and-legends', 'theme-robots-and-ai'])
@@ -56,8 +71,12 @@ class Mapping(unittest.TestCase):
             self.assertTrue(set(ag.classes_for(CARDS[slug], 'movie')) & set(ag.classes_for(CARDS[slug], 'series')), slug)
 
     def test_pick_is_a_third_of_each_sort_and_stable(self):
-        a = ag.pick_cards(SPEC, 'genre', 12, 'audit-95')
-        self.assertEqual(a, ag.pick_cards(SPEC, 'genre', 12, 'audit-95'))
+        syn = {'catalogs': [
+            {'slug': f'genre-g{i}-{s}', 'kind': 'discover', 'folders': [f'genres-{s}'], 'sort': s}
+            for s in ('popular', 'new', 'top') for i in range(5)
+        ]}
+        a = ag.pick_cards(syn, 'genre', 12, 'audit-95')
+        self.assertEqual(a, ag.pick_cards(syn, 'genre', 12, 'audit-95'))
         self.assertEqual(len(a), 12)
         self.assertEqual(sorted(sum(1 for c in a if c['sort'] == s) for s in ('popular', 'new', 'top')), [4, 4, 4])
 

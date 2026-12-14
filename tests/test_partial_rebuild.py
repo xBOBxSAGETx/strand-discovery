@@ -16,9 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'generator'))
 import build  # noqa: E402
 
 LIVE_URL = 'http://live.test/'
-REAL = json.loads((Path(__file__).resolve().parent / 'fixtures' / 'spec_before_cut.json').read_text(encoding='utf-8'))   # pre-#139-cut: the test cards include cut shelves
-SLUGS = list(dict.fromkeys(['studio-a24', 'genre-horror', 'genre-horror-new'] + [c['slug'] for c in REAL['catalogs'][:12]]))[:12]
-SIZES = {'studio-a24': 250, 'genre-horror': 130, 'genre-horror-new': 40}      # others: 60
+REAL = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
+SLUGS = list(dict.fromkeys(['studio-a24', 'theme-heist', 'theme-zombies'] + [c['slug'] for c in REAL['catalogs'][:12]]))[:12]
+SIZES = {'studio-a24': 250, 'theme-heist': 130, 'theme-zombies': 40}      # others: 60
 
 
 def items(slug, n, tag):
@@ -71,11 +71,11 @@ class Partial(unittest.TestCase):
         return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
     def test_only_listed_cards_replaced(self):
-        self.run_build(self.out, 'new', allowed={'studio-a24', 'genre-horror'}, cards='sd-studio-a24,genre-horror',
-                       sizes={'studio-a24': 180, 'genre-horror': 130})        # a24 shrinks: 250 -> 180 (3 pages -> 2)
+        self.run_build(self.out, 'new', allowed={'studio-a24', 'theme-heist'}, cards='sd-studio-a24,theme-heist',
+                       sizes={'studio-a24': 180, 'theme-heist': 130})        # a24 shrinks: 250 -> 180 (3 pages -> 2)
         live, new = self.files(self.live), self.files(self.out)
         listed = lambda f: any(f.startswith(f'catalog/movie/sd-{s}') and not f.startswith(f'catalog/movie/sd-{s}-')
-                               for s in ('studio-a24', 'genre-horror'))
+                               for s in ('studio-a24', 'theme-heist'))
         unlisted = [f for f in live if f.startswith('catalog/') and not listed(f)]
         self.assertTrue(unlisted)
         for f in unlisted:                                                  # byte-identical, nothing missing
@@ -112,35 +112,35 @@ class Partial(unittest.TestCase):
         rows = list(csv.reader((self.out / 'report.csv').read_text(encoding='utf-8').splitlines(True)))
         self.assertEqual([r[7] for r in rows[1:]], ids)
         self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-studio-a24'], '180')
-        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-genre-horror'], '130')
+        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-theme-heist'], '130')
 
     def test_forced_empty_card_blocks(self):
         with self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'genre-horror-new'}, cards='genre-horror-new',
-                           sizes={'genre-horror-new': 0})
+            self.run_build(self.out, 'new', allowed={'theme-zombies'}, cards='theme-zombies',
+                           sizes={'theme-zombies': 0})
         self.assertIn('empty catalogs', str(e.exception.code))
 
     def test_drop_over_70_percent_blocks(self):
         with self.assertRaises(SystemExit) as e:                    # 130 -> 20 (-85%)
-            self.run_build(self.out, 'new', allowed={'genre-horror'}, cards='genre-horror', sizes={'genre-horror': 20})
+            self.run_build(self.out, 'new', allowed={'theme-heist'}, cards='theme-heist', sizes={'theme-heist': 20})
         self.assertIn('lost >70%', str(e.exception.code))
 
     def test_small_partial_may_shrink_one_card_40_percent(self):
         # 2 listed cards: no total check, only the per-card ones. a24 250 -> 150 (-40%) is a legitimate shrink.
-        self.run_build(self.out, 'new', allowed={'studio-a24', 'genre-horror-new'}, cards='studio-a24,genre-horror-new',
-                       sizes={'studio-a24': 150, 'genre-horror-new': 40})      # listed total 290 -> 190 (-34%)
+        self.run_build(self.out, 'new', allowed={'studio-a24', 'theme-zombies'}, cards='studio-a24,theme-zombies',
+                       sizes={'studio-a24': 150, 'theme-zombies': 40})      # listed total 290 -> 190 (-34%)
         summary = json.loads((self.out / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual(summary['catalogs']['sd-studio-a24'], 150)
 
     def test_twelve_card_partial_total_down_35_percent_blocks(self):
         self.assertEqual(len(SLUGS), 12)
         sizes = {s: 39 for s in SLUGS}                              # every card 60 -> 39 (-35%): under 70% per card
-        sizes['studio-a24'], sizes['genre-horror'], sizes['genre-horror-new'] = 163, 85, 26   # 250/130/40 -35% too
+        sizes['studio-a24'], sizes['theme-heist'], sizes['theme-zombies'] = 163, 85, 26   # 250/130/40 -35% too
         with self.assertRaises(SystemExit) as e:
             self.run_build(self.out, 'new', allowed=set(SLUGS), cards=','.join(SLUGS), sizes=sizes)
         self.assertIn('total items of the listed catalogs dropped', str(e.exception.code))
         sizes = {s: 48 for s in SLUGS}                              # -20%: fine
-        sizes['studio-a24'], sizes['genre-horror'], sizes['genre-horror-new'] = 200, 104, 32
+        sizes['studio-a24'], sizes['theme-heist'], sizes['theme-zombies'] = 200, 104, 32
         self.run_build(self.out.parent / 'out2', 'new', allowed=set(SLUGS), cards=','.join(SLUGS), sizes=sizes)
 
     def test_unknown_card_fails(self):
@@ -152,11 +152,11 @@ class Partial(unittest.TestCase):
         cats = self.spec['catalogs']
         self.assertIsNone(build.parse_cards('', cats))
         self.assertIsNone(build.parse_cards('  ', cats))
-        self.assertEqual(build.parse_cards('sd-studio-a24, genre-horror\nsd-genre-horror', cats),
-                         {'studio-a24', 'genre-horror'})
+        self.assertEqual(build.parse_cards('sd-studio-a24, theme-heist\nsd-theme-heist', cats),
+                         {'studio-a24', 'theme-heist'})
         f = Path(self.tmp.name) / 'cards.txt'
-        f.write_text('sd-studio-a24\ngenre-horror,', encoding='utf-8')
-        self.assertEqual(build.parse_cards(str(f), cats), {'studio-a24', 'genre-horror'})
+        f.write_text('sd-studio-a24\ntheme-heist,', encoding='utf-8')
+        self.assertEqual(build.parse_cards(str(f), cats), {'studio-a24', 'theme-heist'})
 
     def test_damaged_cache_blocks(self):
         genre = next(p for p in (self.live / 'catalog').rglob('*.json') if 'genre=' in p.name)
@@ -208,7 +208,7 @@ class Partial(unittest.TestCase):
         self.run_build(self.out, 'new', allowed=None, cards='')               # no list: everything is rebuilt
         summary = json.loads((self.out / 'summary.json').read_text(encoding='utf-8'))
         self.assertNotIn('partial', summary)
-        self.assertIn(b'new genre-horror 0', (self.out / 'catalog/movie/sd-genre-horror.json').read_bytes())
+        self.assertIn(b'new theme-heist 0', (self.out / 'catalog/movie/sd-theme-heist.json').read_bytes())
         self.assertEqual(len(summary['catalogs']), len(SLUGS))
 
 
