@@ -14,9 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'generator'))
 import accuracy_rules as ar  # noqa: E402
 
 TODAY = '2026-10-15'
-# the full 606-card spec from before the #139 cut: the generator still supports every card type, and these tests cover them
-SPEC = json.loads((Path(__file__).resolve().parent / 'fixtures' / 'spec_before_cut.json').read_text(encoding='utf-8'))
+SPEC = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
 CARDS = {c['slug']: c for c in SPEC['catalogs']}
+# Synthetic cards for cut rule types still supported by accuracy_rules.py
+CARDS.update({
+    'decade-1990s': {'slug': 'decade-1990s', 'library': 'Decade · 1990s', 'title': '1990s', 'eyebrow': 'Decade', 'folders': ['decades'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'votes', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'primary_release_date.gte': '1990-01-01', 'primary_release_date.lte': '1999-12-31'}, 'series': {'first_air_date.gte': '1990-01-01', 'first_air_date.lte': '1999-12-31'}},
+    'standup-new': {'slug': 'standup-new', 'library': 'Stand-up · New', 'title': 'Stand-up · New', 'eyebrow': 'New · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'new', 'min_votes': 3, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}},
+    'standup-top': {'slug': 'standup-top', 'library': 'Stand-up · Top Rated', 'title': 'Stand-up · Top Rated', 'eyebrow': 'Top Rated · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 50, 'series': 20}, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}, 'min_age_days': 180},
+})
 
 
 def det(tid, date='1995-06-01', votes=500, rating=8.0, runtime=100, status='Ended', genres=(18,), kw=(), nets=(), movie=True):
@@ -44,8 +49,8 @@ class Mapping(unittest.TestCase):
 
     def test_pick_cards_kinds_and_counts(self):
         got = {k: len(ar.pick_cards(SPEC, k, 99, 's')) for k in ar.KINDS}
-        self.assertEqual(got, {'network': 25, 'decade': 7, 'acclaimed': 2, 'hidden': 2, 'standup': 3})
-        self.assertEqual(sum(got.values()) - got['network'], 14)
+        self.assertEqual(got, {'network': 25, 'decade': 0, 'acclaimed': 2, 'hidden': 2, 'standup': 1})
+        self.assertEqual(sum(got.values()) - got['network'], 5)
         a = ar.pick_cards(SPEC, 'network', 12, 'audit-96')
         self.assertEqual(len(a), 12)
         self.assertEqual(a, ar.pick_cards(SPEC, 'network', 12, 'audit-96'))         # stable
