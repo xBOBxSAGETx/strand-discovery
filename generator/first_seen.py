@@ -221,7 +221,9 @@ def main():
         if history >= 7 and (not prov['last_add'] or (TODAY - dt.date.fromisoformat(prov['last_add'])).days >= 7):
             summary['warnings'].append(f"{p['slug']}: no new arrivals for 7+ days")
         window = (TODAY - dt.timedelta(days=NEW_WINDOW)).isoformat()
-        fresh = [(k, present[k]) for k in present if items[k][0] != 'baseline' and items[k][0] >= window]
+        fresh = [(k, present[k]) for k in present
+                 if items[k][0] != 'baseline' and items[k][0] >= window
+                 and (lambda d: bool(d) and d <= today)(present[k].get('release_date') or present[k].get('first_air_date') or '')]
         candidates[p['slug']] = [{'id': f"tmdb:{r['id']}", 'type': 'movie' if k[0] == 'm' else 'series',
                                   'name': r.get('title') or r.get('name'), 'first_seen': items[k][0],
                                   'popularity': r.get('popularity') or 0,

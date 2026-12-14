@@ -137,6 +137,14 @@ class UnionCard(unittest.TestCase):
         self.assertEqual(af.card_rules('popular', dict(UNION, parts=[UNION['parts'][0], UNION['parts'][2]]), 'movie', SPEC)['min_votes'], 10)
         self.assertEqual(self.judge(UNION, movie(3, date='2027-01-01'))[0], 'code bug')       # unreleased stays a bug
 
+    def test_a_new_arrival_without_release_type_456_on_a_union_card_is_not_a_code_bug(self):
+        m = movie(4, votes=3, date='2026-10-10', types=(3,))
+        self.assertIsNone(self.judge(UNION, m))                                                # New part has no 4|5|6 floor
+        lab, why = af.classify_missing(af.facts(m, 'movie'), 'movie', af.card_rules('popular', UNION, 'movie', SPEC), TODAY, 10, 1)
+        self.assertEqual(lab, 'deliberate rule')
+        self.assertIn('4|5|6', why)
+        self.assertEqual(self.judge(POP, m)[0], 'code bug')                                    # plain Popular still flags it
+
 
 if __name__ == '__main__':
     unittest.main()

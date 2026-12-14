@@ -277,6 +277,16 @@ class EveryKind(unittest.TestCase):
         self.assertEqual(ids, ['tmdb:1'])
         self.assertIn('correction skipped: T9 (same title and year already on the card as a movie)', notes)
 
+    def test_franchise_movie_with_same_title_and_year_as_series_is_kept(self):
+        card = {'slug': 'series-star-wars', 'kind': 'franchise', 'media': ['movie', 'series'], 'collection_ids': [], 'ids': [
+            {'type': 'series', 'tmdb': 4194, 'title': 'Star Wars: The Clone Wars', 'year': 2008, 'source': 's'}]}
+        tv = mk(4194, name='Star Wars: The Clone Wars', date='2008-10-03')
+        tv.pop('title')
+        film = mk(12180, title='Star Wars: The Clone Wars', date='2008-08-05')
+        ids, notes = build_with(World([], rows={4194: tv, 12180: film}), card, [add(12180, type='movie')])
+        self.assertEqual(sorted(ids), ['tmdb:12180', 'tmdb:4194'])
+        self.assertEqual(notes, '')
+
     def test_remove_wins_and_keep_changes_nothing(self):
         pool = [mk(1, pop=90), mk(2, pop=80)]
         self.assertEqual(build_with(World(pool), POP, [remove(1), {'tmdb': 2, 'side': 'keep'}])[0], ['tmdb:2'])
