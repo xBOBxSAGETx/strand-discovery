@@ -21,10 +21,6 @@ on:
         description: 'Count titles removed by the adult-adjacent keyword rule (extra requests; report only)'
         type: boolean
         default: false
-      arrivals_backfill:
-        description: 'Arrival signals: read the last 3 months of schedule posts once (sitemaps; ~30k TMDB requests the first time)'
-        type: boolean
-        default: false
       full_logger:
         description: 'Practice build: run the arrivals logger anyway (e.g. a change to what it reads from spec.json)'
         type: boolean
@@ -33,9 +29,6 @@ on:
         description: 'Rebuild ONLY these shelves (comma-separated slugs, with or without the sd- prefix, e.g. studio-a24,genre-horror); the rest of the site is copied from the live one. Empty = full build'
         type: string
         default: ''
-
-# Staged rollout: repo variables SD_KINDS_OFF / SD_KEEP (Settings > Variables) apply to the daily run too.
-# Stage A: SD_KINDS_OFF=director,actor  SD_KEEP=dir-denis-villeneuve  ->  Stage B: both empty.
 
 permissions: {}
 
@@ -215,7 +208,7 @@ jobs:
           SD_STATE: state
           SD_ARRIVALS_LISTING_MAX_AGE: ${{ env.SD_CARDS != '' && '0' || '' }}
           SD_ARRIVALS_SINGLE_SOURCE_DROP: ${{ vars.SD_ARRIVALS_SINGLE_SOURCE_DROP }}
-        run: python generator/arrivals.py arrivals ${{ inputs.arrivals_backfill && '--backfill' || '' }}
+        run: python generator/arrivals.py arrivals
       - name: Save first_seen state (cache)
         if: github.ref == 'refs/heads/main' && env.SD_CARDS == '' && steps.logger.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -258,8 +251,6 @@ jobs:
           PREV_SUMMARY_URL: https://xbobxsagetx.github.io/strand-discovery/summary.json
           FORCE_FAIL: ${{ inputs.force_fail && '1' || '0' }}
           ALLOW_CATALOG_REMOVAL: ${{ inputs.allow_catalog_removal && '1' || '0' }}
-          SD_KINDS_OFF: ${{ vars.SD_KINDS_OFF }}
-          SD_KEEP: ${{ vars.SD_KEEP }}
           SD_CACHE: cache
           SD_MEASURE_EXCLUSIONS: ${{ inputs.measure_exclusions && '1' || '0' }}
           SD_STATE: state
