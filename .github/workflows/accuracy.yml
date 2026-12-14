@@ -33,25 +33,19 @@ jobs:
       - name: Restore first_seen state (cache, read-only)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: state-cache
+          path: state
           key: sd-state-${{ github.run_id }}
           restore-keys: sd-state-
       # Prefer the Pages output and the state of the SAME build run (the cards and the arrival dates they were
-      # ordered with); the github-pages artifact is kept 1 day, so an older build falls back to the live site + cache.
+      # ordered with); the github-pages artifact is kept 1 day, so an older build falls back to the live site + state.
       - name: Fetch the latest build's output and state
         env:
           GH_TOKEN: ${{ github.token }}
           SD_STATE_KEY: ${{ secrets.SD_STATE_KEY }}
         run: |
-          # the newest successful build that SAVED state (a no-op rebuild has pages but no first-seen-state artifact)
-          run_id=
-          for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch main --status success -L 50 \
-                      --json databaseId --jq '.[].databaseId'); do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" \
-                 --jq '.artifacts[] | select(.name=="first-seen-state" and (.expired|not)) | .name' | grep -q .; then
-              run_id=$id; break
-            fi
-          done
+          # the newest full build that SAVED state (query artifacts directly so partial watch builds don't push it out)
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=first-seen-state&per_page=20" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id // empty')
           echo "latest successful build: ${run_id:-none}"
           mkdir -p pages state
           if [ -n "$run_id" ] && gh run download "$run_id" -R "$GITHUB_REPOSITORY" -n github-pages -D pages-art \
@@ -61,10 +55,17 @@ jobs:
                   -in state-art/first_seen.json.gz.enc -out state/first_seen.json.gz \
              && gzip -t state/first_seen.json.gz; then
             echo "SOURCE=build run $run_id (pages + state)" >> "$GITHUB_ENV"
-          elif [ -f state-cache/first_seen.json.gz ]; then
-            rm -rf pages && mkdir pages && cp state-cache/first_seen.json.gz state/
+          elif [ -f state/first_seen.json.gz ] && gzip -t state/first_seen.json.gz; then
+            rm -rf pages && mkdir pages
             echo "FETCH_SITE=https://xbobxsagetx.github.io/strand-discovery/" >> "$GITHUB_ENV"
             echo "SOURCE=live site + cached state" >> "$GITHUB_ENV"
+          elif [ -n "$run_id" ] && gh run download "$run_id" -R "$GITHUB_REPOSITORY" -n first-seen-state -D state-art \
+               && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SD_STATE_KEY \
+                    -in state-art/first_seen.json.gz.enc -out state/first_seen.json.gz \
+               && gzip -t state/first_seen.json.gz; then
+            rm -rf pages && mkdir pages
+            echo "FETCH_SITE=https://xbobxsagetx.github.io/strand-discovery/" >> "$GITHUB_ENV"
+            echo "SOURCE=live site + artifact state ($run_id)" >> "$GITHUB_ENV"
           else
             if [ "$GITHUB_EVENT_NAME" = schedule ]; then echo "::error::no build output and no state: the weekly check has nothing to check"; exit 1; fi
             echo "::warning::no build output and no state: nothing to check"; echo "SKIP=1" >> "$GITHUB_ENV"
