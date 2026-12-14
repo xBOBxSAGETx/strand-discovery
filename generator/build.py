@@ -12,9 +12,6 @@ Env:
   FORCE_FAIL         optional: "1" fails the run after building (pilot test: last deploy must stay served)
   ALLOW_CATALOG_REMOVAL optional: "1" (manual runs only) accepts catalogs that were removed/renamed on purpose;
                      the >30% total-items guard then compares only the catalogs that remain
-  SD_KINDS_OFF       optional: comma list of catalog kinds to leave out of this deploy (staged rollout: Stage A
-                     deploys with "director,actor" so AIOStreams can't surface people libraries before Stage B)
-  SD_KEEP            optional: comma list of slugs kept despite SD_KINDS_OFF (the pilot's live library)
   SD_CACHE           optional: directory for the durable lookup cache (default ./cache). Holds only values that
                      don't change (movie runtimes, title previews by TMDB id); discover pages are never cached.
   SD_CARDS           optional: PARTIAL REBUILD (issue #77). Comma-separated card slugs, with or without the "sd-"
@@ -1367,9 +1364,6 @@ def total_drop_problem(prev, counts, total, allow_removal):
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else 'out')
     spec = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'))
-    off = {k for k in os.environ.get('SD_KINDS_OFF', '').split(',') if k}
-    keep = {k for k in os.environ.get('SD_KEEP', '').split(',') if k}
-    spec['catalogs'] = [c for c in spec['catalogs'] if c['kind'] not in off or c['slug'] in keep]
     dflt = spec['defaults']
     folder_title = {f['key']: f['title'] for f in spec['folders']}
     manifest = {**spec['addon'], 'resources': ['catalog'], 'types': ['movie', 'series'], 'catalogs': [],

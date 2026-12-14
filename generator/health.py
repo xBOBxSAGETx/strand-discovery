@@ -13,7 +13,7 @@ One alert per problem streak (#79): builds can run many times a day, so a run wh
 on the open issue (numbers ignored) adds no comment (GitHub emails every comment); a changed set does.
 #85: only a FAILED build or deploy emails (opens the issue, or adds one comment to it). Routine warnings (logger
 failed/skipped, first_seen warnings, stale feeds, arrival sources) go to the run summary and, if an issue is open, its
-body (an edit sends no email). Any successful run closes the open issue (no comment), leaving its warnings in the body. Also opens the one-off "re-score New" reminder on day 15 of first_seen
+body (an edit sends no email). Any successful run closes the open issue (no comment), leaving its warnings in the body.
 history. Uses the gh CLI with the job's GITHUB_TOKEN (issues: write only).
 """
 import hashlib, json, os, re, subprocess, sys
@@ -154,21 +154,6 @@ def main():
         if not existing:
             print('health: clean, no open issue' if not found else
                   f"health: no failure, no open issue ({len(found)} warnings in the run summary)")
-
-    # one-off reminder on day 15 of first_seen history (earliest provider baseline)
-    hist = [p.get('history_days', 0) for p in ((summary or {}).get('first_seen', {}).get('providers') or {}).values()]
-    if hist and max(hist) >= 15:
-        ensure_label('reminder', '0e8a16', 'One-off maintenance reminders')
-        title = 'Re-score "New on X" against the official arrival lists (first_seen day 15)'
-        prior = json.loads(gh('issue', 'list', '--label', 'reminder', '--state', 'all', '--search', title,
-                              '--json', 'number', '--limit', '5') or '[]')
-        if not prior:
-            print('reminder:', gh('issue', 'create', '--title', title, '--label', 'reminder', '--body',
-                                  "first_seen has 15+ days of history, so the streaming New cards now use date-first-seen "
-                                  "order. Re-score them against the services' official September/October lists with "
-                                  "`score_official.py` (see the accuracy audit) and compare with the baseline numbers "
-                                  "(New held 4-35% of official arrivals; the TMDB ceiling was 70-98%).\n\n"
-                                  f"Opened automatically by {RUN_URL}").strip())
 
 
 if __name__ == '__main__':
