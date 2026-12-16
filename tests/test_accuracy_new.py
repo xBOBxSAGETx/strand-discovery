@@ -36,7 +36,7 @@ def fake_tmdb(details, window):
             return {'results': [{'id': i, 'title': f't{i}', 'name': f't{i}'} for i in ids], 'total_pages': 1}
         tid = int(path.rsplit('/', 1)[1])
         if tid not in details:
-            raise RuntimeError('no such')
+            raise RuntimeError('TMDB HTTPError 404 on ' + path)
         return details[tid]
     return tmdb
 

@@ -30,7 +30,7 @@ with itself or the crawl never saw the title (discover paging, issue #25).
 Pure functions (window_params, classify_*, label_dated_error) take plain dicts and are unit-tested offline
 (tests/test_accuracy_new.py).
 """
-import datetime as dt, random
+import datetime as dt, random, time
 
 import accuracy_frame as af
 import accuracy_corrections as ac
@@ -157,10 +157,17 @@ def measure(card, order, spec, tmdb, today, mode, items, cands, seed, n_sample=P
 
     def detail(media, tid):
         if (media, tid) not in cache:
-            try:
-                cache[(media, tid)] = new_facts(tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}", append_to_response=DETAIL), media)
-            except RuntimeError:
-                cache[(media, tid)] = None
+            for attempt in (1, 2):
+                try:
+                    cache[(media, tid)] = new_facts(tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}", append_to_response=DETAIL), media)
+                    break
+                except RuntimeError as e:
+                    if 'HTTPError 404' in str(e):        # only a 404 means 'no such title'
+                        cache[(media, tid)] = None
+                        break
+                    if attempt == 2:                     # timeout / 429 / 5xx: the card is not measured, never a gap
+                        raise
+                    time.sleep(3)
         return cache[(media, tid)]
     rf = rt = filled = 0
     at_cap = []
