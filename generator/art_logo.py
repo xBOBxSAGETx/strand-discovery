@@ -1,4 +1,4 @@
-"""Logo cards (streaming services, networks, studios) and typographic cards (Genres · New).
+"""Logo cards (streaming services, networks, studios).
 
 A logo card is the brand's own logo, large and centred, on a field in the brand's colour: no movie imagery, so it
 never goes stale. The variant is a pill badge top-right ("NEW" / "TOP RATED"; Popular has none) and the category
@@ -264,56 +264,4 @@ def render_logo(card):
         boxes.append(('badge', pill(draw, card['badge'].upper(), (w - margin, margin), badge_f,
              fg=tuple(int(c * 0.5) for c in rgb), bg=(255, 255, 255))))
     check_bounds(boxes, size, fails, log)
-    return base, log, fails
-
-
-GENRE_COLOURS = {    # typographic Genres · New cards: deep tones that carry white type (contrast asserted)
-    'Action': '#b3261e', 'Adventure': '#1f6f4a', 'Animation': '#6a3fb5', 'Anime': '#c2185b', 'Comedy': '#b54708',
-    'Crime': '#37474f', 'Documentary': '#2e5e4e', 'Drama': '#5d2e46', 'Family': '#1e6fa8', 'Fantasy': '#4a2c82',
-    'History': '#7a5230', 'Horror': '#6d0f16', 'Kids': '#0f7c90', 'Music': '#8e24aa', 'Mystery': '#283593',
-    'Reality': '#ad1457', 'Romance': '#b0305a', 'Sci-Fi': '#0d47a1', 'Thriller': '#263238', 'War': '#4e5b31',
-    'Westerns': '#8d4e1a'}
-
-
-def render_type(card):
-    size = art.SIZES[card['shape']]
-    w, h = size
-    fails, log = [], {'slug': card['slug'], 'shape': card['shape'], 'style': 'type'}
-    rgb = hexrgb(card.get('field') or GENRE_COLOURS.get(card['title'], '#263238'))
-    log['field'] = '#%02x%02x%02x' % rgb
-    base = field(size, rgb)
-    draw = ImageDraw.Draw(base)
-    # oversized decorative "NEW", faint, fully inside the card (it used to bleed off the edge and read "NEV")
-    size_px = 430
-    while draw.textlength('NEW', font=art.font(size_px, 'ExtraBold')) > w * 0.62:
-        size_px -= 10
-    big = art.font(size_px, 'ExtraBold')
-    tw = draw.textlength('NEW', font=big)
-    bx0, by0, bx1, by1 = draw.textbbox((0, 0), 'NEW', font=big)
-    layer = Image.new('RGBA', size, (0, 0, 0, 0))
-    wm_xy = (w - 64 - bx1, (h - (by1 - by0)) // 2 - by0 - 40)
-    ImageDraw.Draw(layer).text(wm_xy, 'NEW', font=big, fill=(255, 255, 255, 34))
-    boxes = [('watermark NEW', text_box(ImageDraw.Draw(layer), wm_xy, 'NEW', big))]
-    base.alpha_composite(layer)
-    margin = 64
-    title_f, lines = art.fit_lines(draw, card['title'], w - 2 * margin, 132, 'ExtraBold')
-    if title_f is None:
-        fails.append('title does not fit in 2 lines')
-        title_f = art.font(28, 'ExtraBold')
-    line_h = title_f.size * 1.06
-    y = h - margin - line_h * len(lines)
-    npill = art.font(52, 'ExtraBold')
-    boxes.append(('badge', pill(draw, 'NEW', (margin + draw.textlength('NEW', font=npill) + 2 * round(52 * 0.8), y - 104),
-                                npill, fg=rgb, bg=(255, 255, 255))))
-    for i, line in enumerate(lines):
-        draw.text((margin, y + i * line_h), line, font=title_f, fill=(255, 255, 255))
-        boxes.append((f'title line {i + 1}', text_box(draw, (margin, y + i * line_h), line, title_f)))
-    ef = art.font(26, 'Bold')
-    draw.text((margin, margin), card['eyebrow'].upper(), font=ef, fill=(255, 255, 255, 215))
-    boxes.append(('eyebrow', text_box(draw, (margin, margin), card['eyebrow'].upper(), ef)))
-    check_bounds(boxes, size, fails, log)
-    ratio = contrast((255, 255, 255), rgb)
-    log['contrast'] = round(ratio, 2)
-    if ratio < 4.5:
-        fails.append(f'title contrast {ratio:.2f} < 4.5')
     return base, log, fails
