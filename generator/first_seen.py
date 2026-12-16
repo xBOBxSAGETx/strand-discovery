@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402  (shared throttled, key-safe tmdb())
 
 HERE = Path(__file__).resolve().parent
-TODAY = dt.date.fromisoformat(os.environ['SD_TODAY']) if os.environ.get('SD_TODAY') else dt.date.today()  # tests only
+TODAY = dt.date.fromisoformat(os.environ['SD_TODAY']) if os.environ.get('SD_TODAY') else dt.datetime.now(dt.timezone.utc).date()  # UTC; SD_TODAY: tests only
 MIN_HISTORY_DAYS = 14
 NEW_WINDOW = 45
 REARRIVAL_GAP = 7
