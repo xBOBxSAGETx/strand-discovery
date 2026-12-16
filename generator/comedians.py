@@ -100,7 +100,7 @@ def main():
     out = [dict(p, group='greats') for p in greats] + [dict(p, group='wave') for p in wave]
     (HERE / 'comedians.json').write_text(json.dumps(
         {'_doc': 'who gets a comedian card (issue #149), in Stand-up row order; written by comedians.py',
-         'generated': dt.date.today().isoformat(), 'comedians': out}, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+         'generated': dt.datetime.now(dt.timezone.utc).date().isoformat(), 'comedians': out}, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f"specials seen {len(pool)}, headliners {len(heads)}, greats {len(greats)}, wave {len(wave)}, "
           f"requests {build._calls[0]}; left out of the greats (under {MIN_TITLES} titles or by gender): {short}")
 

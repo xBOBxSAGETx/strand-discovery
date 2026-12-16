@@ -280,7 +280,7 @@ def report(problems, lines, run_url):
     existing = [i for i in existing if i.get('title') == TITLE]    # other issues carry the label too: only our own
     if problems:
         body = (f'Latest run: {run_url}\n\n' + '\n'.join(f'- {p}' for p in problems) + '\n\n' + '\n'.join(lines) +
-                '\n\nThis issue closes itself after the next clean weekly check. What it means: README → Operations.')
+                '\n\nThis issue closes itself after the next clean weekly check. What it means: README → Workflows.')
         if existing:
             health.gh('issue', 'comment', str(existing[0]['number']), '--body', body)
             print(f"accuracy: updated issue #{existing[0]['number']}")
@@ -378,7 +378,7 @@ def main():
     mark('popular / top frame')
     frame_sum, frame_gaps = [], []
     for kind, cs in frame_cards.items():          # Popular / Top: recall + precision + labelled gaps (accuracy_frame.py)
-        row, gaps = accuracy_frame.measure(kind, cs, spec, lambda slug: card_order(pages, slug), tmdb, dt.date.today().isoformat(),
+        row, gaps = accuracy_frame.measure(kind, cs, spec, lambda slug: card_order(pages, slug), tmdb, dt.datetime.now(dt.timezone.utc).date().isoformat(),
                                            a.frame_sample, a.frame_seed)
         frame_sum.append(row)
         frame_gaps += gaps
@@ -387,7 +387,7 @@ def main():
     for kind, pool in people_pool.items():        # Director / Actor: against Wikidata (accuracy_people.py)
         try:
             row, gaps = accuracy_people.measure_people(kind, pool, spec, lambda slug: card_order(pages, slug), tmdb,
-                                                       accuracy_people.wikidata, dt.date.today().isoformat(), a.people_cards,
+                                                       accuracy_people.wikidata, dt.datetime.now(dt.timezone.utc).date().isoformat(), a.people_cards,
                                                        a.frame_sample, a.people_seed)
         except RuntimeError as e:                 # Wikidata / TMDB down: a note, never a reason to open the issue
             people_notes.append(f'{kind} cards not measured this week: {e}')
@@ -400,7 +400,7 @@ def main():
     for kind, cs in genre_cards.items():          # Themes: against Wikidata genre (accuracy_genres.py)
         try:
             row, gaps = accuracy_genres.measure_cards(kind, cs, spec, lambda slug: card_order(pages, slug), tmdb,
-                                                      accuracy_people.wikidata, dt.date.today().isoformat(), a.frame_sample,
+                                                      accuracy_people.wikidata, dt.datetime.now(dt.timezone.utc).date().isoformat(), a.frame_sample,
                                                       a.genre_seed)
         except RuntimeError as e:                 # Wikidata / TMDB down: a note, never a reason to open the issue
             people_notes.append(f'{kind} cards not measured this week: {e}')
@@ -414,7 +414,7 @@ def main():
     if rules_cards:                               # Network + rule-based cards (accuracy_rules.py)
         t_rules = time.time()
         rules_rows, g, rules_notes = accuracy_rules.run_all(rules_cards, spec, lambda slug: card_order(pages, slug), tmdb,
-                                                            accuracy_people.wikidata, dt.date.today().isoformat(), a.frame_sample,
+                                                            accuracy_people.wikidata, dt.datetime.now(dt.timezone.utc).date().isoformat(), a.frame_sample,
                                                             a.rules_seed)
         frame_sum += rules_rows
         frame_gaps += g
@@ -425,7 +425,7 @@ def main():
     for kind, cs in works_cards.items():          # Studios / Movie series: Wikidata is the truth; a Wikidata outage is a note
         try:
             row, gaps = accuracy_works.measure(kind, cs, spec, lambda slug: card_order(pages, slug), tmdb,
-                                               dt.date.today().isoformat(), a.frame_sample, a.frame_seed)
+                                               dt.datetime.now(dt.timezone.utc).date().isoformat(), a.frame_sample, a.frame_seed)
         except Exception as e:
             works_errors.append(f'{kind}: not measured ({type(e).__name__}: {str(e)[:120]})')
             continue

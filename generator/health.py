@@ -132,7 +132,7 @@ def main():
         body = (f"Latest run: {RUN_URL}\n\n" + '\n'.join(f'- {p}' for p in found) +
                 ("\n\nArrivals catch-up (information):\n" + '\n'.join(f'- {line}' for line in progress)
                  if progress else '') +
-                "\n\nThis issue closes itself after the next successful deploy. What each alert means: README → Operations."
+                "\n\nThis issue closes itself after the next successful deploy. What each alert means: README → Alerts & Rollback."
                 f"\n\n<!-- health-sig:{sig} -->")
     if failed:
         # a new comment / new issue is the email: failures only (#85)
