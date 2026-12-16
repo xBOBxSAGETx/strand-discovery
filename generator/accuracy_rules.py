@@ -53,7 +53,7 @@ snapshot, issue #25).
 
 Pure functions take plain dicts and are unit-tested offline (tests/test_accuracy_rules.py).
 """
-import datetime as dt, gzip, io, random, urllib.request
+import datetime as dt, gzip, io, random, time, urllib.request
 import build
 import accuracy_frame as af
 import accuracy_corrections as ac
@@ -426,13 +426,18 @@ def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, se
     def detail(media, tid):
         """The title's facts, or None when TMDB does not know the id (a Wikidata id TMDB merged / dropped)."""
         if (media, tid) not in cache:
-            try:
-                cache[(media, tid)] = facts(tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}",
-                                                 append_to_response=af.DETAIL_APPEND), media)
-            except RuntimeError as e:
-                if 'HTTPError' not in str(e):
-                    raise
-                cache[(media, tid)] = None
+            for attempt in (1, 2):
+                try:
+                    cache[(media, tid)] = facts(tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}",
+                                                     append_to_response=af.DETAIL_APPEND), media)
+                    break
+                except RuntimeError as e:
+                    if 'HTTPError 404' in str(e):        # only a 404 means 'TMDB does not know this id'
+                        cache[(media, tid)] = None
+                        break
+                    if attempt == 2:                     # timeout / 429 / 5xx: run_all notes the kind as not measured
+                        raise
+                    time.sleep(3)
         return cache[(media, tid)]
 
     def label_missing(slug, side, media, k, r, card, mcount):
