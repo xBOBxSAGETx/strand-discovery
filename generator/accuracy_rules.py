@@ -1,5 +1,5 @@
-"""Accuracy audit 5/6 (issue #96, loop #33): Network cards (25) and the rule-based cards (Decades 7, Acclaimed 2, Hidden
-Gems 2, Stand-up 3), same frame as accuracy_frame.py: seeded cards, RECALL, PRECISION, one label per gap (code bug /
+"""Accuracy audit 5/6 (issue #96, loop #33): Network cards (25) and the rule-based cards (Acclaimed 2, Hidden Gems 2,
+Stand-up 1), same frame as accuracy_frame.py: seeded cards, RECALL, PRECISION, one label per gap (code bug /
 deliberate rule / cap / source limit), and a summary row of the same shape (the weekly check, the baseline and the
 report table treat these kinds like the others).
 
@@ -10,11 +10,6 @@ numbers of the commit this was written on; the card numbers are in generator/spe
               only the first one), sort vote_count.desc (SORTS :267), at least 10 votes (spec min_votes), released only
               and normal status (:358-359), no talk / news (:360), no adult-adjacent keywords (:361-365), the spec deny
               list, at most 1000 (spec defaults.depth.votes, cut at :411).
-  decade      "Decade . 1990s" = the movies and series released in the 1990s, best-known (most votes) first.
-              Rule: discover with the decade's date window (primary_release_date / first_air_date gte+lte in spec.json;
-              2020s open-ended), sort vote_count.desc, at least 10 votes (movies) / 50 (series), movies with a digital /
-              physical / TV release (:354) and 40 minutes or more (:355-356, every 'votes' card), series status and
-              talk / news rules (:358-360), keyword and deny rules, at most 1000 per medium.
   acclaimed   "Acclaimed Movies / TV" = the best-rated titles that enough people have rated.
               Rule: discover sorted vote_average.desc, rating 7.8+, at least 2000 votes (movies) / 800 (series), at least
               180 days old (min_age_days :347-348), movies of 40 minutes or more, same status / talk / keyword rules, at
@@ -31,8 +26,7 @@ numbers of the commit this was written on; the card numbers are in generator/spe
 
 TRUTH.
   recall (all kinds but network): a rule-free /discover of the claim itself, the first TRUTH_K = 20 per medium, with
-    ONLY the claim (no release-type / status / age / runtime / vote-floor / genre-exclusion rules): decade = the decade's
-    dates, most votes first (released only); acclaimed = rated 100+ votes, best-rated first (the frame's looser floor);
+    ONLY the claim (no release-type / status / age / runtime / vote-floor / genre-exclusion rules): acclaimed = rated 100+ votes, best-rated first (the frame's looser floor);
     hidden = rated 7.5+, under the card's vote ceiling, 100+ votes (movies) / 50+ (series), popular first; standup =
     keyword 9716, in the card's own sort (New: released only; Top Rated: 10+ votes). The provider data is TMDB's own, so
     this checks the card's RULES and CAPS, not TMDB's coverage.
@@ -64,7 +58,7 @@ import build
 import accuracy_frame as af
 import accuracy_corrections as ac
 
-KINDS = ('network', 'decade', 'acclaimed', 'hidden', 'standup')
+KINDS = ('network', 'acclaimed', 'hidden', 'standup')
 TRUTH_K = 20                      # claim titles per medium
 CANDIDATES = 40                   # Wikidata rows read per query
 NEAR_RATING = 0.05                # rating points a title may sit below a line before it is a real break (daily TMDB drift)
@@ -124,7 +118,7 @@ def pick_cards(spec, kind, n, seed):
     """The cards of the kind: all of them when there are n or fewer, else the first n of a seeded shuffle (stable)."""
     def of_kind(c):
         f, s = c.get('folders', []), c['slug']
-        return {'network': 'networks' in f, 'decade': 'decades' in f, 'acclaimed': s.startswith('acclaimed-acclaimed-'),
+        return {'network': 'networks' in f, 'acclaimed': s.startswith('acclaimed-acclaimed-'),
                 'hidden': s.startswith('acclaimed-hidden-gem'), 'standup': 'standup' in f}[kind]
     cards = sorted((c for c in spec['catalogs'] if c.get('kind') in ('discover', 'union') and of_kind(c)), key=lambda c: c['slug'])
     if len(cards) > n:
@@ -168,11 +162,8 @@ def breaks(f, media, card, r, today):
     out = [('near' if t.startswith('runtime 0 ') else 'rule', t) for t in af.rule_breaks(f, media, r, today)]
     own = r['own']
     date_gte = own.get('primary_release_date.gte' if media == 'movie' else 'first_air_date.gte')
-    date_lte = own.get('primary_release_date.lte' if media == 'movie' else 'first_air_date.lte')
     if f['date'] and date_gte and f['date'] < date_gte:
         out.append(('rule', f"dated {f['date']}, before the card's window start {date_gte}"))
-    if f['date'] and date_lte and f['date'] > date_lte:
-        out.append(('rule', f"dated {f['date']}, after the card's window end {date_lte}"))
     if 'vote_average.gte' in own and f['rating'] < own['vote_average.gte']:
         near = f['rating'] >= own['vote_average.gte'] - NEAR_RATING
         out.append(('near' if near else 'rule', f"rating {f['rating']:.2f}, floor {own['vote_average.gte']}"))
@@ -228,12 +219,7 @@ def claim_params(kind, card, media, today):
     movie = media == 'movie'
     own = card.get(media, {})
     p = {'include_adult': 'false'}
-    if kind == 'decade':
-        p['sort_by'] = 'vote_count.desc'
-        p.update({k: v for k, v in own.items() if 'date' in k})
-        lte = 'primary_release_date.lte' if movie else 'first_air_date.lte'
-        p[lte] = min(p.get(lte, today), today)
-    elif kind == 'acclaimed':
+    if kind == 'acclaimed':
         p.update({'sort_by': 'vote_average.desc', 'vote_count.gte': TOP_FLOOR['acclaimed']})
     elif kind == 'hidden':
         p.update({'sort_by': 'popularity.desc', 'vote_average.gte': own['vote_average.gte'],

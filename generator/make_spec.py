@@ -17,23 +17,9 @@ import build                    # the one loader of the hand lists
 
 # ---- folders (order = order in Strand) ---------------------------------------------------------------------------
 VARIANTS = [('popular', 'Popular'), ('new', 'New'), ('top', 'Top Rated')]
-DIRECTOR_CATS = ['Up & Coming', 'Modern Masters', 'Legends', 'Action', 'Animation', 'Comedy', 'Horror', 'Sci-Fi']
-ACTOR_CATS = ['Rising Stars', 'Scene Stealers', 'Legends', 'Action', 'Comedy', 'Drama', 'Horror']
-FOLDERS = ([{'key': 'streaming', 'title': 'Streaming', 'shape': 'wide'}]
-           + [{'key': f'genres-{v}', 'title': f'Genres · {n}', 'shape': 'wide'} for v, n in VARIANTS]
-           + [{'key': k, 'title': t, 'shape': 'wide'} for k, t in [
-               ('networks', 'Networks'), ('studios', 'Studios'), ('series', 'Movie Series'), ('themes', 'Themes'),
-               ('decades', 'Decades'), ('awards', 'Awards'), ('acclaimed', 'Acclaimed & Hidden Gems'),
-               ('standup', 'Stand-up')]])
-
-
-KEEP_FOLDERS = {'streaming', 'networks', 'studios', 'series', 'themes', 'awards', 'acclaimed', 'standup'}
-
-
-def keep_catalog(c):
-    if c.get('person_id'):                      # every director and actor (they get one folder each, see below)
-        return True
-    return any(f in KEEP_FOLDERS for f in c['folders'])
+FOLDERS = [{'key': k, 'title': t, 'shape': 'wide'} for k, t in [
+    ('streaming', 'Streaming'), ('networks', 'Networks'), ('studios', 'Studios'), ('series', 'Movie Series'),
+    ('themes', 'Themes'), ('awards', 'Awards'), ('acclaimed', 'Acclaimed & Hidden Gems'), ('standup', 'Stand-up')]]
 
 
 def slugify(s):
@@ -78,28 +64,6 @@ STUDIOS = [('Pixar', '3'), ('Walt Disney Animation', '6125'), ('DreamWorks Anima
            ('Blumhouse', '3172'), ('Studio Ghibli', '10342'), ('Illumination', '6704'), ('Warner Bros. Pictures', '174'),
            ('Universal', '33'), ('NEON', '90733'), ('Legendary', '923'), ('Lionsgate', '1632'), ('Focus Features', '10146'),
            ('Searchlight', '127929|43'), ('LAIKA', '11537'), ('Aardman', '297'), ('New Line', '12'), ('Amblin', '56')]
-# (card, movie params, series params) — None = medium not built
-GENRES = [('Action', {'with_genres': '28'}, {'with_genres': '10759'}),
-          ('Adventure', {'with_genres': '12'}, None),
-          ('Animation', {'with_genres': '16'}, {'with_genres': '16'}),
-          ('Anime', {'with_keywords': '210024'}, {'with_keywords': '210024'}),
-          ('Comedy', {'with_genres': '35'}, {'with_genres': '35'}),
-          ('Crime', {'with_genres': '80'}, {'with_genres': '80'}),
-          ('Documentary', {'with_genres': '99'}, {'with_genres': '99'}),
-          ('Drama', {'with_genres': '18'}, {'with_genres': '18'}),
-          ('Family', {'with_genres': '10751'}, {'with_genres': '10751'}),
-          ('Fantasy', {'with_genres': '14'}, None),
-          ('History', {'with_genres': '36'}, None),
-          ('Horror', {'with_genres': '27'}, None),
-          ('Kids', None, {'with_genres': '10762'}),
-          ('Music', {'with_genres': '10402'}, None),
-          ('Mystery', {'with_genres': '9648'}, {'with_genres': '9648'}),
-          ('Reality', None, {'with_genres': '10764'}),
-          ('Romance', {'with_genres': '10749'}, None),
-          ('Sci-Fi', {'with_genres': '878'}, {'with_genres': '10765'}),
-          ('Thriller', {'with_genres': '53'}, None),
-          ('War', {'with_genres': '10752'}, {'with_genres': '10768'}),
-          ('Westerns', {'with_genres': '37'}, {'with_genres': '37'})]
 THEMES = [('Superheroes', '9715'), ('Zombies', '12377'), ('Space Epics', '161176'), ('Spies', '470'), ('Aliens', '9951'),
           ('Robots & AI', '310'), ('Dystopian', '4565'), ('Disaster', '10617'), ('Creature Features', '158126|161791|11100|33696|158252|7035|321335|158108'),
           ('Psychological', '12565'), ('Myths & Legends', '2035'), ('Heist', '10051'), ('Time Travel', '4379')]
@@ -331,14 +295,6 @@ def main():
                 parts[-1]['tv_air_window'] = 45
                 parts[-1]['provider'] = slugify(name)
         cats.append(union_card(parts, 'streaming'))
-    for v, n in VARIANTS:                                    # genres x3
-        for name, mp, sp in GENRES:
-            media = [m for m, p in (('movie', mp), ('series', sp)) if p is not None]
-            eyebrow = {'popular': 'Genre', 'new': 'New · Genre', 'top': 'Top Rated · Genre'}[v]
-            # Popular: TV needs >= 50 votes (regional long-runners with a handful of votes led Comedy/Drama/Family)
-            votes = {'movie': 10, 'series': 50} if v == 'popular' else None
-            cats.append(disc(f'genre-{slugify(name)}' + ('' if v == 'popular' else f'-{v}'), f'{name} · {n}', name,
-                             eyebrow, f'genres-{v}', media, v, movie=mp, series=sp, min_votes=votes))
     for name, nid in NETWORKS:
         # defining shows first: popularity put The Scandal / WWE Raw / Sesame Street on top of Network · Netflix
         cats.append(disc(f'network-{slugify(name)}', f'Network · {name}', name, 'Network', 'networks', ['series'],
@@ -367,15 +323,6 @@ def main():
             sp = {**p, 'without_keywords': '9715', 'without_genres': '10767|10763|16'}
         cats.append(disc(f'theme-{slugify(name)}', f'Theme · {name}', name, 'Theme', 'themes', ['movie', 'series'],
                          'popular', movie=mp, series=sp))
-    for d in range(1960, 2030, 10):
-        mp = {'primary_release_date.gte': f'{d}-01-01'}
-        sp = {'first_air_date.gte': f'{d}-01-01'}
-        if d < 2020:
-            mp['primary_release_date.lte'] = f'{d + 9}-12-31'
-            sp['first_air_date.lte'] = f'{d + 9}-12-31'
-        # defining titles per decade (vote count); popularity led the 1960s with "The Ape Woman"
-        cats.append(disc(f'decade-{d}s', f'Decade · {d}s', f'{d}s', 'Decade', 'decades', ['movie', 'series'], 'votes',
-                         movie=mp, series=sp, min_votes={'movie': 10, 'series': 50}))
     awards = json.loads((HERE / 'awards.json').read_text(encoding='utf-8'))      # only the `card` flag is read from it here
     award_ids = build.load_hand_list('awards')
     for name, src in AWARDS:
@@ -439,11 +386,8 @@ def main():
         people[key]['ranks'][folder] = int(r['rank'])
     cats += list(people.values())
 
-    # keep list (issue #142, owner yes AIO chat 2026-10-17 ~10:52 AM PT; it widens the #139 cut of 2026-10-16): streaming,
-    # networks, studios, movie series, themes, awards, acclaimed, stand-up, and every director and actor in one folder
-    # each. Genres and Decades stay cut. Issue #143: streaming and stand-up are ONE union card each (Popular + New [+ Top
-    # Rated]); the old -new / -top catalogs are retired, the Popular slug (= the library id) stays.
-    cats = [c for c in cats if keep_catalog(c)]
+    # Issue #143: streaming and stand-up are ONE union card each (Popular + New [+ Top Rated]); the old -new / -top
+    # catalogs are retired, the Popular slug (= the library id) stays.
     votes = load_votes(sys.argv[2:])
     nameless = [f"{c['eyebrow']} {c['title']} ({c['person_id']})" for c in cats
                 if c['kind'] in PEOPLE_KINDS and (c['eyebrow'], c['person_id']) not in votes]

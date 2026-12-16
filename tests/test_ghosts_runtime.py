@@ -33,8 +33,8 @@ def stub(path, **params):
 
 
 def names(sort):
-    card = {'slug': 'genre-music-' + sort, 'kind': 'discover', 'media': ['movie'], 'sort': sort,
-            'folders': ['genres-top'], 'movie': {'with_genres': '10402'}}
+    card = {'slug': 'theme-music-' + sort, 'kind': 'discover', 'media': ['movie'], 'sort': sort,
+            'folders': ['themes'], 'movie': {'with_genres': '10402'}}
     real, build.tmdb = build.tmdb, stub
     build._stable.clear()
     try:

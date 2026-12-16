@@ -18,8 +18,10 @@ SPEC = {'defaults': {'depth': {'popular': 3, 'top': 3}, 'without_keywords': '111
 PROV = {'watch_region': 'US', 'with_watch_providers': '8', 'with_watch_monetization_types': 'flatrate'}
 POP = {'slug': 'streaming-x', 'kind': 'discover', 'folders': ['streaming'], 'sort': 'popular', 'min_votes': 10,
        'movie': PROV, 'series': PROV}
-TOP = {'slug': 'streaming-x-top', 'kind': 'discover', 'folders': ['streaming-top'], 'sort': 'top',
-       'min_votes': {'movie': 300, 'series': 150}, 'min_age_days': 180, 'movie': PROV, 'series': PROV}
+TOP = {'slug': 'streaming-y', 'kind': 'union', 'folders': ['streaming'], 'sort': 'popular', 'min_votes': 10,
+       'movie': PROV, 'series': PROV,
+       'parts': [{'slug': 'streaming-y', 'sort': 'popular', 'min_votes': 10},
+                 {'slug': 'streaming-y-top', 'sort': 'top', 'min_votes': {'movie': 300, 'series': 150}, 'min_age_days': 180}]}
 
 
 def movie(tid, votes=5000, runtime=100, date='2020-01-01', on=True, kw=(), types=(4,)):
@@ -107,7 +109,7 @@ class Frame(unittest.TestCase):
         a, b = af.pick_cards(spec, 'popular', 4, 's1'), af.pick_cards(spec, 'popular', 4, 's1')
         self.assertEqual([c['slug'] for c in a], [c['slug'] for c in b])
         self.assertEqual(len(a), 4)
-        self.assertNotIn('t0', [c['slug'] for c in a])
+        self.assertEqual([c['slug'] for c in af.pick_cards(spec, 'top', 4, 's1')], ['t0'])     # only cards with a Top Rated part
 
 
 UNION = {'slug': 'streaming-x', 'kind': 'union', 'folders': ['streaming'], 'sort': 'popular', 'min_votes': 10, 'cap': 2000,

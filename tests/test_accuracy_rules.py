@@ -18,7 +18,6 @@ SPEC = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.jso
 CARDS = {c['slug']: c for c in SPEC['catalogs']}
 # Synthetic cards for cut rule types still supported by accuracy_rules.py
 CARDS.update({
-    'decade-1990s': {'slug': 'decade-1990s', 'library': 'Decade · 1990s', 'title': '1990s', 'eyebrow': 'Decade', 'folders': ['decades'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'votes', 'min_votes': {'movie': 10, 'series': 50}, 'movie': {'primary_release_date.gte': '1990-01-01', 'primary_release_date.lte': '1999-12-31'}, 'series': {'first_air_date.gte': '1990-01-01', 'first_air_date.lte': '1999-12-31'}},
     'standup-new': {'slug': 'standup-new', 'library': 'Stand-up · New', 'title': 'Stand-up · New', 'eyebrow': 'New · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'new', 'min_votes': 3, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}},
     'standup-top': {'slug': 'standup-top', 'library': 'Stand-up · Top Rated', 'title': 'Stand-up · Top Rated', 'eyebrow': 'Top Rated · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 50, 'series': 20}, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}, 'min_age_days': 180},
 })
@@ -49,7 +48,7 @@ class Mapping(unittest.TestCase):
 
     def test_pick_cards_kinds_and_counts(self):
         got = {k: len(ar.pick_cards(SPEC, k, 99, 's')) for k in ar.KINDS}
-        self.assertEqual(got, {'network': 25, 'decade': 0, 'acclaimed': 2, 'hidden': 2, 'standup': 1})
+        self.assertEqual(got, {'network': 25, 'acclaimed': 2, 'hidden': 2, 'standup': 1})
         self.assertEqual(sum(got.values()) - got['network'], 5)
         a = ar.pick_cards(SPEC, 'network', 12, 'audit-96')
         self.assertEqual(len(a), 12)
@@ -95,15 +94,6 @@ class Standup(unittest.TestCase):
 class Rules(unittest.TestCase):
     def r(self, slug, media):
         return CARDS[slug], ar.rules_of('x', CARDS[slug], media, SPEC)
-
-    def test_decade_window_and_vote_floor(self):
-        card, r = self.r('decade-1990s', 'movie')
-        good = ar.facts(det(1, date='1995-06-01'), 'movie')
-        old = ar.facts(det(2, date='1989-12-31'), 'movie')
-        self.assertIsNone(ar.classify_extra(good, 'movie', card, r, TODAY))
-        lab, why = ar.classify_extra(old, 'movie', card, r, TODAY)
-        self.assertEqual(lab, 'code bug')
-        self.assertIn('before the card', why)
 
     def test_hidden_gem_ceiling_drift_is_not_a_code_bug(self):
         card, r = self.r('acclaimed-hidden-gem-movies', 'movie')

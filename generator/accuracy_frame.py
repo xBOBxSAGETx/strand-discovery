@@ -46,7 +46,7 @@ import accuracy_corrections as ac
 KINDS = {
     'popular': {'folder': 'streaming', 'sort_by': 'popularity.desc', 'truth_votes': 0,
                 'claim': 'the most popular titles streaming on the service in the US'},
-    'top': {'folder': 'streaming-top', 'sort_by': 'vote_average.desc', 'truth_votes': 100,
+    'top': {'folder': 'streaming', 'sort_by': 'vote_average.desc', 'truth_votes': 100,
             'claim': 'the best-rated titles with enough votes, streaming on the service in the US'},
 }
 TRUTH_K = 20                       # claim titles per medium (one TMDB page)
@@ -56,9 +56,16 @@ LABELS = ('code bug', 'deliberate rule', 'cap', 'source limit')
 DETAIL_APPEND = 'watch/providers,keywords,release_dates'            # one call per title carries every fact needed
 
 
+def top_part(card):
+    """The card's Top Rated part (a union card, #143), the card itself when it is a Top Rated card, else None."""
+    return next((p for p in card.get('parts') or [card] if p.get('sort') == 'top'), None)
+
+
 def pick_cards(spec, kind, n, seed):
-    """The first n of a seeded shuffle of the kind's cards (stable for a given spec and seed)."""
-    cards = [c for c in spec['catalogs'] if KINDS[kind]['folder'] in c.get('folders', []) and c.get('kind') in ('discover', 'union')]
+    """The first n of a seeded shuffle of the kind's cards (stable for a given spec and seed). 'top': only the cards
+    that hold a Top Rated part."""
+    cards = [c for c in spec['catalogs'] if KINDS[kind]['folder'] in c.get('folders', []) and c.get('kind') in ('discover', 'union')
+             and (kind != 'top' or top_part(c))]
     cards.sort(key=lambda c: c['slug'])
     random.Random(f'{seed}-{kind}').shuffle(cards)
     return sorted(cards[:n], key=lambda c: c['slug'])
@@ -207,6 +214,8 @@ def measure(kind, cards, spec, order_of, tmdb, today, n_sample, seed, truth_k=TR
     for card in cards:
         slug, order = card['slug'], order_of(card['slug'])
         have = set(order)
+        # a Top Rated claim title only enters a union card through its Top Rated part: judge a missing one by that part
+        claim = {**card, **top_part(card), 'kind': 'discover', 'slug': slug} if kind == 'top' else card
         for media in ('movie', 'series'):
             r = card_rules(kind, card, media, spec)
             mcount = sum(1 for k in order if k.startswith(media + ':'))
@@ -224,7 +233,8 @@ def measure(kind, cards, spec, order_of, tmdb, today, n_sample, seed, truth_k=TR
             rt += total
             names = dict(truth)
             for k in missing:
-                lab, why = classify_missing(detail(media, int(k.split(':')[1])), media, r, today, mcount, truth_keys.index(k) + 1)
+                lab, why = classify_missing(detail(media, int(k.split(':')[1])), media, card_rules(kind, claim, media, spec), today,
+                                            mcount, truth_keys.index(k) + 1)
                 gaps.append({'kind': kind, 'card': slug, 'side': 'recall', 'key': k, 'name': names[k], 'label': lab, 'reason': why})
         pool = [k for k in order]
         rng = random.Random(f'{seed}-{slug}')

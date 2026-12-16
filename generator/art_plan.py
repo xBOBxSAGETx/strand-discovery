@@ -33,10 +33,9 @@ COMBINED_TV_GENRES = {'10759', '10765', '10768'}
 # TMDB /search/keyword ids (2026-09-28): true crime, murder, scandal, sex scandal, serial killer, sexual abuse,
 # rape, sex crime, sexual assault
 TASTE_KEYWORDS = {33722, 9826, 3692, 2943, 10714, 739, 570, 189409, 190327}
-DOC_CARDS = {'genre-documentary', 'genre-documentary-new', 'genre-documentary-top', 'streaming-discoveryplus',
-             'streaming-discoveryplus-new', 'streaming-discoveryplus-top', 'streaming-magellantv',
-             'streaming-magellantv-new', 'network-history', 'network-discovery', 'network-national-geographic',
-             'network-pbs', 'network-aande'}
+DOC_CARDS = {'streaming-discoveryplus', 'streaming-discoveryplus-new', 'streaming-discoveryplus-top',
+             'streaming-magellantv', 'streaming-magellantv-new', 'network-history', 'network-discovery',
+             'network-national-geographic', 'network-pbs', 'network-aande'}
 
 
 def details(meta):
@@ -123,10 +122,6 @@ def main():
                                 'streaming' if logo_key.startswith('streaming:') else c['slug'].split('-')[0]])
                 base = re.sub(r'-(new|top)$', '', c['slug'])
                 card.update({k: v for k, v in overrides.get(base, {}).items() if not k.startswith('_')})
-                cards.append(card)
-                continue
-            if c['slug'].startswith('genre-') and c.get('sort') == 'new':
-                card.update(style='type', eyebrow='Genre')          # typographic "NEW" card on a genre colour
                 cards.append(card)
                 continue
             if c['slug'] in pinned:

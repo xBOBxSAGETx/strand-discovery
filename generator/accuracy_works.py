@@ -164,7 +164,7 @@ def parse_truth(rows, today, kind='movie'):
     (P4947 is the TMDB *movie* id, P4983 the *TV* id); a film dated after `today` is not yet released: dropped; no date kept."""
     out = {}
     for r in rows:
-        ids = sorted({int(x) for x in (val(r, 'tmdbids') or val(r, 'tmdbid', '')).split() if x.isdigit()})
+        ids = sorted({int(x) for x in val(r, 'tmdbids', '').split() if x.isdigit()})
         k = val(r, 'kind', kind)
         if not ids:
             continue

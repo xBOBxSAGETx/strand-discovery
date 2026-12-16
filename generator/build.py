@@ -355,45 +355,6 @@ def fill_reverse(path, params, raw, total, pages, pool=None):
     return used, len(raw) - n0
 
 
-MAIN_GENRE_PAGES = 200         # genre cards read up to this many pages per medium (a main-genre filter needs more pages)
-
-
-# Issue #52: a genre card keeps a title when the card's genre is among its first K tags (TMDB lists a title's main
-# genre first). K was picked per genre from TMDB's real tag order in the build's pools: most films carry their real
-# genre 2nd or 3rd (Schindler's List is [Drama, History, War]; Lord of the Rings [Adventure, Fantasy, Action]).
-GENRE_K_DEFAULT = 3
-GENRE_K = {16: 99,             # Animation: any position (Coco, KPop Demon Hunters list it 2nd/4th; it is a format, not a topic)
-           27: 2,              # Horror: first two (Come and See [Drama, War, Horror] is not horror), see GENRE_NOT_AFTER
-           28: 2, 10759: 2}    # Action (and TV Action & Adventure): first two (Regular Show lists it 3rd)
-
-
-# A genre that does not count when it is not the first tag and the first tag is one of these (Ghosts [Music, Horror]
-# is a music video; Coraline-style Animation and Documentary are formats). Used only by Horror.
-GENRE_NOT_AFTER = {27: {10402, 99, 16}}
-
-
-def genre_fits(genre_ids, card_ids):
-    """True when one of the card's genre ids is within the first K tags of the title (K by genre, see GENRE_K);
-    a card with several ids uses the largest K. A hit past the first tag is ignored when the first tag is in
-    GENRE_NOT_AFTER for that genre."""
-    k = max(GENRE_K.get(i, GENRE_K_DEFAULT) for i in card_ids)
-    tags = list(genre_ids or [])
-    for pos, t in enumerate(tags[:k]):
-        if t in card_ids and (pos == 0 or tags[0] not in GENRE_NOT_AFTER.get(t, ())):
-            return True
-    return False
-
-
-def main_genres(card, media):
-    """Issue #52: a genre card (folder genres-*) counts a title only when the card's genre is among its first tags (genre_fits).
-    -> set of the card's genre ids for this medium (with_genres may list several, '|' or ','), or None when the
-    filter does not apply (not a genre card, or no with_genres: Anime)."""
-    if not any(f.startswith('genres-') for f in card.get('folders', [])):
-        return None
-    ids = re.split(r'[|,]', str(card.get(media, {}).get('with_genres', '')))
-    return {int(i) for i in ids if i.strip().isdigit()} or None
-
-
 def not_short(item):
     """Issue #118: the 40-minute floor of a Top / Most Voted movie card, checked on the title's own /movie runtime.
     /discover with_runtime.gte=40 still returned Ghosts (1997), whose /movie/37793 says 39 min. Runtime unknown (0) or a
@@ -427,7 +388,7 @@ def discover(card, media, depth, dflt):
         if card['sort'] in ('top', 'votes'):  # shorts/music videos rise to the top of rating order (smoke test)
             params.setdefault('with_runtime.gte', 40)
     else:
-        # released-only without widening a card's own window (decades set their own first_air_date.lte)
+        # released-only without widening a card's own window (a card may set its own first_air_date.lte)
         params.update({'with_status': '0|3|4|5', 'first_air_date.lte': min(cutoff, params.get('first_air_date.lte', cutoff))})
         params.setdefault('without_genres', '10767|10763')    # no talk shows or news on any TV card
     if dflt.get('without_keywords'):            # adult-adjacent tags (ecchi/hentai/softcore/…) on every discover card
@@ -444,12 +405,10 @@ def discover(card, media, depth, dflt):
                 n = tmdb(f"/discover/{'movie' if movie else 'tv'}", page=1, **probe).get('total_results', 0)
             _excluded.setdefault(f"sd-{card['slug']}", {})[f'keywords:{media}'] = n
     path = f"/discover/{'movie' if movie else 'tv'}"
-    mains = main_genres(card, media)
-    ok = (lambda it: genre_fits(it.get('genre_ids'), mains)) if mains else (lambda it: True)
+    ok = lambda it: True
     if movie and card['sort'] in ('top', 'votes'):   # issue #118: TMDB's discover runtime filter lets some shorts through
-        genre_ok = ok
-        ok = lambda it: genre_ok(it) and not_short(it)
-    last = MAIN_GENRE_PAGES if mains else 500
+        ok = not_short
+    last = 500                                       # TMDB's last discover page
     out, seen, page, raw = [], set(), 1, {}
     while len(out) < depth:
         data = tmdb(path, page=page, **params)
@@ -615,9 +574,6 @@ def correction_rule(card, dflt, media, d):
         kws = (d.get('keywords') or {}).get('keywords' if movie else 'results', [])
         if _blocked_by_keywords(rule, {str(k['id']) for k in kws}):
             return 'without_keywords'
-    mains = main_genres(card, media)
-    if mains and not genre_fits(gids, mains):
-        return 'main genre'
     return None
 
 
