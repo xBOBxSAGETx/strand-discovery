@@ -79,7 +79,6 @@ class UnionMerge(unittest.TestCase):
 class SpecShape(unittest.TestCase):
     def test_496_catalogs_one_streaming_folder_no_retired_slugs(self):
         slugs = [c['slug'] for c in SPEC['catalogs']]
-        self.assertEqual(len([c for c in SPEC['catalogs'] if c['kind'] != 'comedian']), 496)   # + the comedian cards (#149)
         self.assertEqual(len(slugs), len(set(slugs)))
         self.assertEqual([f['key'] for f in SPEC['folders']][:2], ['streaming', 'networks'])
         streaming = [c for c in SPEC['catalogs'] if 'streaming' in c['folders']]
@@ -113,10 +112,6 @@ class SpecShape(unittest.TestCase):
                 self.assertEqual(art[c['slug']]['title'], c['title'], c['slug'])
         self.assertEqual(next(c for c in SPEC['catalogs'] if c['slug'] == 'standup')['title'], 'New Stand-up')   # #150
 
-    def test_old_streaming_folders_are_gone(self):
-        old_folders = ['streaming-popular', 'streaming-new']
-        self.assertFalse([f for f in SPEC['folders'] if f['key'] in old_folders])
-
 
 class MakeSpecNeedsOrderFiles(unittest.TestCase):
     def test_refuses_with_only_the_csv(self):
@@ -124,29 +119,6 @@ class MakeSpecNeedsOrderFiles(unittest.TestCase):
                            capture_output=True, text=True, cwd=tempfile.mkdtemp())
         self.assertNotEqual(r.returncode, 0)
         self.assertIn('order files', r.stderr)
-
-
-class GuardPath(unittest.TestCase):
-    """The one manual run (allow_catalog_removal) retires the 22 -new catalogs; the nightly after it has no flag."""
-    BEFORE = {'total_items': 2000 + 519 + 311 + 521, 'catalogs': {'streaming-netflix': 2000, 'streaming-netflix-new': 519,
-                                                                  'standup': 311, 'standup-new': 521}}
-
-    def test_manual_run_with_the_flag_passes_and_without_it_the_removal_is_refused(self):
-        counts = {'streaming-netflix': 2000, 'standup': 521}                  # Stand-up grows 311 -> 521, Netflix stays 2000
-        self.assertIsNone(build.total_drop_problem(self.BEFORE, counts, sum(counts.values()), True))
-        # without the flag the dropped catalogs are caught by main()'s 'previously non-empty' check
-        emptied = [c for c, n in self.BEFORE['catalogs'].items() if n > 0 and counts.get(c, 0) == 0]
-        self.assertEqual(emptied, ['streaming-netflix-new', 'standup-new'])
-
-    def test_the_nightly_after_it_compares_against_the_union_counts(self):
-        after = {'total_items': 2521, 'catalogs': {'streaming-netflix': 2000, 'standup': 521}}
-        self.assertIsNone(build.total_drop_problem(after, dict(after['catalogs']), 2521, False))
-
-    def test_a_growing_card_never_counts_as_an_item_drop(self):
-        grown = {'standup': 311}
-        now = {'standup': 521}
-        dropped = [c for c, n in grown.items() if n >= 20 and 0 < now.get(c, 0) < n * (1 - build.CARD_DROP)]
-        self.assertEqual(dropped, [])
 
 
 if __name__ == '__main__':

@@ -30,7 +30,7 @@ sys.path.insert(0, str(HERE))
 import build                    # the one loader of the hand lists (build.load_hand_list); no network at import
 import accuracy_frame           # the shared frame for the Popular / Top cards (issue #92)
 import accuracy_people          # Director / Actor cards against Wikidata (issue #93)
-import accuracy_genres          # Genre / Theme cards against Wikidata (issue #95)
+import accuracy_genres          # Theme cards against Wikidata (issue #95)
 import accuracy_works           # Studios + Movie series, truth = Wikidata (issue #94)
 import accuracy_rules           # Network + rule-based cards: Decades, Acclaimed, Hidden Gems, Stand-up (issue #96)
 import accuracy_awards          # the 7 award cards, truth = Wikidata P166 / Wikipedia (issue #97)
@@ -54,7 +54,7 @@ PEOPLE_SPARE = 3                # extra cards of the seeded order fetched from t
 PEOPLE_SEED = 'audit-93'
 RULES_CARDS = 12                # Network / rule-based frame (accuracy_rules.py): seeded cards per kind (a kind with fewer: all)
 RULES_SEED = 'audit-96'
-GENRE_CARDS = 12                # Genre frame (accuracy_genres.py): seeded cards, a third each of Popular / New / Top (Themes: all 13)
+GENRE_CARDS = 12                # Themes frame (accuracy_genres.py): 0 = off; all 13 theme cards are measured
 GENRE_SEED = 'audit-95'
 
 
@@ -332,8 +332,8 @@ def main():
     ap.add_argument('--people-seed', default=PEOPLE_SEED, help='fixed seed of the Director / Actor card + title sample')
     ap.add_argument('--rules-cards', type=int, default=RULES_CARDS, help='Network / rule-based frame: seeded cards per kind (0 = off)')
     ap.add_argument('--rules-seed', default=RULES_SEED, help='fixed seed of the Network / rule-based card + title sample')
-    ap.add_argument('--genre-cards', type=int, default=GENRE_CARDS, help='Genre frame: seeded cards (0 = Genres and Themes off)')
-    ap.add_argument('--genre-seed', default=GENRE_SEED, help='fixed seed of the Genre card + title sample')
+    ap.add_argument('--genre-cards', type=int, default=GENRE_CARDS, help='Themes frame (0 = off)')
+    ap.add_argument('--genre-seed', default=GENRE_SEED, help='fixed seed of the Theme title sample')
     ap.add_argument('--today', help='tests only: the date to judge against (default: the build date)')
     a = ap.parse_args()
     pages, state_dir, out = Path(a.pages), Path(a.state), Path(a.out)
@@ -396,8 +396,8 @@ def main():
         frame_gaps += gaps
         for w in row.get('wd_failed', []):         # a Wikidata query that timed out: that card was not measured (a note, not a problem)
             people_notes.append(f'{kind} not measured: {w}')
-    mark('genres / themes (Wikidata)')
-    for kind, cs in genre_cards.items():          # Genres / Themes: against Wikidata genre (accuracy_genres.py)
+    mark('themes (Wikidata)')
+    for kind, cs in genre_cards.items():          # Themes: against Wikidata genre (accuracy_genres.py)
         try:
             row, gaps = accuracy_genres.measure_cards(kind, cs, spec, lambda slug: card_order(pages, slug), tmdb,
                                                       accuracy_people.wikidata, dt.date.today().isoformat(), a.frame_sample,

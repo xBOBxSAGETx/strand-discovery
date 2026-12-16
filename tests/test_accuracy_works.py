@@ -20,7 +20,7 @@ STUDIO = {'slug': 'studio-x', 'kind': 'discover', 'folders': ['studios'], 'media
 
 
 def row(tid, title, date='2015-01-01', links=10, kind=None):
-    r = {'f': {'value': f'http://www.wikidata.org/entity/Q{tid}'}, 'title': {'value': title}, 'tmdbid': {'value': str(tid)},
+    r = {'f': {'value': f'http://www.wikidata.org/entity/Q{tid}'}, 'title': {'value': title}, 'tmdbids': {'value': str(tid)},
          'sitelinks': {'value': str(links)}}
     if date:
         r['released'] = {'value': date + 'T00:00:00Z'}
@@ -37,7 +37,7 @@ def det(tid, votes=500, date='2015-01-01', companies=(7,), types=(4,), name=None
 
 class TruthMapping(unittest.TestCase):
     def test_rows_become_keys_released_only(self):
-        rows = [row(1, 'A', links=5), row(2, 'Future', date='2027-01-01'), {**row(3, 'NoId'), 'tmdbid': {'value': 'abc'}},
+        rows = [row(1, 'A', links=5), row(2, 'Future', date='2027-01-01'), {**row(3, 'NoId'), 'tmdbids': {'value': 'abc'}},
                 row(1, 'A again', links=9), row(4, 'NoDate', date=None), row(5, 'Show', kind='series')]
         t = aw.parse_truth(rows, TODAY)
         self.assertEqual(sorted(t), ['movie:1', 'movie:4', 'series:5'])      # future + non-numeric id dropped

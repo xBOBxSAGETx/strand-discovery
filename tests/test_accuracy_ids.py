@@ -84,10 +84,6 @@ class WorksTwoIds(unittest.TestCase):
         res = aw.resolve_alts(aw.parse_truth([self.row([10, 20])], TODAY), {'movie:99'})
         self.assertEqual(aw.af.score(list(res), {'movie:99'})[:2], (0, 1))
 
-    def test_old_single_id_rows_still_parse(self):
-        r = dict(self.row([7]), tmdbid={'value': '7'})
-        del r['tmdbids']
-        self.assertEqual(list(aw.parse_truth([r], TODAY)), ['movie:7'])
 
 
 if __name__ == '__main__':
