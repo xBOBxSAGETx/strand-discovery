@@ -1175,7 +1175,7 @@ def resolve(row, present):
 
     def fresh():
         v = list(_resolve(row, present))
-        return v + [dt.date.today().isoformat()] if v[6] == NEG_HOW else v    # a "no result" carries its date (8th)
+        return v + [dt.datetime.now(dt.timezone.utc).date().isoformat()] if v[6] == NEG_HOW else v    # a "no result" carries its date (8th)
 
     with _neg_lock:                               # one re-ask per key, never more than the budget
         old = build._stable.get(key)
@@ -1199,7 +1199,7 @@ def resolve(row, present):
 def _neg_fresh(v):
     """A cached "no TMDB result" is trusted only with an ISO date (8th element) under NEG_RECHECK_DAYS old."""
     try:
-        return len(v) > 7 and (dt.date.today() - dt.date.fromisoformat(v[7])).days < NEG_RECHECK_DAYS
+        return len(v) > 7 and (dt.datetime.now(dt.timezone.utc).date() - dt.date.fromisoformat(v[7])).days < NEG_RECHECK_DAYS
     except (TypeError, ValueError):
         return False
 
@@ -1505,7 +1505,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     backfill = '--backfill' in sys.argv
     today_d = (dt.date.fromisoformat(sys.argv[sys.argv.index('--today') + 1]) if '--today' in sys.argv else
-               dt.date.fromisoformat(os.environ['SD_TODAY']) if os.environ.get('SD_TODAY') else dt.date.today())
+               dt.date.fromisoformat(os.environ['SD_TODAY']) if os.environ.get('SD_TODAY') else dt.datetime.now(dt.timezone.utc).date())
     today = today_d.isoformat()
     since = today_d - dt.timedelta(days=BACKFILL_LOOKBACK if backfill else DAILY_LOOKBACK)
     months = sorted({(since + dt.timedelta(days=d)).strftime('%B').lower() for d in range((today_d - since).days + 40)},

@@ -155,7 +155,7 @@ class ResolveNeverCachesATMDBError(unittest.TestCase):
     def neg(self, title, dated=None):
         k = f"arr2:movie|{title.lower()}|2026|None|netflix"
         build._stable[k] = [False, 'movie', None, '', None, 0, a.NEG_HOW] + (
-            [(dt.date.today() - dt.timedelta(days=dated)).isoformat()] if dated is not None else [])
+            [(dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=dated)).isoformat()] if dated is not None else [])
         return k
 
     def found(self, rid, title):
@@ -179,7 +179,7 @@ class ResolveNeverCachesATMDBError(unittest.TestCase):
         FakeTMDB.ROUTES = {'/search/movie': (200, {'results': []})}
         a.resolve(row('No Such Title'), lambda *x: False)
         self.assertTrue(FakeTMDB.HITS)
-        self.assertEqual(build._stable[k][7], dt.date.today().isoformat())
+        self.assertEqual(build._stable[k][7], dt.datetime.now(dt.timezone.utc).date().isoformat())
 
     def test_recheck_cap_per_run(self):
         a.NEG_RECHECK_MAX = 2

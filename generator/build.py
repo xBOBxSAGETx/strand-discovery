@@ -33,7 +33,7 @@ IMG = 'https://image.tmdb.org/t/p'
 POSTER_SIZE = 'w780'   # item posters (Strand tiles on a 4K TV; w342 looked soft - measured ~2.6x sharper, 0 extra requests)
 POSTER_RE = re.compile(r'/t/p/w\d+/')   # the size segment of a TMDB image URL; write_pages() rewrites it
 HERE = Path(__file__).resolve().parent
-TODAY = dt.date.today().isoformat()   # read once: every date window below derives from it (watch.py fingerprints against the same value)
+TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()   # UTC; read once: every date window below derives from it (watch.py fingerprints against the same value)
 YEAR_AGO = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=365)).isoformat()
 MIN_INTERVAL = 1 / 20          # self-throttle: 20 requests/s (TMDB publishes ~40/s)
 DROP_LIMIT = 0.30              # abort if total items fall by more than 30%
@@ -537,6 +537,8 @@ def correction_rule(card, dflt, media, d):
         return 'deny list'
     if (media, tid) in {(e['type'], int(e['tmdb'])) for e in card.get('exclude', [])}:
         return 'card exclusion list'
+    if card['kind'] == 'union':       # a union card's adds are made by its Popular part (same slug): judge by that part's rules
+        card = next(p for p in union_parts(card) if p['slug'] == card['slug'])
     if card['kind'] != 'discover':
         return None
     own = card.get(media, {})
@@ -611,10 +613,6 @@ def placement(card):
             return (lambda m: _new_keys.get((card['slug'], m['type'], int(m['id'].split(':', 1)[1])))), True, 'arrival'
         return {'popular': (val('pop'), True), 'top': (val('vote'), True), 'votes': (val('votes'), True),
                 'new': (date_of, True), 'release_asc': (date_of, False)}[card['sort']] + (card['sort'],)
-    if kind == 'union' and card.get('order') == 'newest':      # issue #150: New Stand-up
-        return date_of, True, 'release date'
-    if kind == 'union':                       # issue #143: a union card is in popularity order
-        return val('pop'), True, 'popular'
     if kind == 'franchise':
         return date_of, False, 'release date'
     if kind in ('director', 'actor'):
@@ -638,7 +636,8 @@ def _insert(metas, new, key, desc):
 
 def apply_corrections(card, metas, depth, dflt=None):
     """Issue #129 (part of #117): OUR OWN corrections list (generator/corrections.json), one step at the end of build_one
-    for every card kind. side remove: the title leaves the card. side add: fetched like any title, not duplicated,
+    for every card kind. A union card only removes here (its New / Top parts have other slugs): its adds were already made
+    by the Popular part, which carries the union's slug. side remove: the title leaves the card. side add: fetched like any title, not duplicated,
     checked against the card's own other rules (correction_rule; a failing add is skipped and named), and PLACED BY THE
     CARD'S OWN ORDER (placement()). The card keeps its depth: the tail of the list makes room, never the must-haves nor
     the additions (a kind with no depth is not cut). side keep: no effect here. -> (metas, [skip notes])."""
@@ -649,6 +648,8 @@ def apply_corrections(card, metas, depth, dflt=None):
     holds = card.get('media') or ('movie', 'series')
     gone = {(e['type'], f"tmdb:{int(e['tmdb'])}") for e in entries if e.get('side') == 'remove'}
     metas = [m for m in metas if (m['type'], m['id']) not in gone]
+    if card['kind'] == 'union':
+        return metas, skipped
     order = placement(card)
     have = {(m['type'], m['id']) for m in metas}
     added = []
@@ -1246,12 +1247,12 @@ def union_parts(card):
     return [{**base, 'kind': 'discover', 'folders': card['folders'], **p} for p in card['parts']]
 
 
-def union_merge(by_sort, cap=UNION_CAP):
+def union_merge(by_sort, cap=UNION_CAP, pinned=()):
     """-> (metas, stats). One list from a service's Popular, New and Top Rated lists, deduped on (type, id).
     Every New title is kept (so the date / year sorts find recent arrivals); the rest of the room, up to `cap`, is filled
     by popularity: the Popular list in its own order, then Top Rated-only titles by popularity. The default order of the
     result is popularity: the kept Popular titles in the Popular list's order, then the New-only and Top Rated-only titles
-    by popularity (a stable sort, so ties keep their list order)."""
+    by popularity (a stable sort, so ties keep their list order). pinned = (type, id) the cap must not cut."""
     ident = lambda m: (m['type'], m['id'])
     pop = lambda m: (_keys.get((m['type'], int(m['id'].split(':', 1)[1]))) or {}).get('pop') or 0
     popular, new, top = (list(by_sort.get(s, [])) for s in ('popular', 'new', 'top'))
@@ -1269,7 +1270,7 @@ def union_merge(by_sort, cap=UNION_CAP):
             seen.add(ident(m))
             extra.append(m)
     fill += sorted(extra, key=pop, reverse=True)
-    keep = fill[:max(0, cap - len(new))]
+    keep = sorted(fill, key=lambda m: ident(m) not in pinned)[:max(0, cap - len(new))]
     kept_ids = new_ids | {ident(m) for m in keep}
     head, head_ids = [], set()
     for m in popular:                                     # the Popular list's own order
@@ -1290,7 +1291,8 @@ def build_union(card, dflt):
         metas, notes = build_one(part, dflt)               # the whole part pipeline: arrivals / first_seen, corrections
         by_sort[part['sort']] = metas
         part_notes.append(f"{part['sort']} {len(metas)}" + (f' ({notes})' if notes else ''))
-    metas, st = union_merge(by_sort, card.get('cap', UNION_CAP))
+    added = {(e['type'], f"tmdb:{int(e['tmdb'])}") for e in corrections_of(card) if e.get('side') == 'add'}
+    metas, st = union_merge(by_sort, card.get('cap', UNION_CAP), added)
     if card.get('order') == 'newest':                       # issue #150: New Stand-up = newest release first
         metas = sorted(metas, key=lambda m: m.get('released') or m.get('releaseInfo') or '', reverse=True)
     return metas, (f"union of {' + '.join(part_notes)} -> {st['kept']}: all {st['new_kept']} New kept "

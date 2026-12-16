@@ -118,7 +118,7 @@ def fp_params(card, media, dflt, today):
 class Watch:
     def __init__(self, spec, state, http=http_get, tmdb=None, today=None, max_cards=MAX_CARDS, workers=6):
         self.spec, self.state, self.http, self.tmdb = spec, state, http, tmdb
-        self.today = today or dt.date.today().isoformat()
+        self.today = today or dt.datetime.now(dt.timezone.utc).date().isoformat()
         self.max_cards, self.workers = max_cards, workers
         self.cards = spec['catalogs']
         self.by_slug = {c['slug']: c for c in self.cards}
