@@ -324,13 +324,16 @@ def wd_lookup(media, ids, props):
 
 
 def detail_facts(tmdb, media, tid):
-    """One title's facts; None when TMDB has no such id (twice in a row: a dead / merged TMDB id on Wikidata)."""
+    """One title's facts; None when TMDB answers 404 twice (a dead / merged TMDB id on Wikidata). Any other failure
+    (timeout, 429, 5xx) raises after one retry: accuracy_check then notes the kind as not measured, never a gap."""
     for attempt in (1, 2):
         try:
             det = tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}", append_to_response=STUDIO_DETAIL)
             break
-        except RuntimeError:
+        except RuntimeError as e:
             if attempt == 2:
+                if 'HTTPError 404' not in str(e):
+                    raise
                 return None
             time.sleep(3)
     f = af.facts(det, media)

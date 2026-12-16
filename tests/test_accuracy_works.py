@@ -152,7 +152,7 @@ class StudioLabels(unittest.TestCase):
 
         def tmdb(path, **p):
             if path.endswith('/2'):
-                raise RuntimeError('TMDB HTTPError on /movie/2')
+                raise RuntimeError('TMDB HTTPError 404 on /movie/2')
             return det(1)
         orig, aw.time.sleep = aw.time.sleep, lambda s: None
         try:
