@@ -1,6 +1,6 @@
 # Strand Discovery
 
-Discovery catalogs (streaming services, studios, franchises, themes, directors, actors, stand-up) generated daily from
+Discovery catalogs (streaming services, studios, franchises, networks, awards lists, themes, directors, actors, stand-up) generated daily from
 TMDB and served as a static Stremio catalog addon via GitHub Pages, plus uniform card artwork for the Strand media app.
 
 - `generator/` — catalog builder (`spec.json` describes every card), arrival logger, watcher, accuracy audit, art renderer.
@@ -41,7 +41,7 @@ running `pc-timer/watch-dispatch.ps1` every 5 minutes (logs to `%LOCALAPPDATA%\s
 
 - **Failed builds never replace the live site.** GitHub Pages keeps serving the last good deploy.
 - **Rollback:** revert the bad commit on `main` and re-run `build-and-deploy` (or re-run the `deploy` job of the last good run within 1 day).
-- **Health issue (`health` label):** opened/commented only on build or deploy failure; closed automatically on the next clean full run.
+- **Health issue (`health` label):** opened/commented only on build or deploy failure; closed automatically only by a later run that deploys successfully (a dry run, skipped or failed deploy leaves it open, as does a successful partial rebuild).
 - **Secrets & variables:** `TMDB_API_KEY`, `SD_STATE_KEY` (AES-256 backup of `first_seen` state), `KEEPALIVE_DEPLOY_KEY`; vars `SD_SCHEDULE_DEPLOY=on`, `SD_WATCH=on`, optional `SD_ARRIVALS_SINGLE_SOURCE_DROP=1`.
 
 ## Local Tests

@@ -188,7 +188,7 @@ def render(card):
             base.alpha_composite(logo, (margin, margin))
             boxes.append(('logo', (margin, margin, margin + logo.width, margin + logo.height)))
             log['logo'] = f'{logo_kind} wordmark (luma {mean}{", whitened" if mean < 110 else ""})'
-    import art_logo                                   # 4% safe-area assert, same as the logo / type cards
+    import art_logo                                   # 4% safe-area assert, same as the logo cards
     art_logo.check_bounds(boxes, size, fails, log)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{card['slug']}.jpg"
@@ -203,11 +203,11 @@ def render(card):
 
 
 def render_any(card):
-    """Photo card (render) or, for style 'logo' / 'type', a logo / typographic card (art_logo); same file checks."""
-    if card.get('style') not in ('logo', 'type'):
+    """Photo card (render) or, for style 'logo', a logo card (art_logo); same file checks."""
+    if card.get('style') != 'logo':
         return render(card)
     import art_logo                                   # imported here: art_logo imports this module
-    img, log, fails = (art_logo.render_logo if card['style'] == 'logo' else art_logo.render_type)(card)
+    img, log, fails = art_logo.render_logo(card)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{card['slug']}.jpg"
     out = img.convert('RGB')

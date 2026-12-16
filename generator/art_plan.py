@@ -27,9 +27,6 @@ HERE = Path(__file__).resolve().parent
 LOGO_SOURCES = json.loads((HERE / 'logo_sources.json').read_text(encoding='utf-8'))     if (HERE / 'logo_sources.json').exists() else {}      # written by logo_sources.py
 LOOKAHEAD = 40        # candidates tried per card before giving up on a unique, acceptable backdrop
 DOCUMENTARY = 99
-# TMDB TV genres that merge two film genres (Action & Adventure, Sci-Fi & Fantasy, War & Politics): cards using one
-# take their background from the film half only, so "Sci-Fi" doesn't show the Iron Throne
-COMBINED_TV_GENRES = {'10759', '10765', '10768'}
 # TMDB /search/keyword ids (2026-09-28): true crime, murder, scandal, sex scandal, serial killer, sexual abuse,
 # rape, sex crime, sexual assault
 TASTE_KEYWORDS = {33722, 9826, 3692, 2943, 10714, 739, 570, 189409, 190327}
@@ -67,10 +64,8 @@ def pool(c, dflt):
                 for x in sorted(build.specials_of(cast, c['title']), key=lambda x: -(x.get('vote_count') or 0))]
     if c['kind'] != 'discover':
         return []
-    movies_only = COMBINED_TV_GENRES & set(str(c.get('series', {}).get('with_genres', '')).split('|'))
     if c['sort'] == 'top':
-        got = build.build_one(dict(c, depth=LOOKAHEAD), dflt)[0]
-        return [m for m in got if m['type'] == 'movie'] if movies_only else got
+        return build.build_one(dict(c, depth=LOOKAHEAD), dflt)[0]
     v = dict(c, sort='votes', depth=LOOKAHEAD)
     v.pop('tv_air_window', None)
     v.pop('provider', None)                     # never the first_seen card: we want the pool, not arrivals
@@ -80,11 +75,10 @@ def pool(c, dflt):
         v['series'] = {**c.get('series', {}), 'first_air_date.gte': since}
     if c['sort'] == 'release_asc':              # keyword franchises (MonsterVerse, MCU, DC)
         v['min_votes'] = 0
-    media_list = ['movie'] if movies_only else c['media']
-    got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in media_list])
+    got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in c['media']])
     if not got and c['sort'] == 'new':          # nothing from the last 12 months (small services): whole pool
         v['movie'], v['series'] = c.get('movie', {}), c.get('series', {})
-        got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in media_list])
+        got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in c['media']])
     return got
 
 
