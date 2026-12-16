@@ -104,7 +104,7 @@ SELECT ?f (SAMPLE(?label) AS ?title) (MIN(?date) AS ?released) (MIN(?tmdb) AS ?t
 
 def main():
     check_labels()
-    today = dt.date.today().isoformat()
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     result = {}
     for slug, items in STUDIO_ITEMS.items():
         rows, seen = [], set()

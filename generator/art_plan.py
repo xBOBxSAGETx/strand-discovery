@@ -70,7 +70,7 @@ def pool(c, dflt):
     v.pop('tv_air_window', None)
     v.pop('provider', None)                     # never the first_seen card: we want the pool, not arrivals
     if c['sort'] == 'new':
-        since = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+        since = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=365)).isoformat()
         v['movie'] = {**c.get('movie', {}), 'primary_release_date.gte': since}
         v['series'] = {**c.get('series', {}), 'first_air_date.gte': since}
     if c['sort'] == 'release_asc':              # keyword franchises (MonsterVerse, MCU, DC)
