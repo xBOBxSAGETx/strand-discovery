@@ -380,7 +380,7 @@ def main():
             people[key] = {'slug': f"{'dir' if role == 'Director' else 'actor'}-{slugify(r['name'])}",
                            'library': f"{role} · {r['name']}", 'title': r['name'], 'eyebrow': role,
                            'folders': [], 'ranks': {}, 'kind': 'director' if role == 'Director' else 'actor',
-                           'media': ['movie'] if role == 'Director' else ['movie', 'series'],
+                           'media': ['movie', 'series'],          # directors too: build.director adds TV they directed
                            'person_id': int(r['tmdb_id'])}
         people[key]['folders'].append(folder)
         people[key]['ranks'][folder] = int(r['rank'])
