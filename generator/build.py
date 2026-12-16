@@ -110,6 +110,8 @@ GENRE_BACKFILL_MAX = int(os.environ.get('SD_GENRE_BACKFILL_MAX', '3000'))   # pe
 _calls = [0]
 _fill = [0, 0]                 # discover fill pass (issue #25): pages read, ids recovered
 _lock = threading.Lock()
+# guards the dicts the catalog workers share (_stable, _names, _keys, _new_keys, _excluded). Never held across a fetch.
+_cache_lock = threading.Lock()
 
 
 def tmdb(path, **params):
@@ -161,9 +163,12 @@ _names = {}                    # per-run memo for source names (collections, key
 
 
 def stable(key, fetch):
-    if key not in _stable:
-        _stable[key] = fetch()
-    return _stable[key]
+    with _cache_lock:
+        if key in _stable:
+            return _stable[key]
+    value = fetch()                                    # outside the lock: other threads keep reading the cache
+    with _cache_lock:
+        return _stable.setdefault(key, value)          # two threads fetched the same key: the first one stored wins
 
 
 def save_cache():
@@ -173,9 +178,13 @@ def save_cache():
 
 def named(path, field='name', **params):
     key = (path, tuple(sorted(params.items())))
-    if key not in _names:
-        _names[key] = tmdb(path, **params)
-    return _names[key] if field is None else _names[key].get(field, '?')
+    with _cache_lock:
+        hit = _names.get(key)
+    if hit is None:
+        got = tmdb(path, **params)
+        with _cache_lock:
+            hit = _names.setdefault(key, got)
+    return hit if field is None else hit.get(field, '?')
 
 
 # TMDB movie + TV genre ids -> one canonical genre list for the per-catalog genre filter (Jellyfin "Genres").
@@ -220,8 +229,9 @@ def rating_str(item, media):
 def preview(item, media):
     title = item.get('title') or item.get('name')
     date = item.get('release_date') or item.get('first_air_date') or ''
-    _keys[(media, item['id'])] = {'pop': item.get('popularity') or 0, 'vote': item.get('vote_average') or 0,
-                                  'votes': item.get('vote_count') or 0, 'date': date}
+    with _cache_lock:
+        _keys[(media, item['id'])] = {'pop': item.get('popularity') or 0, 'vote': item.get('vote_average') or 0,
+                                      'votes': item.get('vote_count') or 0, 'date': date}
     meta = {'id': f"tmdb:{item['id']}", 'type': media, 'name': title}
     if item.get('poster_path'):
         meta['poster'] = f"{IMG}/{POSTER_SIZE}{item['poster_path']}"
@@ -254,9 +264,10 @@ def rating_due(entry):
 def details_preview(media, tid):
     """Preview for one TMDB id (cached durably); None if unknown or not released yet."""
     key = f'{media}:{tid}'
-    old = _stable.get(key)
     # cached before genres were kept: refetch once (one-time migration); on failure the old entry is kept
-    with _lock:
+    with _cache_lock:
+        old = _stable.get(key)
+        cached = key in _stable
         stale = bool(old) and '_g' not in old['p'] and _backfill[0] < GENRE_BACKFILL_MAX
         if stale:
             _backfill[0] += 1
@@ -273,21 +284,24 @@ def details_preview(media, tid):
             elif not stale and _rating_backfill[0] < RATING_BACKFILL_MAX and rating_due(old):
                 _rating_backfill[0] += 1
                 stale = 'rating'
-    if key not in _stable or stale:
+    if not cached or stale:
         try:
             d = tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}")
-            _stable[key] = ({'p': preview(d, media), 'd': d.get('release_date') or d.get('first_air_date') or '', 'v': TODAY,
-                             'vc': d.get('vote_count') or 0}
-                            if d.get('id') else None)
+            entry = ({'p': preview(d, media), 'd': d.get('release_date') or d.get('first_air_date') or '', 'v': TODAY,
+                      'vc': d.get('vote_count') or 0}
+                     if d.get('id') else None)
+            with _cache_lock:
+                _stable[key] = entry
         except RuntimeError:          # a transient failure must not stick
             if not stale:
                 return None           # not cached: try again next run
-            _stable[key] = old        # keep the pre-genre entry (no genre pages for it this run)
-    hit = _stable[key]
-    if hit and 'vc' not in hit:           # vote count unknown (cached before #138, not refetched yet): no rating beats a low-vote one
-        hit['p'].pop('imdbRating', None)
-    if hit and hit['d'] and 'released' not in hit['p'] and released_iso(hit['d']):
-        hit['p']['released'] = released_iso(hit['d'])      # cached before #35: filled from the cached date, no refetch
+            # a failed refetch leaves the old entry in place (no genre pages for it this run)
+    with _cache_lock:
+        hit = _stable[key]
+        if hit and 'vc' not in hit:       # vote count unknown (cached before #138, not refetched yet): no rating beats a low-vote one
+            hit['p'].pop('imdbRating', None)
+        if hit and hit['d'] and 'released' not in hit['p'] and released_iso(hit['d']):
+            hit['p']['released'] = released_iso(hit['d'])  # cached before #35: filled from the cached date, no refetch
     return hit['p'] if hit and hit['d'] and hit['d'] <= TODAY else None
 
 
@@ -403,7 +417,8 @@ def discover(card, media, depth, dflt):
                 probe = {k: v for k, v in params.items() if k != 'without_keywords'}
                 probe['with_keywords'] = dflt['without_keywords']
                 n = tmdb(f"/discover/{'movie' if movie else 'tv'}", page=1, **probe).get('total_results', 0)
-            _excluded.setdefault(f"sd-{card['slug']}", {})[f'keywords:{media}'] = n
+            with _cache_lock:
+                _excluded.setdefault(f"sd-{card['slug']}", {})[f'keywords:{media}'] = n
     path = f"/discover/{'movie' if movie else 'tv'}"
     ok = lambda it: True
     if movie and card['sort'] in ('top', 'votes'):   # issue #118: TMDB's discover runtime filter lets some shorts through
@@ -665,7 +680,8 @@ def apply_corrections(card, metas, depth, dflt=None):
         have.add((media, m['id']))
         added.append(m['id'])
         if order and order[2] == 'arrival':
-            _new_keys[(card['slug'], media, tid)] = recent_first_key(e['date'], d.get('popularity') or 0, 0)
+            with _cache_lock:
+                _new_keys[(card['slug'], media, tid)] = recent_first_key(e['date'], d.get('popularity') or 0, 0)
         if order:
             _insert(metas, m, order[0], order[1])
         else:
@@ -940,15 +956,22 @@ def write_catalog(root, media, cid, metas, page_size):
 
 
 def previous_summary():
+    """The live site's summary.json, the baseline of the full build's drop guards. None only when there is nothing to
+    compare with: PREV_SUMMARY_URL unset, or a 404 (first run, nothing deployed). Any other failure, or a summary without
+    counts, stops the build: skipping the guards could deploy a collapsed site over a good one."""
     url = os.environ.get('PREV_SUMMARY_URL')
     if not url:
         return None
     try:
-        with urllib.request.urlopen(url, timeout=30) as r:
-            return json.load(r)
-    except Exception as e:  # first run / not deployed yet
-        print(f'no previous summary ({e.__class__.__name__}); guards skipped')
+        prev = json.loads(fetch_bytes(url))
+    except FileNotFoundError:
+        print('no previous summary (404, first run); guards skipped')
         return None
+    except (OSError, RuntimeError, ValueError) as e:
+        sys.exit(f'GUARD: cannot read the previous summary ({e.__class__.__name__}); the drop guards need it')
+    if not (isinstance(prev, dict) and isinstance(prev.get('catalogs'), dict) and prev['catalogs'] and prev.get('total_items')):
+        sys.exit('GUARD: the previous summary has no catalog counts; the drop guards need them')
+    return prev
 
 
 SITE_URL_DEFAULT = 'https://xbobxsagetx.github.io/strand-discovery/'
@@ -1146,7 +1169,8 @@ def first_seen_card(card, depth):
                key=lambda m: recent_first_key(m['first_seen'], m['popularity']), reverse=True)
     strip = lambda m: {k: v for k, v in m.items() if k not in ('first_seen', 'popularity')}
     for m in c:                                  # issue #129: the order key a hand-added title is placed by
-        _new_keys[(card['slug'], m['type'], int(m['id'].split(':', 1)[1]))] = recent_first_key(m['first_seen'], m['popularity'])
+        with _cache_lock:
+            _new_keys[(card['slug'], m['type'], int(m['id'].split(':', 1)[1]))] = recent_first_key(m['first_seen'], m['popularity'])
     return interleave([[strip(m) for m in c if m['type'] == t][:depth] for t in ('movie', 'series')])
 
 
@@ -1194,7 +1218,8 @@ def arrival_card(card, depth, dflt):
             n_sig += meta is not None
         if meta and meta['id'] not in seen and meta['type'] in card['media']:
             seen.add(meta['id'])
-            _new_keys[(card['slug'], meta['type'], int(meta['id'].split(':', 1)[1]))] = recent_first_key(date, pop, rank)
+            with _cache_lock:
+                _new_keys[(card['slug'], meta['type'], int(meta['id'].split(':', 1)[1]))] = recent_first_key(date, pop, rank)
             out.append(meta)
     n_arr = len(out)
     fill = interleave([discover(card, m, depth, dflt) for m in card['media']])
@@ -1474,7 +1499,7 @@ def main():
     empty = [c for c, n in counts.items() if n == 0]
     if empty:
         sys.exit(f'GUARD: empty catalogs: {empty}')
-    if prev:
+    if prev is not None:
         emptied = [c for c, n in prev.get('catalogs', {}).items() if n > 0 and counts.get(c, 0) == 0]
         if emptied and os.environ.get('ALLOW_CATALOG_REMOVAL') == '1':
             print(f'catalogs removed/renamed on purpose (manual run): {emptied}')

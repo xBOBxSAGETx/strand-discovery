@@ -287,12 +287,12 @@ jobs:
           path: out
 
   # One "health" issue: opened / commented only when the build or deploy FAILS (GitHub emails the owner), closed by the
-  # next successful run; routine warnings go to the run summary + the issue body (#85).
+  # next successful deploy; routine warnings go to the run summary + the issue body (#85).
   alert:
     needs: [build, deploy]      # #85: only a failed build or deploy emails; deploy is "skipped" when it did not run
     # a clean partial rebuild says nothing about the nightly's health (it did not run the logger): it must not close the
-    # nightly's open issue. A failed partial rebuild is still reported.
-    if: always() && !(needs.build.result == 'success' && needs.build.outputs.partial == 'true')
+    # nightly's open issue. A failed partial rebuild (build or deploy) is still reported.
+    if: always() && !(needs.build.result == 'success' && needs.build.outputs.partial == 'true' && needs.deploy.result != 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

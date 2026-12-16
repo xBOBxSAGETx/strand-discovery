@@ -13,7 +13,7 @@ One alert per problem streak (#79): builds can run many times a day, so a run wh
 on the open issue (numbers ignored) adds no comment (GitHub emails every comment); a changed set does.
 #85: only a FAILED build or deploy emails (opens the issue, or adds one comment to it). Routine warnings (logger
 failed/skipped, first_seen warnings, stale feeds, arrival sources) go to the run summary and, if an issue is open, its
-body (an edit sends no email). Any successful run closes the open issue (no comment), leaving its warnings in the body.
+body (an edit sends no email). Only a run that deployed successfully closes the open issue (no comment), leaving its warnings in the body.
 history. Uses the gh CLI with the job's GITHUB_TOKEN (issues: write only).
 """
 import hashlib, json, os, re, subprocess, sys
@@ -81,9 +81,9 @@ def problems(report, build_result, logger_outcome, arrivals_outcome='skipped', p
         out += [f"first_seen skipped: {s}" for s in fs.get('skipped', [])]
         if fs.get('dropped'):          # expected once when services are removed from the spec; closes next run
             out.append(f"first_seen dropped the history of services no longer in the spec: {', '.join(fs['dropped'])}")
-        if str(fs.get('state_source', '')).startswith('none') and summary and summary.get('first_seen', {}).get('providers'):
-            if any(p.get('history_days', 0) > 0 for p in summary['first_seen']['providers'].values()):
-                out.append(f"first_seen state was not restored ({fs['state_source']}).")
+        # no history_days test here: a lost state starts a fresh baseline, so every provider reads 0 days
+        if str(fs.get('state_source', '')).startswith('none'):
+            out.append(f"first_seen state was not restored ({fs['state_source']}).")
     if summary is None and build_result == 'success':
         out.append('Run report is missing (summary.json not found).')
     return out, summary, fs
@@ -132,7 +132,7 @@ def main():
         body = (f"Latest run: {RUN_URL}\n\n" + '\n'.join(f'- {p}' for p in found) +
                 ("\n\nArrivals catch-up (information):\n" + '\n'.join(f'- {line}' for line in progress)
                  if progress else '') +
-                "\n\nThis issue closes itself after the next successful run. What each alert means: README → Operations."
+                "\n\nThis issue closes itself after the next successful deploy. What each alert means: README → Operations."
                 f"\n\n<!-- health-sig:{sig} -->")
     if failed:
         # a new comment / new issue is the email: failures only (#85)
@@ -143,6 +143,10 @@ def main():
             print(f"health: updated issue #{existing[0]['number']} ({len(found)} problems)")
         else:
             print('health:', gh('issue', 'create', '--title', HEALTH_TITLE, '--label', 'health', '--body', body).strip())
+    elif deploy_result != 'success' and existing:
+        # nothing was published (dry run, scheduled deploys off, cancelled deploy): that proves no recovery, so an open
+        # failure issue stays exactly as it is
+        print(f"health: deploy {deploy_result}, any open issue is left as is ({len(found)} warnings in the run summary)")
     else:
         # build and deploy are fine: routine warnings go to the body (an edit sends no email) and the run summary, and
         # the failure issue closes. No comment, no new issue.
