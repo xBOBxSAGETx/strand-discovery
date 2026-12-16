@@ -1,5 +1,5 @@
 """#85: only a FAILED build or deploy emails (a new comment, or a new issue). Routine warnings go to the run summary and the
-issue body (an edit); a successful run closes the issue without a comment. Offline: health.py dry-run + mock mode.
+issue body (an edit); a successful deploy closes the issue without a comment. Offline: health.py dry-run + mock mode.
 
     python -m unittest tests.test_health_failure_only
 """
@@ -12,7 +12,7 @@ OPEN = {'number': 38, 'body': 'old body <!-- health-sig:000000000000 -->', 'comm
 
 
 class HealthEmailsOnlyOnFailure(unittest.TestCase):
-    def run_health(self, build, deploy='skipped', warnings=True, issues=(OPEN,)):
+    def run_health(self, build, deploy='success', warnings=True, issues=(OPEN,)):
         d = Path(tempfile.mkdtemp(prefix='sd-health-'))
         (d / 'report' / 'state').mkdir(parents=True)
         (d / 'report' / 'build.log').write_text('GUARD: total items dropped 1000 -> 600\n', encoding='utf-8')
