@@ -46,6 +46,7 @@ partial rebuild sets 0 so a feed that just changed is read now, #79).
 import csv, datetime as dt, gzip, hashlib, html, json, os, re, statistics, sys, time, unicodedata
 import urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -69,7 +70,7 @@ UA = 'strand-discovery/1.0 (personal non-commercial; +https://github.com/xBOBxSA
 HTTP_ROOT = Path(os.environ.get('SD_HTTP_CACHE', 'cache/http'))
 HTTP_CACHE = HTTP_ROOT / 'arrivals-v2'
 LISTING_MAX_AGE = float(os.environ.get('SD_ARRIVALS_LISTING_MAX_AGE') or 20.0)
-PARSER_VERSION = 5              # bump on ANY parser change: stored parsed data from another version is refetched in full
+PARSER_VERSION = 6              # bump on ANY parser change: stored parsed data from another version is refetched in full
 # politeness: at least 3 s between requests to any host; film-book.com's robots Crawl-delay is 5 s; Vital Thrills
 # rate-limits (HTTP 429 to 17 fetches at ~1 s spacing from a GitHub runner, 2026-09-28): 5 s as a courtesy
 DELAY = {'film-book.com': 5.0, 'vitalthrills.com': 5.0}
@@ -345,9 +346,16 @@ def clean(raw):
     return {'title': t, 'year': int(year.group(1)) if year else None, 'season': season, 'media': media}
 
 
-def heading_date(line, year):
+def near_year(year, month, mon):
+    """The year of month `mon` as written without a year in a post about `year`-`month`: the nearest one, so a
+    December post's "January 1" is next year and a January post's "December 31" is last year."""
+    return year + (1 if month - mon > 6 else -1 if mon - month > 6 else 0)
+
+
+def heading_date(line, year, month=None):
     """'AVAILABLE OCTOBER 1', 'TUESDAY, SEPTEMBER 1', 'October 1st, 2026', 'September 1' -> (date, 'day');
-    month-only headings -> ('month', 'month')."""
+    month-only headings -> ('month', 'month'). `month`: the post's month (see near_year)."""
+    at = lambda mon: near_year(year, month or mon, mon)
     s = line.replace('**', '').replace('##h2', '').replace('##h3', '').replace('##h4', '').strip().rstrip(':').lower()
     if len(s) > 45:
         return None
@@ -356,7 +364,7 @@ def heading_date(line, year):
     if m:
         mon = MONTHS.get(m.group(1).rstrip('.'), SHORT.get(m.group(1).rstrip('.')))
         try:
-            return dt.date(int(m.group(3) or year), mon, int(m.group(2))), 'day'
+            return dt.date(int(m.group(3) or at(mon)), mon, int(m.group(2))), 'day'
         except ValueError:
             return None
     m = re.fullmatch(r'(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+' + MON_RX +
@@ -364,7 +372,7 @@ def heading_date(line, year):
     if m:
         mon = MONTHS.get(m.group(2).rstrip('.'), SHORT.get(m.group(2).rstrip('.')))
         try:
-            return dt.date(int(m.group(3) or year), mon, int(m.group(1))), 'day'
+            return dt.date(int(m.group(3) or at(mon)), mon, int(m.group(1))), 'day'
         except (ValueError, TypeError):
             return None
     if re.fullmatch(r'(?:available|coming|streaming)\s+(?:this month|in ' + MON_RX + r'|' + MON_RX + r'|tba|date tba)', s):
@@ -419,10 +427,12 @@ def trailing_date(line, year, lo, hi):
     mon_txt = next(g for g in m.groups()[2:] if g and g.lower().rstrip('.') in {**MONTHS, **SHORT})
     mon = MONTHS.get(mon_txt.lower().rstrip('.'), SHORT.get(mon_txt.lower().rstrip('.')))
     try:
-        d = dt.date(year, mon, int(m.group('day')))
+        # the year that puts the date in the post's window [lo, hi] (which may cross New Year)
+        day = int(m.group('day'))
+        d = next((c for y in (year, year + 1, year - 1) if lo <= (c := dt.date(y, mon, day)) <= hi), None)
+        if d is None:
+            return None
     except (ValueError, TypeError):
-        return None
-    if not lo <= d <= hi:
         return None
     return d, m.group('title').strip()
 
@@ -453,7 +463,7 @@ def dated_rows(lines, service, year, month, source, url, start=None, stop=None, 
         if re.search(r'(?i)unless otherwise noted, all .* (on|begin) .*first (day|of the month)', ln):
             date, prec = dt.date(year, month, 1), 'day'
             continue
-        h = heading_date(ln, year)
+        h = heading_date(ln, year, month)
         if h and (not heading_marker or ln.startswith('##')) and not (heading_year is False and re.search(r'20\d\d', ln)):
             d, pr = (dt.date(year, month, 1), 'month') if h[0] == 'month' else h
             if lo <= d <= hi:
@@ -471,16 +481,16 @@ def dated_rows(lines, service, year, month, source, url, start=None, stop=None, 
                 sect = []                               # a section of another service (ALL REALITY, HIDIVE, ...)
                 continue
         trail = False
-        m = re.match(MON_RX + r' (\d{1,2})(?:-\d{1,2})?(?:,\s*20\d\d)?\s*[–:-]\s*(.+)$', ln.replace('**', ''), re.I)
+        m = re.match(MON_RX + r' (\d{1,2})(?:-\d{1,2})?(?:,\s*(20\d\d))?\s*[–:-]\s*(.+)$', ln.replace('**', ''), re.I)
         if m and not prefix:                            # inline "September 4 - Title" / "September 1: Title"
             mon = MONTHS.get(m.group(1).lower().rstrip('.'), SHORT.get(m.group(1).lower().rstrip('.')))
             try:
-                d = dt.date(year, mon, int(m.group(2)))
+                d = dt.date(int(m.group(3) or near_year(year, month, mon)), mon, int(m.group(2)))
             except (ValueError, TypeError):
                 continue
             if not lo <= d <= hi:
                 continue
-            ln_date, ln_prec, ln = d, 'day', m.group(3)
+            ln_date, ln_prec, ln = d, 'day', m.group(4)
         elif trailing and trailing_date(ln, year, lo, hi):
             ln_date, ln = trailing_date(ln, year, lo, hi)
             ln_prec, trail = 'day', True
@@ -489,7 +499,9 @@ def dated_rows(lines, service, year, month, source, url, start=None, stop=None, 
             m = re.search(r'\s+[–-]\s+(\d{1,2})/(\d{1,2})$', ln)   # Tubi "Title - 9/11"
             if m:
                 try:
-                    ln_date, ln_prec, ln = dt.date(year, int(m.group(1)), int(m.group(2))), 'day', ln[:m.start()]
+                    mon = int(m.group(1))
+                    ln_date = dt.date(near_year(year, month, mon), mon, int(m.group(2)))
+                    ln_prec, ln = 'day', ln[:m.start()]
                 except ValueError:
                     pass
         up = ln.replace('**', '').strip().upper()
@@ -579,7 +591,8 @@ def _won_item_rows(it):
         if weekly:                                      # no per-day dates in the roundup: the week's START
             date, prec = it['pub'] - dt.timedelta(days=6), 'week'
         else:
-            date, prec = dt.date(it['pub'].year, MONTHS[first.group(2).lower()], 1), 'day'
+            mon = MONTHS[first.group(2).lower()]
+            date, prec = dt.date(near_year(it['pub'].year, it['pub'].month, mon), mon, 1), 'day'
         rows.append({**c, 'service': 'netflix', 'date': date.isoformat(), 'precision': prec,
                      'source': 'won', 'url': it['link'],
                      **({'short': True} if re.search(r'short', ln[2:120], re.I) else {})})
@@ -995,7 +1008,7 @@ def _plex_month(it):
     if not m or m.group(1).lower() not in MONTHS or not it['pub']:
         return None
     mon = MONTHS[m.group(1).lower()]
-    return it['pub'].year + (1 if mon < it['pub'].month - 6 else 0), mon
+    return near_year(it['pub'].year, it['pub'].month, mon), mon
 
 
 def _plex_rows(text, year, mon, link):
@@ -1074,6 +1087,14 @@ def providers():
     return out
 
 
+def monetization():
+    """spec service slug -> the TMDB watch/providers kinds that count as "on it" (the card's own monetization:
+    subscriptions flatrate only; Tubi / Pluto free+ads; Plex free+ads+rent)."""
+    spec = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'))
+    return {c['slug'][len('streaming-'):]: tuple(c['movie']['with_watch_monetization_types'].split('|'))
+            for c in spec['catalogs'] if c['slug'].startswith('streaming-') and c.get('sort') == 'popular'}
+
+
 def fs_key(key):
     """'movie:123' -> the first_seen state's 'm:123'."""
     media, tid = key.split(':')
@@ -1085,30 +1106,42 @@ class Presence:
     answers for free; TMDB watch/providers only for services the logger has no state for."""
 
     def __init__(self, state, pids):
-        self.state, self.pids, self.memo, self.err = state, pids, {}, {}
+        self.state, self.pids, self.kinds = state, pids, monetization()
+        self.memo, self.lock = {}, Lock()           # (svc, media, tid) -> (on the service, TMDB error or None)
 
-    def __call__(self, svc, media, tid):
+    def _lookup(self, svc, media, tid):
         prov = (self.state or {}).get('providers', {}).get(svc)
         if prov and prov.get('last_run'):
             it = prov['items'].get(fs_key(f'{media}:{tid}'))
-            return bool(it and it[1] >= prov['last_run'])
+            return bool(it and it[1] >= prov['last_run']), None
         if svc not in self.pids:
-            return False
+            return False, None
         k = (svc, media, tid)
-        if k not in self.memo:
-            try:
-                wp = build.tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}/watch/providers")['results'].get('US', {})
-            except (RuntimeError, SystemExit) as e:
-                wp, self.err[k] = {}, e
-            self.memo[k] = bool({str(p['provider_id']) for kind in ('flatrate', 'free', 'ads', 'rent')
-                                 for p in wp.get(kind, [])} & self.pids.get(svc, set()))
-        return self.memo[k]
+        with self.lock:
+            if k in self.memo:
+                return self.memo[k]
+        err = None                                      # the request runs outside the lock
+        try:
+            wp = build.tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}/watch/providers")['results'].get('US', {})
+        except (RuntimeError, SystemExit) as e:
+            wp, err = {}, e
+        on = bool({str(p['provider_id']) for kind in self.kinds.get(svc, ('flatrate',))
+                   for p in wp.get(kind, [])} & self.pids[svc])
+        with self.lock:                                 # the first stored answer wins: value and error stay a pair
+            return self.memo.setdefault(k, (on, err))
+
+    def __call__(self, svc, media, tid):
+        return self._lookup(svc, media, tid)[0]
+
+    def failed(self, svc, media, tid):
+        """True when this run's lookup hit a TMDB error: its False answer means "unknown"."""
+        with self.lock:
+            return self.memo.get((svc, media, tid), (False, None))[1] is not None
 
     def checked(self, svc, media, tid):
         """Like calling it, but a TMDB error (now or earlier this run) raises instead of answering False: resolve()
         must not durably cache a tie-break decided by an error (W2-S1)."""
-        v = self(svc, media, tid)
-        e = self.err.get((svc, media, tid))
+        v, e = self._lookup(svc, media, tid)
         if e is not None:
             raise (SystemExit(e.code) if isinstance(e, SystemExit) else RuntimeError(str(e)))
         return v
@@ -1127,6 +1160,8 @@ NEG_HOW = 'CHECK: no TMDB result'
 NEG_RECHECK_DAYS = 14                                                    # a cached "no result" is asked again after this
 NEG_RECHECK_MAX = int(os.environ.get('SD_NEG_RECHECK_MAX', '300'))       # re-asks per run; the rest wait for the next run
 _neg_rechecks = [0]
+_neg_lock = Lock()              # resolve() runs in worker threads: the re-check budget and claims are shared
+_rechecking = set()
 
 
 def resolve(row, present):
@@ -1142,14 +1177,23 @@ def resolve(row, present):
         v = list(_resolve(row, present))
         return v + [dt.date.today().isoformat()] if v[6] == NEG_HOW else v    # a "no result" carries its date (8th)
 
-    old = build._stable.get(key)
-    try:
-        if old and old[6] == NEG_HOW and not _neg_fresh(old) and _neg_rechecks[0] < NEG_RECHECK_MAX:
+    with _neg_lock:                               # one re-ask per key, never more than the budget
+        old = build._stable.get(key)
+        claim = bool(old and old[6] == NEG_HOW and not _neg_fresh(old) and key not in _rechecking
+                     and _neg_rechecks[0] < NEG_RECHECK_MAX)
+        if claim:
             _neg_rechecks[0] += 1
+            _rechecking.add(key)
+    try:
+        if claim:
             build._stable[key] = fresh()          # an error raises before this line: the old entry stays
         return tuple(build.stable(key, fresh)[:7])
     except RuntimeError:
         return (False, row.get('media'), None, '', None, 0, TMDB_ERROR_HOW)
+    finally:
+        if claim:
+            with _neg_lock:
+                _rechecking.discard(key)
 
 
 def _neg_fresh(v):
@@ -1381,7 +1425,10 @@ def refresh(state, today, present=None):
         for k, v in sig.items():
             media, tid = k.split(':')
             if present:
-                v['s'] = 'confirmed' if present(svc, media, int(tid)) else 'announced'
+                on = present(svc, media, int(tid))
+                # a TMDB error is not evidence the title left: the stored status stays
+                if on or not getattr(present, 'failed', lambda *a: False)(svc, media, int(tid)):
+                    v['s'] = 'confirmed' if on else 'announced'
             date, prec, srcs, needs_conf, future = current_event(v, today)
             if pre_listed(prov, k, current_obs(v, today)):
                 GUARD_DROPS.setdefault(svc, []).append(k)   # baseline guard (see BASELINE_GUARD_KEEP_NEW_SEASONS)
