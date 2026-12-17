@@ -1451,9 +1451,38 @@ def refresh(state, today, present=None):
     return out
 
 
+def arrived_dates(state, today):
+    """Issue #193: {provider: {'movie:123': 'YYYY-MM-DD'}} = the real day a title arrived on a service, for build.py's
+    'arrivedAt'. Two sources, the later one wins (a title that left and came back): the day the logger first saw it
+    (never 'baseline', never a sliced catalogue, whose dates drift) and a day-precision published arrival confirmed on
+    the service. A title with neither is left out: nothing is guessed."""
+    out = {}
+    for svc, prov in (state or {}).get('providers', {}).items():
+        dates = {}
+        if prov.get('sliced') is False:
+            for k, (first, _last) in (prov.get('items') or {}).items():
+                if first != 'baseline' and first <= today:
+                    media, tid = k.split(':')
+                    dates[f"{'movie' if media == 'm' else 'series'}:{tid}"] = first
+        for k, v in (prov.get('signals') or {}).items():
+            if not isinstance(v, dict) or v.get('s') != 'confirmed' or not v.get('o'):
+                continue
+            date, precision, _sources, _needs, future = current_event(v, today)
+            if precision == 'day' and not future and not pre_listed(prov, k, current_obs(v, today)):
+                dates[k] = max(date, dates.get(k, date))
+        out[svc] = dates
+    return out
+
+
+def write_arrived(state, state_dir, today):
+    Path(state_dir).mkdir(parents=True, exist_ok=True)
+    (Path(state_dir) / 'arrived.json').write_text(json.dumps(arrived_dates(state, today), separators=(',', ':')),
+                                                  encoding='utf-8')
+
+
 def write_candidates(state, state_dir, today, present=None):
     cands = refresh(state, today, present)
-    Path(state_dir).mkdir(parents=True, exist_ok=True)
+    write_arrived(state, state_dir, today)
     (Path(state_dir) / 'signal_candidates.json').write_text(json.dumps({'date': today, 'providers': cands},
                                                                        separators=(',', ':')), encoding='utf-8')
     return cands
@@ -1564,6 +1593,8 @@ def main():
               (r['date'], r['precision'], r['source'], r['popularity'],
                'season' if (r.get('season') or 0) > 1 else 'title', r.get('season'), r.get('url')), today)
     cands = refresh(work, today, present)
+    if state is not None:
+        write_arrived(state, STATE_DIR, today)
     build.save_cache()                                  # refresh()'s tvnet: / tvseasons-at: lookups are durable too
     guarded = {s: set(ks) for s, ks in GUARD_DROPS.items()}
     for r in acc:

@@ -209,6 +209,7 @@ def main():
         history = (TODAY - dt.date.fromisoformat(prov['baseline'])).days
         size_prev = len(prev_present)
         churn = (adds + removals) / size_prev if size_prev else 0.0
+        prov['sliced'] = sliced_m or sliced_t        # arrivals.arrived_dates: a sliced catalogue's dates drift
         s = {'size': len(present), 'adds': adds, 'removals': removals, 'churn': round(churn, 4),
              'history_days': history, 'baseline': prov['baseline'], 'requests': build._calls[0] - calls_before,
              'sliced': sliced_m or sliced_t, 'fill_pages': _fill[0] - fill_before[0],

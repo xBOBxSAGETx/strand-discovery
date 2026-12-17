@@ -1142,6 +1142,7 @@ FS_SUMMARY = _read_json(STATE_DIR / 'fs_summary.json', None)
 FS_CANDIDATES = _read_json(STATE_DIR / 'new_candidates.json', {})
 # arrival signals (arrivals.py, or the logger's fallback from the stored signals): per provider, date-desc
 SIGNALS = _read_json(STATE_DIR / 'signal_candidates.json', {}).get('providers', {})
+ARRIVED = _read_json(STATE_DIR / 'arrived.json', {})   # arrivals.arrived_dates: per provider, real arrival days
 MIN_SIGNALS = 5                # a New card switches to arrival order with at least this many dated arrivals (was 10;
 #                                5 evaluated 2026-09-28: Apple TV and Shudder switch, precision gate 13/13 on service)
 
@@ -1155,6 +1156,14 @@ def recent_first_key(date, popularity, rank=0):
     if date >= (dt.date.fromisoformat(TODAY) - dt.timedelta(days=RECENT_DAYS)).isoformat():
         return (1, '', popularity, date, rank)
     return (0, date, rank, popularity, '')
+
+
+def stamp_arrived(card, metas):
+    """Issue #193: 'arrivedAt' = when the title arrived on the card's service; absent when unknown (the AIOStreams fork
+    then uses 'released'). Cards without a service have no arrival. Copies: cached previews are never mutated."""
+    dates = ARRIVED.get(card.get('provider')) or {}
+    day = lambda m: dates.get(f"{m['type']}:{m['id'].split(':', 1)[1]}")
+    return [{**m, 'arrivedAt': released_iso(day(m))} if day(m) else m for m in metas]
 
 
 def first_seen_mode(card):
@@ -1662,6 +1671,7 @@ def main():
                 metas = [m for m in metas if (m['type'], int(m['id'].split(':', 1)[1])) not in card_ex]
                 _excluded.setdefault(cid, {})['card_exclude'] = n - len(metas)
                 notes = f"{notes}; card exclusions removed {n - len(metas)}".lstrip('; ')
+            metas = stamp_arrived(card, metas)
             options, gfiles, gbytes = write_catalog(root, 'movie', cid, metas, dflt['page_size'])
             genre_stats[cid] = {'options': len(options), 'files': gfiles, 'bytes': gbytes,
                                 'untagged': sum(1 for m in metas if not m.get('_g'))}
