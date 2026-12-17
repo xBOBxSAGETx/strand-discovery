@@ -114,7 +114,7 @@ def pill(draw, text, xy_right, font, fg, bg):
     return (x0, y0, x1, y0 + font.size + 2 * pad_y)
 
 
-SAFE = 0.04      # every text / badge / logo must sit >= 4% inside each edge
+SAFE = art.SAFE
 
 
 def text_box(draw, xy, text, font):

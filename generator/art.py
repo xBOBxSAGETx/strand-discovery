@@ -6,7 +6,7 @@ specced); failures are listed and the run exits 1. A per-card log goes to art/re
 
   python art.py [slug ...]
 """
-import io, json, os, sys, urllib.error, urllib.parse, urllib.request
+import io, json, math, os, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -18,6 +18,7 @@ SIZES = {'wide': (1280, 720), 'poster': (600, 900)}
 ACCENT = (240, 190, 80)
 QUALITY = int(os.environ.get('ART_QUALITY', '84'))
 MAX_BYTES = 250_000
+SAFE = 0.04      # every text / badge / logo must sit >= 4% inside each edge
 LOGO_BOX = {'wide': (300, 120), 'poster': (220, 90)}   # wordmark logos (networks/studios) fit inside this box
 _memo = {}
 
@@ -136,6 +137,30 @@ def fit_lines(draw, text, max_w, start, weight, max_lines=2):
     return None, [text]                       # does not fit: reported as a failure by render()
 
 
+def draw_text(draw, card, size, fails, log):
+    """Eyebrow + title, bottom-left. -> (margin, their rendered boxes)."""
+    w, h = size
+    margin = 64 if card['shape'] == 'wide' else 40
+    title_f, lines = fit_lines(draw, card['title'], w - 2 * margin, 104 if card['shape'] == 'wide' else 72, 'ExtraBold')
+    if title_f is None:
+        fails.append('title does not fit in 2 lines')
+        title_f = font(28, 'ExtraBold')
+    log['title_px'], log['title_lines'] = title_f.size, len(lines)
+    line_h = title_f.size * 1.08
+    y = h - margin - line_h * len(lines)
+    # descenders (g j p q y) reach below the line box: lift the block just enough to stay inside the 4% safe area
+    last = draw.textbbox((0, 0), lines[-1], font=title_f)[3] + (len(lines) - 1) * line_h
+    y = min(y, math.floor(h * (1 - SAFE) - last))
+    eyebrow_f = font(26 if card['shape'] == 'wide' else 22, 'Bold')
+    ey = (margin, y - eyebrow_f.size - 14)
+    draw.text(ey, card['eyebrow'].upper(), font=eyebrow_f, fill=ACCENT)
+    boxes = [('eyebrow', draw.textbbox(ey, card['eyebrow'].upper(), font=eyebrow_f))]
+    for i, line in enumerate(lines):
+        draw.text((margin, y + i * line_h), line, font=title_f, fill=(255, 255, 255))
+        boxes.append((f'title line {i + 1}', draw.textbbox((margin, y + i * line_h), line, font=title_f)))
+    return margin, boxes
+
+
 def render(card):
     """Returns (path, log dict, list of failed checks)."""
     size = SIZES[card['shape']]
@@ -154,21 +179,7 @@ def render(card):
     shade = Image.new('RGBA', size, (0, 0, 0, 255))
     base = Image.composite(shade, base, gradient(size, card['shape']))
     draw = ImageDraw.Draw(base)
-    margin = 64 if card['shape'] == 'wide' else 40
-    title_f, lines = fit_lines(draw, card['title'], w - 2 * margin, 104 if card['shape'] == 'wide' else 72, 'ExtraBold')
-    if title_f is None:
-        fails.append('title does not fit in 2 lines')
-        title_f = font(28, 'ExtraBold')
-    log['title_px'], log['title_lines'] = title_f.size, len(lines)
-    line_h = title_f.size * 1.08
-    y = h - margin - line_h * len(lines)
-    eyebrow_f = font(26 if card['shape'] == 'wide' else 22, 'Bold')
-    ey = (margin, y - eyebrow_f.size - 14)
-    draw.text(ey, card['eyebrow'].upper(), font=eyebrow_f, fill=ACCENT)
-    boxes = [('eyebrow', draw.textbbox(ey, card['eyebrow'].upper(), font=eyebrow_f))]
-    for i, line in enumerate(lines):
-        draw.text((margin, y + i * line_h), line, font=title_f, fill=(255, 255, 255))
-        boxes.append((f'title line {i + 1}', draw.textbbox((margin, y + i * line_h), line, font=title_f)))
+    margin, boxes = draw_text(draw, card, size, fails, log)
     if logo_kind == 'provider':                       # square app icon, rounded corners
         logo = logo_image(card['logo']).resize((150, 150), Image.LANCZOS)
         mask = Image.new('L', logo.size, 0)

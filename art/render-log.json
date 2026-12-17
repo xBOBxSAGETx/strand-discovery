@@ -1458,19 +1458,21 @@
  {
   "slug": "acclaimed-hidden-gem-movies",
   "shape": "wide",
-  "bg": "October Sky (tmdb:13466)",
+  "bg": "It Happened One Night (tmdb:3078)",
   "title_px": 104,
   "title_lines": 1,
-  "bytes": 120810,
+  "safe_area": "ok",
+  "bytes": 119557,
   "fails": []
  },
  {
   "slug": "acclaimed-hidden-gem-tv",
   "shape": "wide",
-  "bg": "Gomorrah (tmdb:61068)",
+  "bg": "Happiness (tmdb:135340)",
   "title_px": 104,
   "title_lines": 1,
-  "bytes": 91060,
+  "safe_area": "ok",
+  "bytes": 72890,
   "fails": []
  },
  {
