@@ -15,7 +15,7 @@ import build  # noqa: E402
 DFLT = {'depth': {'popular': 1000, 'new': 500, 'top': 500, 'release_asc': 1000, 'votes': 1000}}
 CARD = {'slug': 'sd-streaming-britbox-new', 'kind': 'discover', 'provider': 'britbox', 'media': ['movie'],
         'sort': 'new', 'movie': {}}
-RELEASE_ORDER = [{'id': f'tmdb:{i}', 'type': 'movie', 'name': f'T{i}'} for i in (3, 2, 1)]
+RELEASE_ORDER = [{'id': f'tmdb:{i}', 'type': 'movie', 'name': f'T{i}', 'poster': 'p'} for i in (3, 2, 1)]
 
 
 class FirstSeenEmptyFallback(unittest.TestCase):

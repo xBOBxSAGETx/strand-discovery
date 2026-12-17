@@ -57,11 +57,11 @@ class UtcToday(unittest.TestCase):
 
 def meta(i, pop):
     build._keys[('movie', i)] = {'pop': pop}
-    return {'type': 'movie', 'id': f'tmdb:{i}', 'name': f'T{i}', 'releaseInfo': '2000'}
+    return {'type': 'movie', 'id': f'tmdb:{i}', 'name': f'T{i}', 'releaseInfo': '2000', 'poster': 'p'}
 
 
 def details(tid, votes):
-    return {'id': tid, 'title': f'T{tid}', 'release_date': '2000-01-01', 'vote_count': votes, 'popularity': 1,
+    return {'id': tid, 'title': f'T{tid}', 'poster_path': '/p.jpg', 'release_date': '2000-01-01', 'vote_count': votes, 'popularity': 1,
             'release_dates': {'results': [{'release_dates': [{'type': 4}]}]}, 'keywords': {'keywords': []}}
 
 

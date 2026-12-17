@@ -24,7 +24,7 @@ def fake_tmdb(path, **params):
 
 
 def metas():
-    return [{'id': f'tmdb:{i}', 'type': m, 'name': str(i), '_g': ['Family']} for i, (m, _) in TITLES.items()]
+    return [{'id': f'tmdb:{i}', 'type': m, 'name': str(i), 'poster': 'p', '_g': ['Family']} for i, (m, _) in TITLES.items()]
 
 
 def built(card, tmdb=fake_tmdb):

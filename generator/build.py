@@ -725,11 +725,12 @@ def franchise(card):
 
 
 MIN_RUNTIME = 40      # Top / Most Voted movie cards only (not_short); director cards keep shorts (issue #30)
+MIN_CARD = 5          # a director card is not thinned below this by the single-episode rule
 
 
 def director(card, dropped):
     """Movies they directed (shorts included, issue #30, best-known first), then the TV series they directed episodes of
-    (TMDB tv_credits, crew job Director; one episode counts; talk/news/reality shows and TV movies already listed
+    (TMDB tv_credits, crew job Director; a single episode does not count; talk/news/reality shows and TV movies already listed
     as movies are left out), best-known first."""
     pid = card['person_id']
     crew = tmdb(f"/person/{pid}/movie_credits").get('crew', [])
@@ -746,8 +747,12 @@ def director(card, dropped):
                 or ((c.get('name') or '').casefold(), c['first_air_date'][:4]) in film_keys):
             continue
         shows[c['id']] = c
-    kept += [preview(c, 'series')
-             for c in sorted(shows.values(), key=lambda c: (-(c.get('vote_count') or 0), c['first_air_date']))]
+    ranked = sorted(shows.values(), key=lambda c: (-(c.get('vote_count') or 0), c['first_air_date']))
+    # issue #194: one guest episode is not their show; a card that would fall under MIN_CARD keeps the best-known ones
+    real = [c for c in ranked if c.get('episode_count') != 1]
+    short = max(0, MIN_CARD - len(kept) - len(real))
+    keep = {c['id'] for c in real + [c for c in ranked if c.get('episode_count') == 1][:short]}
+    kept += [preview(c, 'series') for c in ranked if c['id'] in keep]
     return kept
 
 
@@ -1266,9 +1271,56 @@ def rating_allows(card, meta):
     return bool(certs) and certs <= KIDS_RATINGS if kids else not certs & PRESCHOOL_RATINGS
 
 
+# issue #194: making-of / behind-the-scenes pieces (documentaries only: a drama may be called "The Making of ...") and
+# LEGO specials (the theatrical "... Movie" features stay)
+MAKING_OF = re.compile(r'\bmaking[ -]of\b|\bthe making\b|\bbehind[ -]the[ -]scenes\b|\bofficial podcast\b', re.I)
+LEGO_SPECIAL = re.compile(r'\blego\b(?!.*\bmovie\b)', re.I)
+GHOST_DAYS = 90       # a newer title may simply not have its runtime and votes on TMDB yet
+
+
+def clutter(card, meta):
+    """Person cards and no_extras cards (MCU, Star Wars) hold no LEGO specials or making-of pieces; a no_extras card
+    holds no documentary at all (Assembled, Legends, fan guides and other promos are all filed as one)."""
+    extras = card.get('no_extras')
+    if not extras and card['kind'] not in ('director', 'actor', 'comedian'):
+        return False
+    name, genres = meta.get('name') or '', meta.get('_g')
+    if LEGO_SPECIAL.search(name) or (extras and 'Documentary' in (genres or [])):
+        return True
+    return bool(MAKING_OF.search(name)) and (not genres or 'Documentary' in genres)
+
+
+def hollow(meta):
+    """Issue #194: a record with no poster, or a movie ghost: released over GHOST_DAYS ago, no TMDB vote at all and no
+    runtime. Anything with a vote or a runtime stays (rental-only and theatrical releases are never cut); series have no
+    single runtime and are never ghosts. Unknown votes or a TMDB error keep the title."""
+    if not meta.get('poster'):
+        return True
+    if meta['type'] != 'movie':
+        return False
+    tid = int(meta['id'].split(':', 1)[1])
+    seen = _keys.get(('movie', tid))
+    votes = seen.get('votes') if seen else (_stable.get(f'movie:{tid}') or {}).get('vc')
+    cutoff = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=GHOST_DAYS)).isoformat()
+    if votes != 0 or not meta.get('released') or meta['released'][:10] >= cutoff:
+        return False
+    if _stable.get(f'runtime:{tid}'):
+        return False
+    try:
+        runtime = tmdb(f'/movie/{tid}').get('runtime') or 0
+    except RuntimeError:
+        return False
+    if runtime:                        # only a real runtime is kept: a 0 may be filled in later
+        with _cache_lock:
+            _stable[f'runtime:{tid}'] = runtime
+    return not runtime
+
+
 def build_one(card, dflt):
     """Returns (metas, notes). The card is built by its kind, then OUR corrections list is applied to it (issue #129),
-    then the rating rule (issue #187), so it also covers hand additions and every part of a union card."""
+    then the rating rule (issue #187), so it also covers hand additions and every part of a union card. Hollow records
+    and clutter are dropped (issue #194); a franchise / release_order card is then sorted by release date, movies and
+    series together."""
     metas, notes = build_kind(card, dflt)
     depth = depth_of(card, dflt) if 'sort' in card or card.get('depth') else None    # franchise / people / id lists have none
     metas, skipped = apply_corrections(card, metas, depth, dflt)
@@ -1276,6 +1328,12 @@ def build_one(card, dflt):
     metas = [m for m in metas if rating_allows(card, m)]
     if len(metas) < n:
         skipped.append(f'rating rule removed {n - len(metas)}')
+    n = len(metas)
+    metas = [m for m in metas if not clutter(card, m) and not hollow(m)]
+    if len(metas) < n:
+        skipped.append(f'hollow / clutter removed {n - len(metas)}')
+    if card['kind'] == 'franchise' or card.get('release_order'):
+        metas = sorted(metas, key=lambda m: m.get('released') or m.get('releaseInfo') or '9999')
     return metas, '; '.join(x for x in [notes] + skipped if x)
 
 
@@ -1359,7 +1417,8 @@ def build_kind(card, dflt):
         depth = depth_of(card, dflt)
         return interleave([add_must_haves(card, m, discover(card, m, depth, dflt)) for m in card['media']]), notes
     if kind == 'franchise':
-        return interleave(franchise(card)), notes
+        movies, series = franchise(card)
+        return movies + series, notes                       # build_one puts them in release order
     if kind == 'director':
         dropped = []
         metas = director(card, dropped)

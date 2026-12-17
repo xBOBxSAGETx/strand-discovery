@@ -181,14 +181,14 @@ class EveryKind(unittest.TestCase):
         self.assertEqual(build_with(w, card, [add(2)])[0], ['tmdb:1', 'tmdb:2', 'tmdb:3'])
 
     def test_remove_on_an_actor_card(self):
-        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0,
+        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0, 'poster_path': '/p.jpg',
                  'character': 'X', 'genre_ids': [18], 'popularity': 1} for i, v in ((1, 900), (2, 500), (3, 100))]
         w = World(paths={'/person/5/combined_credits': {'cast': cast}})
         card = {'slug': 'actor-a', 'kind': 'actor', 'person_id': 5}
         self.assertEqual(build_with(w, card, [remove(1)])[0], ['tmdb:2', 'tmdb:3'])            # old code: 1 stays
 
     def test_add_on_an_actor_card_goes_by_vote_count(self):
-        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0,
+        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0, 'poster_path': '/p.jpg',
                  'character': 'X', 'genre_ids': [18], 'popularity': 1} for i, v in ((1, 900), (3, 100))]
         w = World(rows={2: mk(2, votes=500)}, paths={'/person/5/combined_credits': {'cast': cast}})
         card = {'slug': 'actor-a', 'kind': 'actor', 'person_id': 5}
@@ -218,7 +218,7 @@ class EveryKind(unittest.TestCase):
         self.assertEqual(ids, ['tmdb:3', 'tmdb:9', 'tmdb:2', 'tmdb:1'])
 
     def test_dated_add_on_a_first_seen_card_lands_at_its_date(self):
-        cands = [{'id': f'tmdb:{i}', 'type': 'movie', 'name': f'T{i}', 'first_seen': DAYS(n), 'popularity': 5.0}
+        cands = [{'id': f'tmdb:{i}', 'type': 'movie', 'name': f'T{i}', 'first_seen': DAYS(n), 'popularity': 5.0, 'poster': 'p'}
                  for i, n in ((1, 100), (2, 150), (3, 200))]                               # all older than 30 days: newest first
         card = {'slug': 'streaming-x-new', 'kind': 'discover', 'media': ['movie'], 'sort': 'new', 'provider': 'x'}
         fs = ({'providers': {'x': {'mode': 'first_seen'}}}, {'x': cands})
