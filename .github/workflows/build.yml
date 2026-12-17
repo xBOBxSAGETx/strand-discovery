@@ -32,10 +32,11 @@ on:
 
 permissions: {}
 
-# #62: one build at a time PER BRANCH, so practice builds of different changes run side by side; only the deploy job
-# writes to Pages, so it alone waits in the shared `pages` line (see the deploy job).
+# #189: every run that will deploy (same condition as the deploy job) waits in ONE line from build to deploy, whatever
+# its branch, so no deploy lands while another such build is running (a partial rebuild would refuse to finish).
+# #62: runs that will not deploy (practice builds) queue per branch only, so different changes run side by side.
 concurrency:
-  group: build-${{ github.ref }}
+  group: ${{ ((github.event_name == 'schedule' && vars.SD_SCHEDULE_DEPLOY == 'on') || (github.event_name == 'workflow_dispatch' && inputs.deploy)) && 'build-and-deploy' || format('build-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
@@ -259,6 +260,16 @@ jobs:
         run: |
           set -o pipefail
           python generator/build.py out 2>&1 | tee build.log
+      # #189: the deployed summary.json names its commit, so live-vs-main drift can always be checked
+      - name: Stamp the commit into summary.json
+        shell: python
+        run: |
+          import datetime, json, os, pathlib
+          p = pathlib.Path('out/summary.json')
+          s = json.loads(p.read_text(encoding='utf-8'))
+          s['git_sha'] = os.environ['GITHUB_SHA']
+          s['built_at_utc'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+          p.write_text(json.dumps(s, indent=1), encoding='utf-8')
       # The site this build deploys (full or partial) is the next partial rebuild's start. Same condition as the deploy job.
       - name: Save the site for the next partial rebuild
         if: success() && ((github.event_name == 'schedule' && vars.SD_SCHEDULE_DEPLOY == 'on') || (github.event_name == 'workflow_dispatch' && inputs.deploy))
