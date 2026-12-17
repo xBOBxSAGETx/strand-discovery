@@ -15,21 +15,12 @@ import build  # noqa: E402
 SPEC = Path(__file__).resolve().parent.parent / 'generator' / 'spec.json'
 # card title -> TMDB movie ids added by #69 (each checked on Wikidata, P4947, label + date)
 ADDED = {
-    'X-Men': [76170, 2080, 263115, 293660, 383498, 533535, 340102],
     'Alien': [70981, 126889, 945961],
-    'Transformers': [424783, 667538, 698687],
-    'Shrek': [417859, 315162],
-    'Madagascar': [270946],
-    'Men in Black': [479455],
-    "Ocean's": [402900],
-    'Ghostbusters': [43074],
-    'Toy Story': [718789],
     'Halloween': [2082, 24150],
     'Planet of the Apes': [869],
     'Lord of the Rings': [839033],
     'Predator': [1376434],
 }
-NOT_ON_CARD = {'Rocky': [], 'Creed': []}   # Creed has its own card: its films stay off Rocky
 
 
 class FranchiseSpinoffs(unittest.TestCase):
@@ -44,14 +35,9 @@ class FranchiseSpinoffs(unittest.TestCase):
             self.assertEqual(sorted(listed), sorted(ids), title)
             self.assertEqual(len(listed), len(set(listed)), f'{title}: duplicate id')
 
-    def test_rocky_has_no_creed_ids_and_creed_keeps_its_card(self):
-        cards = self.cards()
-        self.assertEqual(cards['Rocky']['ids'], [])
-        self.assertIn('Creed', cards)
-
     def test_movie_only_ids_keep_a_movie_card(self):
         cards = self.cards()
-        self.assertEqual(cards['X-Men']['media'], ['movie'])
+        self.assertEqual(cards['Alien']['media'], ['movie'])
         self.assertEqual(cards['Star Wars']['media'], ['movie', 'series'])
 
     def test_franchise_merges_in_release_order_and_dedupes(self):

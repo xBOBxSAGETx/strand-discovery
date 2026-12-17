@@ -1,72 +1,4 @@
 {
-  "series-ice-age": [
-    {
-      "type": "movie",
-      "tmdb": 79218,
-      "title": "Ice Age: A Mammoth Christmas",
-      "year": 2011,
-      "source": "https://www.wikidata.org/wiki/Q1077221",
-      "wikidata": "Q1077221",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt2100546 2011 agrees"
-    },
-    {
-      "type": "movie",
-      "tmdb": 17963,
-      "title": "Gone Nutty",
-      "year": 2002,
-      "source": "https://www.wikidata.org/wiki/Q1011848",
-      "wikidata": "Q1011848",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt0342965 2002 agrees"
-    },
-    {
-      "type": "movie",
-      "tmdb": 46247,
-      "title": "No Time for Nuts",
-      "year": 2006,
-      "source": "https://www.wikidata.org/wiki/Q256039",
-      "wikidata": "Q256039",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt0902999 2006 agrees"
-    },
-    {
-      "type": "movie",
-      "tmdb": 55692,
-      "title": "Scrat's Continental Crack-Up",
-      "year": 2010,
-      "source": "https://www.wikidata.org/wiki/Q8985286",
-      "wikidata": "Q8985286",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt1791596 2010 agrees"
-    },
-    {
-      "type": "movie",
-      "tmdb": 367326,
-      "title": "Cosmic Scrat-tastrophe",
-      "year": 2015,
-      "source": "https://www.wikidata.org/wiki/Q21468502",
-      "wikidata": "Q21468502",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt5184298 2015 agrees"
-    },
-    {
-      "type": "movie",
-      "tmdb": 98857,
-      "title": "Scrat's Continental Crack-Up: Part 2",
-      "year": 2011,
-      "source": "https://www.wikidata.org/wiki/Q21003255",
-      "wikidata": "Q21003255",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata P179 Ice Age; IMDb tt2115386 2011 agrees"
-    }
-  ],
   "series-marvel-cinematic-universe": [
     {
       "type": "movie",
@@ -443,19 +375,6 @@
       "added": "2026-10-16",
       "side": "add",
       "why": "Wikidata P8345 media franchise Star Wars; IMDb tt3816564 2014 agrees"
-    }
-  ],
-  "series-transformers": [
-    {
-      "type": "movie",
-      "tmdb": 698687,
-      "title": "Transformers One",
-      "year": 2024,
-      "source": "https://www.wikidata.org/wiki/Q116638627",
-      "wikidata": "Q116638627",
-      "added": "2026-10-16",
-      "side": "keep",
-      "why": "Wikidata Q116638627 is part of the Transformers media franchise (P8345); it is hand-listed on the card on purpose (spin-off, card ids) and IMDb tt8864596 is a Transformers film -> not wrong, keep"
     }
   ],
   "network-bbc-one": [

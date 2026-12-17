@@ -47,7 +47,7 @@ NETWORKS = [('HBO', 49), ('AMC', 174), ('FX', 88), ('BBC One', 4),
             ('Showtime', '67|6631'), ('Adult Swim', 80), ('Comedy Central', 47), ('Cartoon Network', 56), ('Nickelodeon', 13),
             ('Disney Channel', 54), ('History', 65), ('Discovery', 64), ('National Geographic', 43), ('A&E', 129),
             ('PBS', '14|122'), ('MTV', 33), ('The CW', 71)]
-# Movie Series, A–Z. collection ids / keyword / explicit TMDB ids (for franchises TMDB doesn't group): spin(...).
+# Movie Series, in the curated shelf order (not A-Z). collection ids / keyword / explicit TMDB ids (for franchises TMDB doesn't group): spin(...).
 SPIN_SOURCE = "spin-off TMDB doesn't group into the collection"
 
 
@@ -57,54 +57,7 @@ def spin(media, tmdb, title, year):
 
 
 SERIES = {
-    '007': {'collections': [645]},
-    'Alien': {'collections': [8091], 'ids': [
-        spin('movie', 70981, 'Prometheus', 2012),
-        spin('movie', 126889, 'Alien: Covenant', 2017),
-        spin('movie', 945961, 'Alien: Romulus', 2024)]},   # spin-offs TMDB doesn't group: Prometheus, Covenant, Romulus
-    'Avatar': {'collections': [87096]},
-    'Back to the Future': {'collections': [264]},
-    'Bad Boys': {'collections': [14890]},
-    'Cars': {'collections': [87118]},
-    'Creed': {'collections': [553717]},
-    'DC Universe': {'keywords': '229266|312528'},
-    'Despicable Me': {'collections': [86066]},
-    'Die Hard': {'collections': [1570]},
     'Dune': {'collections': [726871]},
-    'Fast & Furious': {'collections': [9485]},
-    'Frozen': {'collections': [386382]},
-    'Ghostbusters': {'collections': [2980], 'ids': [spin('movie', 43074, 'Ghostbusters', 2016)]},   # spin-offs TMDB doesn't group: 2016
-    'Halloween': {'collections': [91361], 'ids': [spin('movie', 2082, 'Halloween', 2007), spin('movie', 24150, 'Halloween II', 2009)]},   # spin-offs TMDB doesn't group: Rob Zombie 2007, Halloween II 2009
-    'Harry Potter': {'collections': [1241, 435259]},
-    'How to Train Your Dragon': {'collections': [89137, 1458864]},
-    'Ice Age': {'collections': [8354]},
-    'Indiana Jones': {'collections': [84]},
-    'Jason Bourne': {'collections': [31562]},
-    'John Wick': {'collections': [404609]},
-    'Jurassic Park': {'collections': [328]},
-    'Kill Bill': {'collections': [2883]},
-    'Knives Out': {'collections': [722971]},
-    'Kung Fu Panda': {'collections': [77816]},
-    'Lethal Weapon': {'collections': [945]},
-    'Lord of the Rings': {'collections': [119, 121938], 'ids': [spin('movie', 839033, 'The Lord of the Rings: The War of the Rohirrim', 2024)]},   # spin-offs TMDB doesn't group: The War of the Rohirrim
-    'Mad Max': {'collections': [8945]},
-    'Madagascar': {'collections': [14740], 'ids': [spin('movie', 270946, 'Penguins of Madagascar', 2014)]},   # spin-offs TMDB doesn't group: Penguins of Madagascar
-    'Marvel Cinematic Universe': {'keywords': '180547'},
-    'Maze Runner': {'collections': [295130]},
-    'Men in Black': {'collections': [86055], 'ids': [spin('movie', 479455, 'Men in Black: International', 2019)]},   # spin-offs TMDB doesn't group: International
-    'Mission: Impossible': {'collections': [87359]},
-    'MonsterVerse': {'keywords': '380322'},
-    "Ocean's": {'collections': [304], 'ids': [spin('movie', 402900, "Ocean's Eight", 2018)]},   # spin-offs TMDB doesn't group: Ocean's 8
-    'Pirates of the Caribbean': {'collections': [295]},
-    'Planet of the Apes': {'collections': [1709, 173710], 'ids': [spin('movie', 869, 'Planet of the Apes', 2001)]},   # spin-offs TMDB doesn't group: 2001
-    'Predator': {'collections': [399], 'ids': [spin('movie', 1376434, 'Predator: Killer of Killers', 2025)]},   # spin-offs TMDB doesn't group: Killer of Killers
-    'Rocky': {'collections': [1575]},
-    'Rush Hour': {'collections': [90863]},
-    'Saw': {'collections': [656]},
-    'Scary Movie': {'collections': [4246]},
-    'Scream': {'collections': [2602]},
-    'Shrek': {'collections': [2150], 'ids': [spin('movie', 417859, 'Puss in Boots', 2011), spin('movie', 315162, 'Puss in Boots: The Last Wish', 2022)]},   # spin-offs TMDB doesn't group: Puss in Boots 2011, The Last Wish
-    'Spider-Man': {'collections': [556, 125574, 531241, 573436]},
     'Star Wars': {'collections': [10], 'ids': [
         spin('movie', 330459, 'Rogue One: A Star Wars Story', 2016),
         spin('movie', 348350, 'Solo: A Star Wars Story', 2018),
@@ -118,41 +71,31 @@ SERIES = {
         spin('series', 60554, 'Star Wars Rebels', 2014),
         spin('series', 202879, 'Star Wars: Skeleton Crew', 2024),
         spin('series', 114479, 'The Acolyte', 2024)]},
-    'Terminator': {'collections': [528]},
-    'The Conjuring': {'collections': [313086]},
+    'Marvel Cinematic Universe': {'keywords': '180547'},
     'The Dark Knight': {'collections': [263]},
-    'The Godfather': {'collections': [230]},
-    'The Hangover': {'collections': [86119]},
-    'The Hunger Games': {'collections': [131635, 1701563]},
+    'Lord of the Rings': {'collections': [119, 121938], 'ids': [spin('movie', 839033, 'The Lord of the Rings: The War of the Rohirrim', 2024)]},   # spin-offs TMDB doesn't group: The War of the Rohirrim
+    'John Wick': {'collections': [404609]},
+    'Mad Max': {'collections': [8945]},
+    'Alien': {'collections': [8091], 'ids': [
+        spin('movie', 70981, 'Prometheus', 2012),
+        spin('movie', 126889, 'Alien: Covenant', 2017),
+        spin('movie', 945961, 'Alien: Romulus', 2024)]},   # spin-offs TMDB doesn't group: Prometheus, Covenant, Romulus
+    'Predator': {'collections': [399], 'ids': [spin('movie', 1376434, 'Predator: Killer of Killers', 2025)]},   # spin-offs TMDB doesn't group: Killer of Killers
     'The Matrix': {'collections': [2344]},
-    'Toy Story': {'collections': [10194], 'ids': [spin('movie', 718789, 'Lightyear', 2022)]},   # spin-offs TMDB doesn't group: Lightyear
-    'Transformers': {'collections': [8650], 'ids': [
-        spin('movie', 424783, 'Bumblebee', 2018),
-        spin('movie', 667538, 'Transformers: Rise of the Beasts', 2023),
-        spin('movie', 698687, 'Transformers One', 2024)]},   # spin-offs TMDB doesn't group: Bumblebee, Rise of the Beasts, Transformers One
-    'Twilight': {'collections': [33514]},
-    'X-Men': {'collections': [748], 'ids': [
-        spin('movie', 76170, 'The Wolverine', 2013),
-        spin('movie', 2080, 'X-Men Origins: Wolverine', 2009),
-        spin('movie', 263115, 'Logan', 2017),
-        spin('movie', 293660, 'Deadpool', 2016),
-        spin('movie', 383498, 'Deadpool 2', 2018),
-        spin('movie', 533535, 'Deadpool & Wolverine', 2024),
-        spin('movie', 340102, 'The New Mutants', 2020)]},   # spin-offs TMDB doesn't group: The Wolverine, Origins, Logan, Deadpool 1-3, The New Mutants
+    'Terminator': {'collections': [528]},
+    'The Godfather': {'collections': [230]},
+    'Kill Bill': {'collections': [2883]},
+    '007': {'collections': [645]},
+    'Mission: Impossible': {'collections': [87359]},
+    'Planet of the Apes': {'collections': [1709, 173710], 'ids': [spin('movie', 869, 'Planet of the Apes', 2001)]},   # spin-offs TMDB doesn't group: 2001
+    'The Conjuring': {'collections': [313086]},
+    'Halloween': {'collections': [91361], 'ids': [spin('movie', 2082, 'Halloween', 2007), spin('movie', 24150, 'Halloween II', 2009)]},   # spin-offs TMDB doesn't group: Rob Zombie 2007, Halloween II 2009
+    'Scream': {'collections': [2602]},
+    'Saw': {'collections': [656]},
+    'Indiana Jones': {'collections': [84]},
 }
 # ---- TV universes: series only, listed by TMDB id (each checked by name 2026-12-17), newest first -------------------
 TV_UNIVERSES = {
-    'Marvel TV': ('Marvel Cinematic Universe', [
-        (198178, 'Wonder Man', 2026), (202555, 'Daredevil: Born Again', 2025), (138505, 'Marvel Zombies', 2025),
-        (241388, 'Eyes of Wakanda', 2025), (114471, 'Ironheart', 2025), (138503, 'Your Friendly Neighborhood Spider-Man', 2025),
-        (138501, 'Agatha All Along', 2024), (138502, "X-Men '97", 2024), (122226, 'Echo', 2024),
-        (91363, 'What If...?', 2021), (114472, 'Secret Invasion', 2023), (92783, 'She-Hulk: Attorney at Law', 2022),
-        (92782, 'Ms. Marvel', 2022), (92749, 'Moon Knight', 2022), (88329, 'Hawkeye', 2021), (84958, 'Loki', 2021),
-        (88396, 'The Falcon and the Winter Soldier', 2021), (85271, 'WandaVision', 2021), (88987, 'Helstrom', 2020),
-        (66190, 'Cloak & Dagger', 2018), (67466, 'Runaways', 2017), (68716, 'Inhumans', 2017), (69629, 'The Gifted', 2017),
-        (67195, 'Legion', 2017), (67178, 'The Punisher', 2017), (62285, 'The Defenders', 2017), (62127, 'Iron Fist', 2017),
-        (62126, 'Luke Cage', 2016), (38472, 'Jessica Jones', 2015), (61889, 'Daredevil', 2015),
-        (61550, 'Agent Carter', 2015), (1403, "Agents of S.H.I.E.L.D.", 2013)]),
     'Star Wars TV': ('Star Wars', [
         (289219, 'Star Wars: Maul - Shadow Lord', 2026), (288055, 'Star Wars: Tales of the Underworld', 2025),
         (202879, 'Star Wars: Skeleton Crew', 2024), (251091, 'Star Wars: Tales of the Empire', 2024),
@@ -161,16 +104,6 @@ TV_UNIVERSES = {
         (105971, 'Star Wars: The Bad Batch', 2021), (114478, 'Star Wars: Visions', 2021), (82856, 'The Mandalorian', 2019),
         (79093, 'Star Wars Resistance', 2018), (60554, 'Star Wars Rebels', 2014), (4194, 'Star Wars: The Clone Wars', 2008),
         (3122, 'Star Wars: Clone Wars', 2003)]),
-    'DC TV': ('DC Universe', [
-        (95350, 'Lanterns', 2026), (194764, 'The Penguin', 2024), (219543, 'Creature Commandos', 2024),
-        (125909, 'Batman: Caped Crusader', 2024), (125928, 'My Adventures with Superman', 2023), (110492, 'Peacemaker', 2022),
-        (95057, 'Superman & Lois', 2021), (80986, "Stargirl", 2020), (79788, 'Watchmen', 2019), (79501, 'Doom Patrol', 2019),
-        (89247, 'Batwoman', 2019), (74440, 'Harley Quinn', 2019), (79240, 'Swamp Thing', 2019), (79588, 'Pennyworth', 2019),
-        (75450, 'Titans', 2018), (71340, 'Krypton', 2018), (71663, 'Black Lightning', 2018), (62643, "Legends of Tomorrow", 2016),
-        (63174, 'Lucifer', 2016), (62688, 'Supergirl', 2015), (60735, 'The Flash', 2014), (60743, 'Constantine', 2014),
-        (60708, 'Gotham', 2014), (1412, 'Arrow', 2012), (33217, 'Young Justice', 2010), (84200, 'Justice League Unlimited', 2004),
-        (604, 'Teen Titans', 2003), (4604, 'Smallville', 2001), (1618, 'Justice League', 2001), (513, 'Batman Beyond', 1999),
-        (4303, 'Superman: The Animated Series', 1996), (2098, 'Batman: The Animated Series', 1992)]),
 }
 
 # ---- Docs & True Crime: documentaries (genre 99) carrying one of these TMDB keywords (/search/keyword, 2026-12-17) ------
@@ -250,9 +183,9 @@ def whats_new(standup, services):
 
 
 def franchise_cards():
-    """A-Z ignoring "the"; each TV universe card right after its movie counterpart."""
+    """SERIES in the order authored; each TV universe card right after its movie counterpart."""
     out = []
-    for name, spec in sorted(SERIES.items(), key=lambda kv: re.sub(r'^the ', '', kv[0].lower())):
+    for name, spec in SERIES.items():
         e = {'slug': f'series-{slugify(name)}', 'library': f'Series · {name}', 'title': name, 'eyebrow': 'Movie Series',
              'folders': ['series']}
         if 'keywords' in spec:

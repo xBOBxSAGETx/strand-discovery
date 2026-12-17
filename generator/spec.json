@@ -1212,477 +1212,6 @@
    ]
   },
   {
-   "slug": "series-007",
-   "library": "Series · 007",
-   "title": "007",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    645
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-alien",
-   "library": "Series · Alien",
-   "title": "Alien",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    8091
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 70981,
-     "title": "Prometheus",
-     "year": 2012,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/70981)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 126889,
-     "title": "Alien: Covenant",
-     "year": 2017,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/126889)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 945961,
-     "title": "Alien: Romulus",
-     "year": 2024,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/945961)"
-    }
-   ]
-  },
-  {
-   "slug": "series-avatar",
-   "library": "Series · Avatar",
-   "title": "Avatar",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    87096
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-back-to-the-future",
-   "library": "Series · Back to the Future",
-   "title": "Back to the Future",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    264
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-bad-boys",
-   "library": "Series · Bad Boys",
-   "title": "Bad Boys",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    14890
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-cars",
-   "library": "Series · Cars",
-   "title": "Cars",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    87118
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-the-conjuring",
-   "library": "Series · The Conjuring",
-   "title": "The Conjuring",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    313086
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-creed",
-   "library": "Series · Creed",
-   "title": "Creed",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    553717
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-the-dark-knight",
-   "library": "Series · The Dark Knight",
-   "title": "The Dark Knight",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    263
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-dc-universe",
-   "library": "Series · DC Universe",
-   "title": "DC Universe",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "discover",
-   "media": [
-    "movie",
-    "series"
-   ],
-   "sort": "release_asc",
-   "min_votes": 0,
-   "movie": {
-    "with_keywords": "229266|312528"
-   },
-   "series": {
-    "with_keywords": "229266|312528"
-   }
-  },
-  {
-   "slug": "series-dc-tv",
-   "library": "Series · DC TV",
-   "title": "DC TV",
-   "eyebrow": "TV Universe",
-   "folders": [
-    "series"
-   ],
-   "kind": "idlist",
-   "media": [
-    "series"
-   ],
-   "order": "newest",
-   "ids": [
-    {
-     "type": "series",
-     "tmdb": 95350,
-     "title": "Lanterns",
-     "year": 2026,
-     "source": "DC TV (https://www.themoviedb.org/tv/95350)"
-    },
-    {
-     "type": "series",
-     "tmdb": 194764,
-     "title": "The Penguin",
-     "year": 2024,
-     "source": "DC TV (https://www.themoviedb.org/tv/194764)"
-    },
-    {
-     "type": "series",
-     "tmdb": 219543,
-     "title": "Creature Commandos",
-     "year": 2024,
-     "source": "DC TV (https://www.themoviedb.org/tv/219543)"
-    },
-    {
-     "type": "series",
-     "tmdb": 125909,
-     "title": "Batman: Caped Crusader",
-     "year": 2024,
-     "source": "DC TV (https://www.themoviedb.org/tv/125909)"
-    },
-    {
-     "type": "series",
-     "tmdb": 125928,
-     "title": "My Adventures with Superman",
-     "year": 2023,
-     "source": "DC TV (https://www.themoviedb.org/tv/125928)"
-    },
-    {
-     "type": "series",
-     "tmdb": 110492,
-     "title": "Peacemaker",
-     "year": 2022,
-     "source": "DC TV (https://www.themoviedb.org/tv/110492)"
-    },
-    {
-     "type": "series",
-     "tmdb": 95057,
-     "title": "Superman & Lois",
-     "year": 2021,
-     "source": "DC TV (https://www.themoviedb.org/tv/95057)"
-    },
-    {
-     "type": "series",
-     "tmdb": 80986,
-     "title": "Stargirl",
-     "year": 2020,
-     "source": "DC TV (https://www.themoviedb.org/tv/80986)"
-    },
-    {
-     "type": "series",
-     "tmdb": 79788,
-     "title": "Watchmen",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/79788)"
-    },
-    {
-     "type": "series",
-     "tmdb": 79501,
-     "title": "Doom Patrol",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/79501)"
-    },
-    {
-     "type": "series",
-     "tmdb": 89247,
-     "title": "Batwoman",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/89247)"
-    },
-    {
-     "type": "series",
-     "tmdb": 74440,
-     "title": "Harley Quinn",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/74440)"
-    },
-    {
-     "type": "series",
-     "tmdb": 79240,
-     "title": "Swamp Thing",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/79240)"
-    },
-    {
-     "type": "series",
-     "tmdb": 79588,
-     "title": "Pennyworth",
-     "year": 2019,
-     "source": "DC TV (https://www.themoviedb.org/tv/79588)"
-    },
-    {
-     "type": "series",
-     "tmdb": 75450,
-     "title": "Titans",
-     "year": 2018,
-     "source": "DC TV (https://www.themoviedb.org/tv/75450)"
-    },
-    {
-     "type": "series",
-     "tmdb": 71340,
-     "title": "Krypton",
-     "year": 2018,
-     "source": "DC TV (https://www.themoviedb.org/tv/71340)"
-    },
-    {
-     "type": "series",
-     "tmdb": 71663,
-     "title": "Black Lightning",
-     "year": 2018,
-     "source": "DC TV (https://www.themoviedb.org/tv/71663)"
-    },
-    {
-     "type": "series",
-     "tmdb": 62643,
-     "title": "Legends of Tomorrow",
-     "year": 2016,
-     "source": "DC TV (https://www.themoviedb.org/tv/62643)"
-    },
-    {
-     "type": "series",
-     "tmdb": 63174,
-     "title": "Lucifer",
-     "year": 2016,
-     "source": "DC TV (https://www.themoviedb.org/tv/63174)"
-    },
-    {
-     "type": "series",
-     "tmdb": 62688,
-     "title": "Supergirl",
-     "year": 2015,
-     "source": "DC TV (https://www.themoviedb.org/tv/62688)"
-    },
-    {
-     "type": "series",
-     "tmdb": 60735,
-     "title": "The Flash",
-     "year": 2014,
-     "source": "DC TV (https://www.themoviedb.org/tv/60735)"
-    },
-    {
-     "type": "series",
-     "tmdb": 60743,
-     "title": "Constantine",
-     "year": 2014,
-     "source": "DC TV (https://www.themoviedb.org/tv/60743)"
-    },
-    {
-     "type": "series",
-     "tmdb": 60708,
-     "title": "Gotham",
-     "year": 2014,
-     "source": "DC TV (https://www.themoviedb.org/tv/60708)"
-    },
-    {
-     "type": "series",
-     "tmdb": 1412,
-     "title": "Arrow",
-     "year": 2012,
-     "source": "DC TV (https://www.themoviedb.org/tv/1412)"
-    },
-    {
-     "type": "series",
-     "tmdb": 33217,
-     "title": "Young Justice",
-     "year": 2010,
-     "source": "DC TV (https://www.themoviedb.org/tv/33217)"
-    },
-    {
-     "type": "series",
-     "tmdb": 84200,
-     "title": "Justice League Unlimited",
-     "year": 2004,
-     "source": "DC TV (https://www.themoviedb.org/tv/84200)"
-    },
-    {
-     "type": "series",
-     "tmdb": 604,
-     "title": "Teen Titans",
-     "year": 2003,
-     "source": "DC TV (https://www.themoviedb.org/tv/604)"
-    },
-    {
-     "type": "series",
-     "tmdb": 4604,
-     "title": "Smallville",
-     "year": 2001,
-     "source": "DC TV (https://www.themoviedb.org/tv/4604)"
-    },
-    {
-     "type": "series",
-     "tmdb": 1618,
-     "title": "Justice League",
-     "year": 2001,
-     "source": "DC TV (https://www.themoviedb.org/tv/1618)"
-    },
-    {
-     "type": "series",
-     "tmdb": 513,
-     "title": "Batman Beyond",
-     "year": 1999,
-     "source": "DC TV (https://www.themoviedb.org/tv/513)"
-    },
-    {
-     "type": "series",
-     "tmdb": 4303,
-     "title": "Superman: The Animated Series",
-     "year": 1996,
-     "source": "DC TV (https://www.themoviedb.org/tv/4303)"
-    },
-    {
-     "type": "series",
-     "tmdb": 2098,
-     "title": "Batman: The Animated Series",
-     "year": 1992,
-     "source": "DC TV (https://www.themoviedb.org/tv/2098)"
-    }
-   ]
-  },
-  {
-   "slug": "series-despicable-me",
-   "library": "Series · Despicable Me",
-   "title": "Despicable Me",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    86066
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-die-hard",
-   "library": "Series · Die Hard",
-   "title": "Die Hard",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    1570
-   ],
-   "ids": []
-  },
-  {
    "slug": "series-dune",
    "library": "Series · Dune",
    "title": "Dune",
@@ -1696,998 +1225,6 @@
    ],
    "collection_ids": [
     726871
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-fast-and-furious",
-   "library": "Series · Fast & Furious",
-   "title": "Fast & Furious",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    9485
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-frozen",
-   "library": "Series · Frozen",
-   "title": "Frozen",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    386382
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-ghostbusters",
-   "library": "Series · Ghostbusters",
-   "title": "Ghostbusters",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    2980
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 43074,
-     "title": "Ghostbusters",
-     "year": 2016,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/43074)"
-    }
-   ]
-  },
-  {
-   "slug": "series-the-godfather",
-   "library": "Series · The Godfather",
-   "title": "The Godfather",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    230
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-halloween",
-   "library": "Series · Halloween",
-   "title": "Halloween",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    91361
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 2082,
-     "title": "Halloween",
-     "year": 2007,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/2082)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 24150,
-     "title": "Halloween II",
-     "year": 2009,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/24150)"
-    }
-   ]
-  },
-  {
-   "slug": "series-the-hangover",
-   "library": "Series · The Hangover",
-   "title": "The Hangover",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    86119
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-harry-potter",
-   "library": "Series · Harry Potter",
-   "title": "Harry Potter",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    1241,
-    435259
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-how-to-train-your-dragon",
-   "library": "Series · How to Train Your Dragon",
-   "title": "How to Train Your Dragon",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    89137,
-    1458864
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-the-hunger-games",
-   "library": "Series · The Hunger Games",
-   "title": "The Hunger Games",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    131635,
-    1701563
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-ice-age",
-   "library": "Series · Ice Age",
-   "title": "Ice Age",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    8354
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-indiana-jones",
-   "library": "Series · Indiana Jones",
-   "title": "Indiana Jones",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    84
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-jason-bourne",
-   "library": "Series · Jason Bourne",
-   "title": "Jason Bourne",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    31562
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-john-wick",
-   "library": "Series · John Wick",
-   "title": "John Wick",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    404609
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-jurassic-park",
-   "library": "Series · Jurassic Park",
-   "title": "Jurassic Park",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    328
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-kill-bill",
-   "library": "Series · Kill Bill",
-   "title": "Kill Bill",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    2883
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-knives-out",
-   "library": "Series · Knives Out",
-   "title": "Knives Out",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    722971
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-kung-fu-panda",
-   "library": "Series · Kung Fu Panda",
-   "title": "Kung Fu Panda",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    77816
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-lethal-weapon",
-   "library": "Series · Lethal Weapon",
-   "title": "Lethal Weapon",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    945
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-lord-of-the-rings",
-   "library": "Series · Lord of the Rings",
-   "title": "Lord of the Rings",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    119,
-    121938
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 839033,
-     "title": "The Lord of the Rings: The War of the Rohirrim",
-     "year": 2024,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/839033)"
-    }
-   ]
-  },
-  {
-   "slug": "series-mad-max",
-   "library": "Series · Mad Max",
-   "title": "Mad Max",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    8945
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-madagascar",
-   "library": "Series · Madagascar",
-   "title": "Madagascar",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    14740
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 270946,
-     "title": "Penguins of Madagascar",
-     "year": 2014,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/270946)"
-    }
-   ]
-  },
-  {
-   "slug": "series-marvel-cinematic-universe",
-   "library": "Series · Marvel Cinematic Universe",
-   "title": "Marvel Cinematic Universe",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "discover",
-   "media": [
-    "movie",
-    "series"
-   ],
-   "sort": "release_asc",
-   "min_votes": 0,
-   "movie": {
-    "with_keywords": "180547"
-   },
-   "series": {
-    "with_keywords": "180547"
-   },
-   "release_order": true,
-   "no_extras": true
-  },
-  {
-   "slug": "series-marvel-tv",
-   "library": "Series · Marvel TV",
-   "title": "Marvel TV",
-   "eyebrow": "TV Universe",
-   "folders": [
-    "series"
-   ],
-   "kind": "idlist",
-   "media": [
-    "series"
-   ],
-   "order": "newest",
-   "ids": [
-    {
-     "type": "series",
-     "tmdb": 198178,
-     "title": "Wonder Man",
-     "year": 2026,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/198178)"
-    },
-    {
-     "type": "series",
-     "tmdb": 202555,
-     "title": "Daredevil: Born Again",
-     "year": 2025,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/202555)"
-    },
-    {
-     "type": "series",
-     "tmdb": 138505,
-     "title": "Marvel Zombies",
-     "year": 2025,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/138505)"
-    },
-    {
-     "type": "series",
-     "tmdb": 241388,
-     "title": "Eyes of Wakanda",
-     "year": 2025,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/241388)"
-    },
-    {
-     "type": "series",
-     "tmdb": 114471,
-     "title": "Ironheart",
-     "year": 2025,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/114471)"
-    },
-    {
-     "type": "series",
-     "tmdb": 138503,
-     "title": "Your Friendly Neighborhood Spider-Man",
-     "year": 2025,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/138503)"
-    },
-    {
-     "type": "series",
-     "tmdb": 138501,
-     "title": "Agatha All Along",
-     "year": 2024,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/138501)"
-    },
-    {
-     "type": "series",
-     "tmdb": 138502,
-     "title": "X-Men '97",
-     "year": 2024,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/138502)"
-    },
-    {
-     "type": "series",
-     "tmdb": 122226,
-     "title": "Echo",
-     "year": 2024,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/122226)"
-    },
-    {
-     "type": "series",
-     "tmdb": 91363,
-     "title": "What If...?",
-     "year": 2021,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/91363)"
-    },
-    {
-     "type": "series",
-     "tmdb": 114472,
-     "title": "Secret Invasion",
-     "year": 2023,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/114472)"
-    },
-    {
-     "type": "series",
-     "tmdb": 92783,
-     "title": "She-Hulk: Attorney at Law",
-     "year": 2022,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/92783)"
-    },
-    {
-     "type": "series",
-     "tmdb": 92782,
-     "title": "Ms. Marvel",
-     "year": 2022,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/92782)"
-    },
-    {
-     "type": "series",
-     "tmdb": 92749,
-     "title": "Moon Knight",
-     "year": 2022,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/92749)"
-    },
-    {
-     "type": "series",
-     "tmdb": 88329,
-     "title": "Hawkeye",
-     "year": 2021,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/88329)"
-    },
-    {
-     "type": "series",
-     "tmdb": 84958,
-     "title": "Loki",
-     "year": 2021,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/84958)"
-    },
-    {
-     "type": "series",
-     "tmdb": 88396,
-     "title": "The Falcon and the Winter Soldier",
-     "year": 2021,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/88396)"
-    },
-    {
-     "type": "series",
-     "tmdb": 85271,
-     "title": "WandaVision",
-     "year": 2021,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/85271)"
-    },
-    {
-     "type": "series",
-     "tmdb": 88987,
-     "title": "Helstrom",
-     "year": 2020,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/88987)"
-    },
-    {
-     "type": "series",
-     "tmdb": 66190,
-     "title": "Cloak & Dagger",
-     "year": 2018,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/66190)"
-    },
-    {
-     "type": "series",
-     "tmdb": 67466,
-     "title": "Runaways",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/67466)"
-    },
-    {
-     "type": "series",
-     "tmdb": 68716,
-     "title": "Inhumans",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/68716)"
-    },
-    {
-     "type": "series",
-     "tmdb": 69629,
-     "title": "The Gifted",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/69629)"
-    },
-    {
-     "type": "series",
-     "tmdb": 67195,
-     "title": "Legion",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/67195)"
-    },
-    {
-     "type": "series",
-     "tmdb": 67178,
-     "title": "The Punisher",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/67178)"
-    },
-    {
-     "type": "series",
-     "tmdb": 62285,
-     "title": "The Defenders",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/62285)"
-    },
-    {
-     "type": "series",
-     "tmdb": 62127,
-     "title": "Iron Fist",
-     "year": 2017,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/62127)"
-    },
-    {
-     "type": "series",
-     "tmdb": 62126,
-     "title": "Luke Cage",
-     "year": 2016,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/62126)"
-    },
-    {
-     "type": "series",
-     "tmdb": 38472,
-     "title": "Jessica Jones",
-     "year": 2015,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/38472)"
-    },
-    {
-     "type": "series",
-     "tmdb": 61889,
-     "title": "Daredevil",
-     "year": 2015,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/61889)"
-    },
-    {
-     "type": "series",
-     "tmdb": 61550,
-     "title": "Agent Carter",
-     "year": 2015,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/61550)"
-    },
-    {
-     "type": "series",
-     "tmdb": 1403,
-     "title": "Agents of S.H.I.E.L.D.",
-     "year": 2013,
-     "source": "Marvel TV (https://www.themoviedb.org/tv/1403)"
-    }
-   ]
-  },
-  {
-   "slug": "series-the-matrix",
-   "library": "Series · The Matrix",
-   "title": "The Matrix",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    2344
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-maze-runner",
-   "library": "Series · Maze Runner",
-   "title": "Maze Runner",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    295130
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-men-in-black",
-   "library": "Series · Men in Black",
-   "title": "Men in Black",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    86055
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 479455,
-     "title": "Men in Black: International",
-     "year": 2019,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/479455)"
-    }
-   ]
-  },
-  {
-   "slug": "series-mission-impossible",
-   "library": "Series · Mission: Impossible",
-   "title": "Mission: Impossible",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    87359
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-monsterverse",
-   "library": "Series · MonsterVerse",
-   "title": "MonsterVerse",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "discover",
-   "media": [
-    "movie",
-    "series"
-   ],
-   "sort": "release_asc",
-   "min_votes": 0,
-   "movie": {
-    "with_keywords": "380322"
-   },
-   "series": {
-    "with_keywords": "380322"
-   }
-  },
-  {
-   "slug": "series-oceans",
-   "library": "Series · Ocean's",
-   "title": "Ocean's",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    304
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 402900,
-     "title": "Ocean's Eight",
-     "year": 2018,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/402900)"
-    }
-   ]
-  },
-  {
-   "slug": "series-pirates-of-the-caribbean",
-   "library": "Series · Pirates of the Caribbean",
-   "title": "Pirates of the Caribbean",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    295
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-planet-of-the-apes",
-   "library": "Series · Planet of the Apes",
-   "title": "Planet of the Apes",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    1709,
-    173710
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 869,
-     "title": "Planet of the Apes",
-     "year": 2001,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/869)"
-    }
-   ]
-  },
-  {
-   "slug": "series-predator",
-   "library": "Series · Predator",
-   "title": "Predator",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    399
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 1376434,
-     "title": "Predator: Killer of Killers",
-     "year": 2025,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/1376434)"
-    }
-   ]
-  },
-  {
-   "slug": "series-rocky",
-   "library": "Series · Rocky",
-   "title": "Rocky",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    1575
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-rush-hour",
-   "library": "Series · Rush Hour",
-   "title": "Rush Hour",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    90863
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-saw",
-   "library": "Series · Saw",
-   "title": "Saw",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    656
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-scary-movie",
-   "library": "Series · Scary Movie",
-   "title": "Scary Movie",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    4246
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-scream",
-   "library": "Series · Scream",
-   "title": "Scream",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    2602
-   ],
-   "ids": []
-  },
-  {
-   "slug": "series-shrek",
-   "library": "Series · Shrek",
-   "title": "Shrek",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    2150
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 417859,
-     "title": "Puss in Boots",
-     "year": 2011,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/417859)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 315162,
-     "title": "Puss in Boots: The Last Wish",
-     "year": 2022,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/315162)"
-    }
-   ]
-  },
-  {
-   "slug": "series-spider-man",
-   "library": "Series · Spider-Man",
-   "title": "Spider-Man",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    556,
-    125574,
-    531241,
-    573436
    ],
    "ids": []
   },
@@ -2932,6 +1469,188 @@
    ]
   },
   {
+   "slug": "series-marvel-cinematic-universe",
+   "library": "Series · Marvel Cinematic Universe",
+   "title": "Marvel Cinematic Universe",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "discover",
+   "media": [
+    "movie",
+    "series"
+   ],
+   "sort": "release_asc",
+   "min_votes": 0,
+   "movie": {
+    "with_keywords": "180547"
+   },
+   "series": {
+    "with_keywords": "180547"
+   },
+   "release_order": true,
+   "no_extras": true
+  },
+  {
+   "slug": "series-the-dark-knight",
+   "library": "Series · The Dark Knight",
+   "title": "The Dark Knight",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    263
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-lord-of-the-rings",
+   "library": "Series · Lord of the Rings",
+   "title": "Lord of the Rings",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    119,
+    121938
+   ],
+   "ids": [
+    {
+     "type": "movie",
+     "tmdb": 839033,
+     "title": "The Lord of the Rings: The War of the Rohirrim",
+     "year": 2024,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/839033)"
+    }
+   ]
+  },
+  {
+   "slug": "series-john-wick",
+   "library": "Series · John Wick",
+   "title": "John Wick",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    404609
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-mad-max",
+   "library": "Series · Mad Max",
+   "title": "Mad Max",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    8945
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-alien",
+   "library": "Series · Alien",
+   "title": "Alien",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    8091
+   ],
+   "ids": [
+    {
+     "type": "movie",
+     "tmdb": 70981,
+     "title": "Prometheus",
+     "year": 2012,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/70981)"
+    },
+    {
+     "type": "movie",
+     "tmdb": 126889,
+     "title": "Alien: Covenant",
+     "year": 2017,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/126889)"
+    },
+    {
+     "type": "movie",
+     "tmdb": 945961,
+     "title": "Alien: Romulus",
+     "year": 2024,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/945961)"
+    }
+   ]
+  },
+  {
+   "slug": "series-predator",
+   "library": "Series · Predator",
+   "title": "Predator",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    399
+   ],
+   "ids": [
+    {
+     "type": "movie",
+     "tmdb": 1376434,
+     "title": "Predator: Killer of Killers",
+     "year": 2025,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/1376434)"
+    }
+   ]
+  },
+  {
+   "slug": "series-the-matrix",
+   "library": "Series · The Matrix",
+   "title": "The Matrix",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    2344
+   ],
+   "ids": []
+  },
+  {
    "slug": "series-terminator",
    "library": "Series · Terminator",
    "title": "Terminator",
@@ -2949,9 +1668,9 @@
    "ids": []
   },
   {
-   "slug": "series-toy-story",
-   "library": "Series · Toy Story",
-   "title": "Toy Story",
+   "slug": "series-the-godfather",
+   "library": "Series · The Godfather",
+   "title": "The Godfather",
    "eyebrow": "Movie Series",
    "folders": [
     "series"
@@ -2961,78 +1680,14 @@
     "movie"
    ],
    "collection_ids": [
-    10194
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 718789,
-     "title": "Lightyear",
-     "year": 2022,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/718789)"
-    }
-   ]
-  },
-  {
-   "slug": "series-transformers",
-   "library": "Series · Transformers",
-   "title": "Transformers",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    8650
-   ],
-   "ids": [
-    {
-     "type": "movie",
-     "tmdb": 424783,
-     "title": "Bumblebee",
-     "year": 2018,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/424783)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 667538,
-     "title": "Transformers: Rise of the Beasts",
-     "year": 2023,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/667538)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 698687,
-     "title": "Transformers One",
-     "year": 2024,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/698687)"
-    }
-   ]
-  },
-  {
-   "slug": "series-twilight",
-   "library": "Series · Twilight",
-   "title": "Twilight",
-   "eyebrow": "Movie Series",
-   "folders": [
-    "series"
-   ],
-   "kind": "franchise",
-   "media": [
-    "movie"
-   ],
-   "collection_ids": [
-    33514
+    230
    ],
    "ids": []
   },
   {
-   "slug": "series-x-men",
-   "library": "Series · X-Men",
-   "title": "X-Men",
+   "slug": "series-kill-bill",
+   "library": "Series · Kill Bill",
+   "title": "Kill Bill",
    "eyebrow": "Movie Series",
    "folders": [
     "series"
@@ -3042,59 +1697,169 @@
     "movie"
    ],
    "collection_ids": [
-    748
+    2883
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-007",
+   "library": "Series · 007",
+   "title": "007",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    645
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-mission-impossible",
+   "library": "Series · Mission: Impossible",
+   "title": "Mission: Impossible",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    87359
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-planet-of-the-apes",
+   "library": "Series · Planet of the Apes",
+   "title": "Planet of the Apes",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    1709,
+    173710
    ],
    "ids": [
     {
      "type": "movie",
-     "tmdb": 76170,
-     "title": "The Wolverine",
-     "year": 2013,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/76170)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 2080,
-     "title": "X-Men Origins: Wolverine",
-     "year": 2009,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/2080)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 263115,
-     "title": "Logan",
-     "year": 2017,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/263115)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 293660,
-     "title": "Deadpool",
-     "year": 2016,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/293660)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 383498,
-     "title": "Deadpool 2",
-     "year": 2018,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/383498)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 533535,
-     "title": "Deadpool & Wolverine",
-     "year": 2024,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/533535)"
-    },
-    {
-     "type": "movie",
-     "tmdb": 340102,
-     "title": "The New Mutants",
-     "year": 2020,
-     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/340102)"
+     "tmdb": 869,
+     "title": "Planet of the Apes",
+     "year": 2001,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/869)"
     }
    ]
+  },
+  {
+   "slug": "series-the-conjuring",
+   "library": "Series · The Conjuring",
+   "title": "The Conjuring",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    313086
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-halloween",
+   "library": "Series · Halloween",
+   "title": "Halloween",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    91361
+   ],
+   "ids": [
+    {
+     "type": "movie",
+     "tmdb": 2082,
+     "title": "Halloween",
+     "year": 2007,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/2082)"
+    },
+    {
+     "type": "movie",
+     "tmdb": 24150,
+     "title": "Halloween II",
+     "year": 2009,
+     "source": "spin-off TMDB doesn't group into the collection (https://www.themoviedb.org/movie/24150)"
+    }
+   ]
+  },
+  {
+   "slug": "series-scream",
+   "library": "Series · Scream",
+   "title": "Scream",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    2602
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-saw",
+   "library": "Series · Saw",
+   "title": "Saw",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    656
+   ],
+   "ids": []
+  },
+  {
+   "slug": "series-indiana-jones",
+   "library": "Series · Indiana Jones",
+   "title": "Indiana Jones",
+   "eyebrow": "Movie Series",
+   "folders": [
+    "series"
+   ],
+   "kind": "franchise",
+   "media": [
+    "movie"
+   ],
+   "collection_ids": [
+    84
+   ],
+   "ids": []
   }
  ]
 }
