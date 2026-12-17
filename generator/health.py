@@ -14,7 +14,8 @@ on the open issue (numbers ignored) adds no comment (GitHub emails every comment
 #85: only a FAILED build or deploy emails (opens the issue, or adds one comment to it). Routine warnings (logger
 failed/skipped, first_seen warnings, stale feeds, arrival sources) go to the run summary and, if an issue is open, its
 body (an edit sends no email). Only a run that deployed successfully closes the open issue (no comment), leaving its warnings in the body.
-history. Uses the gh CLI with the job's GITHUB_TOKEN (issues: write only).
+history. #189: one exception - a DEPLOYED catalog that lost >70% of its items (build.py's WARNING line in build.log,
+up to 10 catalogs; more blocks the build) emails like a failure and keeps the issue open for that run. Uses the gh CLI with the job's GITHUB_TOKEN (issues: write only).
 """
 import hashlib, json, os, re, subprocess, sys
 from pathlib import Path
@@ -22,6 +23,8 @@ from pathlib import Path
 REPO = os.environ['GITHUB_REPOSITORY']
 RUN_URL = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
 HEALTH_TITLE = 'Daily build health'
+DROP_WARNING = 'WARNING: catalogs that lost >70% of their items:'   # printed by build.py
+DROP_ALERT = 'Catalogs lost more than 70% of their items'
 
 
 DRY = os.environ.get('HEALTH_DRY_RUN') == '1'
@@ -61,6 +64,9 @@ def problems(report, build_result, logger_outcome, arrivals_outcome='skipped', p
     log = Path(report / 'build.log').read_text(encoding='utf-8', errors='replace') if (report / 'build.log').exists() else ''
     if 'TMDB HTTP 401' in log:
         out.append('**TMDB rejected the API key (HTTP 401).** Renew it and update the repo secret `TMDB_API_KEY`.')
+    for line in log.splitlines():
+        if line.startswith(DROP_WARNING):
+            out.append(f"{DROP_ALERT}: {line[len(DROP_WARNING):].strip()[:600]}")
     if build_result != 'success':
         lines = [l.strip() for l in log.splitlines() if l.strip()]
         guard = [l for l in lines if 'GUARD:' in l]
@@ -114,7 +120,9 @@ def main():
     found, summary, fs = problems(report, build_result, logger_outcome, arrivals_outcome, practice)
     if deploy_result == 'failure':
         found.append('Deploy job ended **failure** - the site was not published; the last good deploy stays served.')
-    failed = build_result != 'success' or deploy_result == 'failure'   # only a failure may email (new comment / new issue)
+    failed = build_result != 'success' or deploy_result == 'failure'
+    # only a failure, or a shrunken catalog that went live (#189), may email (new comment / new issue)
+    alert = failed or (deploy_result == 'success' and any(p.startswith(DROP_ALERT) for p in found))
     # arrivals catch-up progress (information, never a problem by itself): run page summary + log, and the issue body
     progress = (read(report / 'arrivals' / 'arrivals_summary.json') or {}).get('catchup_lines') or []
     for line in progress:
@@ -134,8 +142,8 @@ def main():
                  if progress else '') +
                 "\n\nThis issue closes itself after the next successful deploy. What each alert means: README → Alerts & Rollback."
                 f"\n\n<!-- health-sig:{sig} -->")
-    if failed:
-        # a new comment / new issue is the email: failures only (#85)
+    if alert:
+        # a new comment / new issue is the email (#85, #189)
         if existing and last_signature(existing[0]) == sig:
             print(f"health: same {len(found)} problems as the last report on issue #{existing[0]['number']}; no new comment")
         elif existing:
