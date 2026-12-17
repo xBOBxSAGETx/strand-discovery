@@ -52,34 +52,40 @@ def details(meta):
     return build._stable[key]
 
 
-def pool(c, dflt):
-    """Candidate titles for the background, in preference order."""
-    if c['kind'] == 'union':                    # issue #143: the background pool is the Popular part, as before the union
-        c = build.union_parts(c)[0]
-    if c['kind'] in ('mdblist', 'idlist'):
-        return build.build_one(c, dflt)[0][:LOOKAHEAD]
-    if c['kind'] == 'comedian':                 # issue #150: their specials, best-known (most votes) first
-        cast = build.tmdb(f"/person/{c['person_id']}/combined_credits").get('cast', [])
-        return [build.preview(x, 'movie')
-                for x in sorted(build.specials_of(cast, c['title']), key=lambda x: -(x.get('vote_count') or 0))]
-    if c['kind'] != 'discover':
-        return []
-    if c['sort'] == 'top':
-        return build.build_one(dict(c, depth=LOOKAHEAD), dflt)[0]
-    v = dict(c, sort='votes', depth=LOOKAHEAD)
-    v.pop('tv_air_window', None)
-    v.pop('provider', None)                     # never the first_seen card: we want the pool, not arrivals
-    if c['sort'] == 'new':
+def served(c, spec):
+    """The titles the catalog actually serves: build.py's own list for the card, minus deny and card exclusions."""
+    metas = build.build_one(c, spec['defaults'])[0]
+    gone = {(e['type'], int(e['tmdb'])) for e in build.load_hand_list('deny', spec)['deny']}
+    gone |= {(e['type'], int(e['tmdb'])) for e in build.load_hand_list('exclude', spec).get(c['slug'], [])}
+    return [m for m in metas if (m['type'], int(m['id'].split(':', 1)[1])) not in gone]
+
+
+def votes(m):
+    media, tid = m['type'], int(m['id'].split(':', 1)[1])
+    return (build._keys.get((media, tid)) or {}).get('votes') \
+        or (build._stable.get(f'{media}:{tid}') or {}).get('vc') or 0
+
+
+def pool(c, items):
+    """Candidate titles for the background, in preference order. Only ever re-orders the served `items`."""
+    if c['kind'] in ('mdblist', 'idlist') or c.get('sort') == 'top':
+        return items
+    if c['kind'] == 'comedian':                 # issue #150: best-known (most votes) first
+        return sorted(items, key=lambda m: -votes(m))
+    if c.get('sort') == 'new':
         since = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=365)).isoformat()
-        v['movie'] = {**c.get('movie', {}), 'primary_release_date.gte': since}
-        v['series'] = {**c.get('series', {}), 'first_air_date.gte': since}
-    if c['sort'] == 'release_asc':              # keyword franchises (MonsterVerse, MCU, DC)
-        v['min_votes'] = 0
-    got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in c['media']])
-    if not got and c['sort'] == 'new':          # nothing from the last 12 months (small services): whole pool
-        v['movie'], v['series'] = c.get('movie', {}), c.get('series', {})
-        got = build.interleave([build.discover(v, media, LOOKAHEAD, dflt) for media in c['media']])
-    return got
+        items = [m for m in items if m.get('released', '') >= since] or items
+    # most-voted first per medium, then interleaved so a mixed card compares movies with TV
+    return build.interleave([sorted((m for m in items if m['type'] == t), key=lambda m: -votes(m))
+                             for t in ('movie', 'series')])
+
+
+def pin_served(pin, items):
+    """An approved still stays only while the title it comes from is served (collection / person pins name no title)."""
+    if pin.get('kind') == 'path' and 'from' in pin:
+        tid = re.search(r'\((tmdb:\d+)\)$', pin['from'])
+        return not tid or any(m['id'] == tid.group(1) for m in items)
+    return True
 
 
 WINDOW = 6            # candidates are vote-ordered per medium and interleaved; re-ranked by votes per window of 6
@@ -87,7 +93,6 @@ WINDOW = 6            # candidates are vote-ordered per medium and interleaved; 
 
 def main():
     spec = json.loads(Path(os.environ.get('SD_SPEC', HERE / 'spec.json')).read_text(encoding='utf-8'))
-    dflt = spec['defaults']
     shapes = {f['key']: f['shape'] for f in spec['folders']}
     overrides = json.loads((HERE / 'art_overrides.json').read_text(encoding='utf-8')) \
         if (HERE / 'art_overrides.json').exists() else {}
@@ -95,6 +100,13 @@ def main():
     pinned = json.loads((HERE / 'art_pinned.json').read_text(encoding='utf-8'))['pinned']         if (HERE / 'art_pinned.json').exists() else {}
     # approved backgrounds stay as they are and are reserved first, so no other card can take them
     used = {b['path'] for b in pinned.values() if b.get('kind') == 'path'}
+    by_slug = {}                    # served lists of the cards whose pin names a title
+
+    def items_of(c):
+        if c['slug'] not in by_slug:
+            by_slug[c['slug']] = served(c, spec)
+        return by_slug[c['slug']]
+
     cards, problems, skipped = [], [], {'documentary': 0, 'taste': 0, 'avoid': 0, 'duplicate': 0}
     try:
         for c in spec['catalogs']:
@@ -118,15 +130,21 @@ def main():
                 card.update({k: v for k, v in overrides.get(base, {}).items() if not k.startswith('_')})
                 cards.append(card)
                 continue
-            if c['slug'] in pinned:
-                card['bg'] = pinned[c['slug']]
+            pin = pinned.get(c['slug'])
+            if pin and 'from' in pin and c['kind'] not in ('director', 'actor', 'franchise') \
+                    and not pin_served(pin, items_of(c)):
+                used.discard(pin['path'])
+                print(f"pin dropped, title no longer served: {c['slug']}: {pin['from']}")
+                pin = None
+            if pin:
+                card['bg'] = pin
             elif c['kind'] in ('director', 'actor'):
                 card['bg'] = {'kind': 'person', 'id': c['person_id']}
             elif c['kind'] == 'franchise':
                 card['bg'] = {'kind': 'collection', 'id': c['collection_ids'][0]}
             else:
                 doc_card = c['slug'] in DOC_CARDS
-                cands = pool(c, dflt)[:LOOKAHEAD * 2]
+                cands = pool(c, items_of(c))[:LOOKAHEAD * 2]
                 if c['kind'] == 'discover' and c['sort'] != 'top':   # most-voted first, movies vs TV compared
                     cands = [m for i in range(0, len(cands), WINDOW)
                              for m in sorted(cands[i:i + WINDOW], key=lambda m: -details(m)['votes'])]
