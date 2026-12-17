@@ -38,9 +38,20 @@ def ids(metas):
 class Lineup(unittest.TestCase):
     def test_five_shelves_with_the_agreed_card_counts(self):
         counts = {f['key']: sum(f['key'] in c['folders'] for c in SPEC['catalogs']) for f in SPEC['folders']}
-        self.assertEqual(counts, {'whatsnew': 5, 'streaming': 11, 'networks': 17, 'docs': 4, 'series': 60})
+        self.assertEqual(counts, {'whatsnew': 5, 'streaming': 11, 'networks': 17, 'docs': 4, 'series': 22})
+        self.assertEqual(len(SPEC['catalogs']), 59)
         self.assertEqual([c['slug'] for c in SPEC['catalogs'] if 'whatsnew' in c['folders']],
                          ['new-digital', 'new-on-streaming', 'new-tv-seasons', 'standup', 'trending'])
+
+
+    def test_franchises_keep_the_curated_order(self):
+        self.assertEqual([c['title'] for c in SPEC['catalogs'] if 'series' in c['folders']], [
+                  'Dune', 'Star Wars', 'Star Wars TV', 'Marvel Cinematic Universe', 'The Dark Knight',
+                  'Lord of the Rings', 'John Wick', 'Mad Max', 'Alien', 'Predator',
+                  'The Matrix', 'Terminator', 'The Godfather', 'Kill Bill', '007',
+                  'Mission: Impossible', 'Planet of the Apes', 'The Conjuring', 'Halloween', 'Scream',
+                  'Saw', 'Indiana Jones',
+        ])
 
 
 class Trending(unittest.TestCase):
@@ -147,8 +158,7 @@ class Docs(unittest.TestCase):
 class TvUniverses(unittest.TestCase):
     def test_series_only_newest_first_beside_their_films(self):
         order = [c['slug'] for c in SPEC['catalogs'] if 'series' in c['folders']]
-        for tv, films in (('series-marvel-tv', 'series-marvel-cinematic-universe'),
-                          ('series-star-wars-tv', 'series-star-wars'), ('series-dc-tv', 'series-dc-universe')):
+        for tv, films in (('series-star-wars-tv', 'series-star-wars'),):
             self.assertIn(films, order)
             self.assertEqual(order.index(tv), order.index(films) + 1)
             card = CARDS[tv]

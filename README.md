@@ -3,7 +3,7 @@
 Discovery catalogs generated daily from
 TMDB and served as a static Stremio catalog addon via GitHub Pages, plus uniform card artwork for the Strand media app.
 
-Five shelves, 97 cards: What's New (5), Streaming (11), Networks (17), Docs & True Crime (4), Franchises & Universes (60).
+Five shelves, 59 cards: What's New (5), Streaming (11), Networks (17), Docs & True Crime (4), Franchises & Universes (22).
 
 - `generator/` — catalog builder (`spec.json` describes every card), arrival logger, watcher, accuracy audit, art renderer.
 - `art/` — generated card artwork (`art/cards/`), fonts, and licenses.

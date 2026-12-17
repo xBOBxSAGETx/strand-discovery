@@ -75,11 +75,11 @@ class TruthMapping(unittest.TestCase):
     def test_every_card_has_a_wikidata_item(self):
         spec = json.loads((Path(aw.HERE) / 'spec.json').read_text(encoding='utf-8'))
         ser = aw.pick_series_cards(spec)
-        self.assertEqual(len(ser), 13)
+        self.assertEqual(len(ser), 11)
         self.assertEqual(ser, aw.pick_series_cards(spec))                     # seeded: stable
         for c in ser:
             self.assertIn(c['slug'], aw.SERIES)
-        self.assertEqual(sum(1 for c in ser if c['kind'] == 'discover'), 3)  # the three universe cards are always in
+        self.assertEqual(sum(1 for c in ser if c['kind'] == 'discover'), 1)  # the universe card is always in
 
 
 SERIES_CARD = {'slug': 'series-x', 'kind': 'franchise', 'folders': ['franchises'], 'media': ['movie'], 'collection_ids': [55],

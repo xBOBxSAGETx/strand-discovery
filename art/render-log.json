@@ -347,50 +347,6 @@
   "fails": []
  },
  {
-  "slug": "series-avatar",
-  "shape": "wide",
-  "bg": "/4uwX70EzaWVcGUXMtXPoexlNAff.jpg",
-  "text_contrast": 20.36,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 45738,
-  "fails": []
- },
- {
-  "slug": "series-back-to-the-future",
-  "shape": "wide",
-  "bg": "/c9C9Pg2QctyjZHRmS0P8rZg1OTA.jpg",
-  "text_contrast": 5.72,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 100200,
-  "fails": []
- },
- {
-  "slug": "series-bad-boys",
-  "shape": "wide",
-  "bg": "/r8kZJbi6UNhilLhM5WhauYELIR8.jpg",
-  "text_contrast": 17.33,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 134565,
-  "fails": []
- },
- {
-  "slug": "series-cars",
-  "shape": "wide",
-  "bg": "/A8DqaTGwZ8iCEjWMNRsZumzfKLw.jpg",
-  "text_contrast": 21.0,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 36629,
-  "fails": []
- },
- {
   "slug": "series-the-conjuring",
   "shape": "wide",
   "bg": "/mFCS5OuhPYT79KXu5jl7RqznPR1.jpg",
@@ -399,17 +355,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 95106,
-  "fails": []
- },
- {
-  "slug": "series-creed",
-  "shape": "wide",
-  "bg": "/2hscwDISGOGGcHgn2ttogcnlWvl.jpg",
-  "text_contrast": 17.69,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 76354,
   "fails": []
  },
  {
@@ -424,39 +369,6 @@
   "fails": []
  },
  {
-  "slug": "series-dc-universe",
-  "shape": "wide",
-  "bg": "Suicide Squad (tmdb:297761)",
-  "text_contrast": 8.3,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 121126,
-  "fails": []
- },
- {
-  "slug": "series-despicable-me",
-  "shape": "wide",
-  "bg": "/37xamYKRUGCRux532lKcZdVGYuR.jpg",
-  "text_contrast": 8.24,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 92948,
-  "fails": []
- },
- {
-  "slug": "series-die-hard",
-  "shape": "wide",
-  "bg": "/nKShbIW0wJnSbl3t8uPje0QhTb7.jpg",
-  "text_contrast": 15.61,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 47109,
-  "fails": []
- },
- {
   "slug": "series-dune",
   "shape": "wide",
   "bg": "/ygVSGv86R0BTOKJIb8RQ1sFxs4q.jpg",
@@ -465,39 +377,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 37932,
-  "fails": []
- },
- {
-  "slug": "series-fast-and-furious",
-  "shape": "wide",
-  "bg": "/z5A5W3WYJc3UVEWljSGwdjDgQ0j.jpg",
-  "text_contrast": 13.16,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 102010,
-  "fails": []
- },
- {
-  "slug": "series-frozen",
-  "shape": "wide",
-  "bg": "/s3vdRkK7KZFUDC8HEJo2GRKyVhW.jpg",
-  "text_contrast": 13.71,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 99159,
-  "fails": []
- },
- {
-  "slug": "series-ghostbusters",
-  "shape": "wide",
-  "bg": "/guigdRPHN65fsgZHmvVvBOyiArf.jpg",
-  "text_contrast": 18.21,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 77034,
   "fails": []
  },
  {
@@ -523,61 +402,6 @@
   "fails": []
  },
  {
-  "slug": "series-the-hangover",
-  "shape": "wide",
-  "bg": "/9tpB49XNPEvxEkdsIkJWP0sZWtf.jpg",
-  "text_contrast": 11.48,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 88940,
-  "fails": []
- },
- {
-  "slug": "series-harry-potter",
-  "shape": "wide",
-  "bg": "/kmEsQL2vOTA0jnM28fXS45Ky8kX.jpg",
-  "text_contrast": 19.11,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 157946,
-  "fails": []
- },
- {
-  "slug": "series-how-to-train-your-dragon",
-  "shape": "wide",
-  "bg": "/mvcfPkOvgDJG2lEAxTz0NKqoQLo.jpg",
-  "text_contrast": 5.38,
-  "title_px": 104,
-  "title_lines": 2,
-  "safe_area": "ok",
-  "bytes": 72395,
-  "fails": []
- },
- {
-  "slug": "series-the-hunger-games",
-  "shape": "wide",
-  "bg": "/Ipp7cegtub4t0mu7xaKLQkYoGc.jpg",
-  "text_contrast": 8.69,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 208642,
-  "fails": []
- },
- {
-  "slug": "series-ice-age",
-  "shape": "wide",
-  "bg": "/2aMEn3wawIXva2xFFlQ2NClLEeW.jpg",
-  "text_contrast": 11.16,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 101277,
-  "fails": []
- },
- {
   "slug": "series-indiana-jones",
   "shape": "wide",
   "bg": "/6kh59mZizZsttZPR0HAdXk6Ve2n.jpg",
@@ -586,17 +410,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 81418,
-  "fails": []
- },
- {
-  "slug": "series-jason-bourne",
-  "shape": "wide",
-  "bg": "/vA5xMglyZv7yzDTj1qUTU4OvelV.jpg",
-  "text_contrast": 17.68,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 77361,
   "fails": []
  },
  {
@@ -611,17 +424,6 @@
   "fails": []
  },
  {
-  "slug": "series-jurassic-park",
-  "shape": "wide",
-  "bg": "/njFixYzIxX8jsn6KMSEtAzi4avi.jpg",
-  "text_contrast": 16.76,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 132132,
-  "fails": []
- },
- {
   "slug": "series-kill-bill",
   "shape": "wide",
   "bg": "/voSMLsbi3f0YMGuC8DvflOEB3lo.jpg",
@@ -630,39 +432,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 77630,
-  "fails": []
- },
- {
-  "slug": "series-knives-out",
-  "shape": "wide",
-  "bg": "/G7qYINSq5xyDd0I0zn3DpAssA0.jpg",
-  "text_contrast": 13.88,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 240422,
-  "fails": []
- },
- {
-  "slug": "series-kung-fu-panda",
-  "shape": "wide",
-  "bg": "/2nbtv33hEk2CTnuMhTGZgsFdi3K.jpg",
-  "text_contrast": 8.4,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 95944,
-  "fails": []
- },
- {
-  "slug": "series-lethal-weapon",
-  "shape": "wide",
-  "bg": "/jSslTHuJS86fp4SVJKP9oBhE4s6.jpg",
-  "text_contrast": 6.4,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 159127,
   "fails": []
  },
  {
@@ -688,17 +457,6 @@
   "fails": []
  },
  {
-  "slug": "series-madagascar",
-  "shape": "wide",
-  "bg": "/lzTIAbvMeGWB7PUrmBZXulGA28M.jpg",
-  "text_contrast": 12.05,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 124978,
-  "fails": []
- },
- {
   "slug": "series-marvel-cinematic-universe",
   "shape": "wide",
   "bg": "Guardians of the Galaxy (tmdb:118340)",
@@ -721,28 +479,6 @@
   "fails": []
  },
  {
-  "slug": "series-maze-runner",
-  "shape": "wide",
-  "bg": "/9BX8MUXmOa9i7oyTMx9OmbzkLev.jpg",
-  "text_contrast": 6.17,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 103114,
-  "fails": []
- },
- {
-  "slug": "series-men-in-black",
-  "shape": "wide",
-  "bg": "/xKz6YaOvmnIJQ3MYIpnaa7FBaAB.jpg",
-  "text_contrast": 20.68,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 76231,
-  "fails": []
- },
- {
   "slug": "series-mission-impossible",
   "shape": "wide",
   "bg": "/mroWh717g0Ah2c0rrPGW6f3EWMM.jpg",
@@ -751,39 +487,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 120301,
-  "fails": []
- },
- {
-  "slug": "series-monsterverse",
-  "shape": "wide",
-  "bg": "Kong: Skull Island (tmdb:293167)",
-  "text_contrast": 12.79,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 84827,
-  "fails": []
- },
- {
-  "slug": "series-oceans",
-  "shape": "wide",
-  "bg": "/7WUSrq8DqSkVgv1vmhBvav5bPoB.jpg",
-  "text_contrast": 18.42,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 63711,
-  "fails": []
- },
- {
-  "slug": "series-pirates-of-the-caribbean",
-  "shape": "wide",
-  "bg": "/wxgD3fB5lQ2sGJLog0rvXW049Pf.jpg",
-  "text_contrast": 6.25,
-  "title_px": 104,
-  "title_lines": 2,
-  "safe_area": "ok",
-  "bytes": 175302,
   "fails": []
  },
  {
@@ -809,28 +512,6 @@
   "fails": []
  },
  {
-  "slug": "series-rocky",
-  "shape": "wide",
-  "bg": "/yaXXemxz3ePNSrqNtc4ZAbuxJRv.jpg",
-  "text_contrast": 11.9,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 122483,
-  "fails": []
- },
- {
-  "slug": "series-rush-hour",
-  "shape": "wide",
-  "bg": "/Atik4QqBg8IrTPiCzaj9AcI9p1i.jpg",
-  "text_contrast": 15.77,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 55592,
-  "fails": []
- },
- {
   "slug": "series-saw",
   "shape": "wide",
   "bg": "/q6XF2qbrxdv3OwZPnXgecDRft1O.jpg",
@@ -842,17 +523,6 @@
   "fails": []
  },
  {
-  "slug": "series-scary-movie",
-  "shape": "wide",
-  "bg": "/4YFCPV5KXWgIfQ8oTEeIJvtuxVj.jpg",
-  "text_contrast": 18.56,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 101693,
-  "fails": []
- },
- {
   "slug": "series-scream",
   "shape": "wide",
   "bg": "/fG6GzZAwtsW3v2mhB4EyQLMRjUV.jpg",
@@ -861,28 +531,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 26608,
-  "fails": []
- },
- {
-  "slug": "series-shrek",
-  "shape": "wide",
-  "bg": "/lhsd1zCsq5UquvcNalmhuddV3tI.jpg",
-  "text_contrast": 12.71,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 132331,
-  "fails": []
- },
- {
-  "slug": "series-spider-man",
-  "shape": "wide",
-  "bg": "/waZqriYTuBE3WqXI3SDGi3kfDQE.jpg",
-  "text_contrast": 17.24,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 173461,
   "fails": []
  },
  {
@@ -905,50 +553,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 112240,
-  "fails": []
- },
- {
-  "slug": "series-toy-story",
-  "shape": "wide",
-  "bg": "/hApclyB9NEZEQujAVajzi5iWE4a.jpg",
-  "text_contrast": 13.8,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 154404,
-  "fails": []
- },
- {
-  "slug": "series-transformers",
-  "shape": "wide",
-  "bg": "/zvZBNNDWd5LcsIBpDhJyCB2MDT7.jpg",
-  "text_contrast": 8.55,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 114685,
-  "fails": []
- },
- {
-  "slug": "series-twilight",
-  "shape": "wide",
-  "bg": "/3be0BffeZTyMbj4Ndzo6Y877SBQ.jpg",
-  "text_contrast": 16.82,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 86603,
-  "fails": []
- },
- {
-  "slug": "series-x-men",
-  "shape": "wide",
-  "bg": "/ykVHlrE3aSvHYeIXOrWDsYZ18vv.jpg",
-  "text_contrast": 11.32,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 55593,
   "fails": []
  },
  {
@@ -1048,28 +652,6 @@
   "title_lines": 1,
   "safe_area": "ok",
   "bytes": 80201,
-  "fails": []
- },
- {
-  "slug": "series-dc-tv",
-  "shape": "wide",
-  "bg": "Lanterns (tmdb:95350)",
-  "text_contrast": 19.77,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 62081,
-  "fails": []
- },
- {
-  "slug": "series-marvel-tv",
-  "shape": "wide",
-  "bg": "Wonder Man (tmdb:198178)",
-  "text_contrast": 12.91,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 135051,
   "fails": []
  },
  {

@@ -466,139 +466,6 @@
    }
   },
   {
-   "slug": "series-007",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "007",
-   "bg": {
-    "kind": "collection",
-    "id": 645
-   }
-  },
-  {
-   "slug": "series-alien",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Alien",
-   "bg": {
-    "kind": "collection",
-    "id": 8091
-   }
-  },
-  {
-   "slug": "series-avatar",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Avatar",
-   "bg": {
-    "kind": "collection",
-    "id": 87096
-   }
-  },
-  {
-   "slug": "series-back-to-the-future",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Back to the Future",
-   "bg": {
-    "kind": "collection",
-    "id": 264
-   }
-  },
-  {
-   "slug": "series-bad-boys",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Bad Boys",
-   "bg": {
-    "kind": "collection",
-    "id": 14890
-   }
-  },
-  {
-   "slug": "series-cars",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Cars",
-   "bg": {
-    "kind": "collection",
-    "id": 87118
-   }
-  },
-  {
-   "slug": "series-the-conjuring",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Conjuring",
-   "bg": {
-    "kind": "movie",
-    "id": 259693
-   },
-   "_why": "collection backdrop is a hanging noose; use The Conjuring 2 backdrop"
-  },
-  {
-   "slug": "series-creed",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Creed",
-   "bg": {
-    "kind": "collection",
-    "id": 553717
-   }
-  },
-  {
-   "slug": "series-the-dark-knight",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Dark Knight",
-   "bg": {
-    "kind": "collection",
-    "id": 263
-   }
-  },
-  {
-   "slug": "series-dc-universe",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "DC Universe",
-   "bg": {
-    "kind": "path",
-    "path": "/wAk0yKrhAmvsoMvlKs4QImhvK5X.jpg",
-    "from": "Suicide Squad (tmdb:297761)"
-   }
-  },
-  {
-   "slug": "series-dc-tv",
-   "shape": "wide",
-   "eyebrow": "TV Universe",
-   "title": "DC TV",
-   "bg": {
-    "kind": "path",
-    "path": "/wJjnJbVUwPz0GADAgpFt9nWtzUu.jpg",
-    "from": "Lanterns (tmdb:95350)"
-   }
-  },
-  {
-   "slug": "series-despicable-me",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Despicable Me",
-   "bg": {
-    "kind": "collection",
-    "id": 86066
-   }
-  },
-  {
-   "slug": "series-die-hard",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Die Hard",
-   "bg": {
-    "kind": "collection",
-    "id": 1570
-   }
-  },
-  {
    "slug": "series-dune",
    "shape": "wide",
    "eyebrow": "Movie Series",
@@ -606,399 +473,6 @@
    "bg": {
     "kind": "collection",
     "id": 726871
-   }
-  },
-  {
-   "slug": "series-fast-and-furious",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Fast & Furious",
-   "bg": {
-    "kind": "collection",
-    "id": 9485
-   }
-  },
-  {
-   "slug": "series-frozen",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Frozen",
-   "bg": {
-    "kind": "collection",
-    "id": 386382
-   }
-  },
-  {
-   "slug": "series-ghostbusters",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Ghostbusters",
-   "bg": {
-    "kind": "collection",
-    "id": 2980
-   }
-  },
-  {
-   "slug": "series-the-godfather",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Godfather",
-   "bg": {
-    "kind": "collection",
-    "id": 230
-   }
-  },
-  {
-   "slug": "series-halloween",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Halloween",
-   "bg": {
-    "kind": "collection",
-    "id": 91361
-   }
-  },
-  {
-   "slug": "series-the-hangover",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Hangover",
-   "bg": {
-    "kind": "collection",
-    "id": 86119
-   }
-  },
-  {
-   "slug": "series-harry-potter",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Harry Potter",
-   "bg": {
-    "kind": "collection",
-    "id": 1241
-   }
-  },
-  {
-   "slug": "series-how-to-train-your-dragon",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "How to Train Your Dragon",
-   "bg": {
-    "kind": "collection",
-    "id": 89137
-   }
-  },
-  {
-   "slug": "series-the-hunger-games",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Hunger Games",
-   "bg": {
-    "kind": "collection",
-    "id": 131635
-   }
-  },
-  {
-   "slug": "series-ice-age",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Ice Age",
-   "bg": {
-    "kind": "collection",
-    "id": 8354
-   }
-  },
-  {
-   "slug": "series-indiana-jones",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Indiana Jones",
-   "bg": {
-    "kind": "collection",
-    "id": 84
-   }
-  },
-  {
-   "slug": "series-jason-bourne",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Jason Bourne",
-   "bg": {
-    "kind": "collection",
-    "id": 31562
-   }
-  },
-  {
-   "slug": "series-john-wick",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "John Wick",
-   "bg": {
-    "kind": "collection",
-    "id": 404609
-   }
-  },
-  {
-   "slug": "series-jurassic-park",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Jurassic Park",
-   "bg": {
-    "kind": "collection",
-    "id": 328
-   }
-  },
-  {
-   "slug": "series-kill-bill",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Kill Bill",
-   "bg": {
-    "kind": "collection",
-    "id": 2883
-   }
-  },
-  {
-   "slug": "series-knives-out",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Knives Out",
-   "bg": {
-    "kind": "collection",
-    "id": 722971
-   }
-  },
-  {
-   "slug": "series-kung-fu-panda",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Kung Fu Panda",
-   "bg": {
-    "kind": "collection",
-    "id": 77816
-   }
-  },
-  {
-   "slug": "series-lethal-weapon",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Lethal Weapon",
-   "bg": {
-    "kind": "collection",
-    "id": 945
-   }
-  },
-  {
-   "slug": "series-lord-of-the-rings",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Lord of the Rings",
-   "bg": {
-    "kind": "collection",
-    "id": 119
-   }
-  },
-  {
-   "slug": "series-mad-max",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Mad Max",
-   "bg": {
-    "kind": "collection",
-    "id": 8945
-   }
-  },
-  {
-   "slug": "series-madagascar",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Madagascar",
-   "bg": {
-    "kind": "collection",
-    "id": 14740
-   }
-  },
-  {
-   "slug": "series-marvel-cinematic-universe",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Marvel Cinematic Universe",
-   "bg": {
-    "kind": "path",
-    "path": "/uLtVbjvS1O7gXL8lUOwsFOH4man.jpg",
-    "from": "Guardians of the Galaxy (tmdb:118340)"
-   }
-  },
-  {
-   "slug": "series-marvel-tv",
-   "shape": "wide",
-   "eyebrow": "TV Universe",
-   "title": "Marvel TV",
-   "bg": {
-    "kind": "path",
-    "path": "/ldz9THIHaV4orMsUrPT1nlQF51T.jpg",
-    "from": "Wonder Man (tmdb:198178)"
-   }
-  },
-  {
-   "slug": "series-the-matrix",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "The Matrix",
-   "bg": {
-    "kind": "collection",
-    "id": 2344
-   }
-  },
-  {
-   "slug": "series-maze-runner",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Maze Runner",
-   "bg": {
-    "kind": "collection",
-    "id": 295130
-   }
-  },
-  {
-   "slug": "series-men-in-black",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Men in Black",
-   "bg": {
-    "kind": "collection",
-    "id": 86055
-   }
-  },
-  {
-   "slug": "series-mission-impossible",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Mission: Impossible",
-   "bg": {
-    "kind": "collection",
-    "id": 87359
-   }
-  },
-  {
-   "slug": "series-monsterverse",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "MonsterVerse",
-   "bg": {
-    "kind": "path",
-    "path": "/nVodCGKYLpqNC8YwQAbivKlWCgZ.jpg",
-    "from": "Kong: Skull Island (tmdb:293167)"
-   }
-  },
-  {
-   "slug": "series-oceans",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Ocean's",
-   "bg": {
-    "kind": "collection",
-    "id": 304
-   }
-  },
-  {
-   "slug": "series-pirates-of-the-caribbean",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Pirates of the Caribbean",
-   "bg": {
-    "kind": "collection",
-    "id": 295
-   }
-  },
-  {
-   "slug": "series-planet-of-the-apes",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Planet of the Apes",
-   "bg": {
-    "kind": "collection",
-    "id": 1709
-   }
-  },
-  {
-   "slug": "series-predator",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Predator",
-   "bg": {
-    "kind": "collection",
-    "id": 399
-   }
-  },
-  {
-   "slug": "series-rocky",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Rocky",
-   "bg": {
-    "kind": "collection",
-    "id": 1575
-   }
-  },
-  {
-   "slug": "series-rush-hour",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Rush Hour",
-   "bg": {
-    "kind": "collection",
-    "id": 90863
-   }
-  },
-  {
-   "slug": "series-saw",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Saw",
-   "bg": {
-    "kind": "collection",
-    "id": 656
-   }
-  },
-  {
-   "slug": "series-scary-movie",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Scary Movie",
-   "bg": {
-    "kind": "collection",
-    "id": 4246
-   }
-  },
-  {
-   "slug": "series-scream",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Scream",
-   "bg": {
-    "kind": "collection",
-    "id": 2602
-   }
-  },
-  {
-   "slug": "series-shrek",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Shrek",
-   "bg": {
-    "kind": "collection",
-    "id": 2150
-   }
-  },
-  {
-   "slug": "series-spider-man",
-   "shape": "wide",
-   "eyebrow": "Movie Series",
-   "title": "Spider-Man",
-   "bg": {
-    "kind": "collection",
-    "id": 556
    }
   },
   {
@@ -1023,6 +497,87 @@
    }
   },
   {
+   "slug": "series-marvel-cinematic-universe",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Marvel Cinematic Universe",
+   "bg": {
+    "kind": "path",
+    "path": "/uLtVbjvS1O7gXL8lUOwsFOH4man.jpg",
+    "from": "Guardians of the Galaxy (tmdb:118340)"
+   }
+  },
+  {
+   "slug": "series-the-dark-knight",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "The Dark Knight",
+   "bg": {
+    "kind": "collection",
+    "id": 263
+   }
+  },
+  {
+   "slug": "series-lord-of-the-rings",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Lord of the Rings",
+   "bg": {
+    "kind": "collection",
+    "id": 119
+   }
+  },
+  {
+   "slug": "series-john-wick",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "John Wick",
+   "bg": {
+    "kind": "collection",
+    "id": 404609
+   }
+  },
+  {
+   "slug": "series-mad-max",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Mad Max",
+   "bg": {
+    "kind": "collection",
+    "id": 8945
+   }
+  },
+  {
+   "slug": "series-alien",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Alien",
+   "bg": {
+    "kind": "collection",
+    "id": 8091
+   }
+  },
+  {
+   "slug": "series-predator",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Predator",
+   "bg": {
+    "kind": "collection",
+    "id": 399
+   }
+  },
+  {
+   "slug": "series-the-matrix",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "The Matrix",
+   "bg": {
+    "kind": "collection",
+    "id": 2344
+   }
+  },
+  {
    "slug": "series-terminator",
    "shape": "wide",
    "eyebrow": "Movie Series",
@@ -1033,43 +588,104 @@
    }
   },
   {
-   "slug": "series-toy-story",
+   "slug": "series-the-godfather",
    "shape": "wide",
    "eyebrow": "Movie Series",
-   "title": "Toy Story",
+   "title": "The Godfather",
    "bg": {
     "kind": "collection",
-    "id": 10194
+    "id": 230
    }
   },
   {
-   "slug": "series-transformers",
+   "slug": "series-kill-bill",
    "shape": "wide",
    "eyebrow": "Movie Series",
-   "title": "Transformers",
+   "title": "Kill Bill",
    "bg": {
     "kind": "collection",
-    "id": 8650
+    "id": 2883
    }
   },
   {
-   "slug": "series-twilight",
+   "slug": "series-007",
    "shape": "wide",
    "eyebrow": "Movie Series",
-   "title": "Twilight",
+   "title": "007",
    "bg": {
     "kind": "collection",
-    "id": 33514
+    "id": 645
    }
   },
   {
-   "slug": "series-x-men",
+   "slug": "series-mission-impossible",
    "shape": "wide",
    "eyebrow": "Movie Series",
-   "title": "X-Men",
+   "title": "Mission: Impossible",
    "bg": {
     "kind": "collection",
-    "id": 748
+    "id": 87359
+   }
+  },
+  {
+   "slug": "series-planet-of-the-apes",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Planet of the Apes",
+   "bg": {
+    "kind": "collection",
+    "id": 1709
+   }
+  },
+  {
+   "slug": "series-the-conjuring",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "The Conjuring",
+   "bg": {
+    "kind": "movie",
+    "id": 259693
+   },
+   "_why": "collection backdrop is a hanging noose; use The Conjuring 2 backdrop"
+  },
+  {
+   "slug": "series-halloween",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Halloween",
+   "bg": {
+    "kind": "collection",
+    "id": 91361
+   }
+  },
+  {
+   "slug": "series-scream",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Scream",
+   "bg": {
+    "kind": "collection",
+    "id": 2602
+   }
+  },
+  {
+   "slug": "series-saw",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Saw",
+   "bg": {
+    "kind": "collection",
+    "id": 656
+   }
+  },
+  {
+   "slug": "series-indiana-jones",
+   "shape": "wide",
+   "eyebrow": "Movie Series",
+   "title": "Indiana Jones",
+   "bg": {
+    "kind": "collection",
+    "id": 84
    }
   }
  ]

@@ -9,62 +9,17 @@
    "kind": "collection",
    "id": 8091
   },
-  "series-avatar": {
-   "kind": "collection",
-   "id": 87096
-  },
-  "series-back-to-the-future": {
-   "kind": "collection",
-   "id": 264
-  },
-  "series-bad-boys": {
-   "kind": "collection",
-   "id": 14890
-  },
-  "series-cars": {
-   "kind": "collection",
-   "id": 87118
-  },
   "series-the-conjuring": {
    "kind": "movie",
    "id": 259693
-  },
-  "series-creed": {
-   "kind": "collection",
-   "id": 553717
   },
   "series-the-dark-knight": {
    "kind": "collection",
    "id": 263
   },
-  "series-dc-universe": {
-   "kind": "path",
-   "path": "/wAk0yKrhAmvsoMvlKs4QImhvK5X.jpg",
-   "from": "Suicide Squad (tmdb:297761)"
-  },
-  "series-despicable-me": {
-   "kind": "collection",
-   "id": 86066
-  },
-  "series-die-hard": {
-   "kind": "collection",
-   "id": 1570
-  },
   "series-dune": {
    "kind": "collection",
    "id": 726871
-  },
-  "series-fast-and-furious": {
-   "kind": "collection",
-   "id": 9485
-  },
-  "series-frozen": {
-   "kind": "collection",
-   "id": 386382
-  },
-  "series-ghostbusters": {
-   "kind": "collection",
-   "id": 2980
   },
   "series-the-godfather": {
    "kind": "collection",
@@ -74,57 +29,17 @@
    "kind": "collection",
    "id": 91361
   },
-  "series-the-hangover": {
-   "kind": "collection",
-   "id": 86119
-  },
-  "series-harry-potter": {
-   "kind": "collection",
-   "id": 1241
-  },
-  "series-how-to-train-your-dragon": {
-   "kind": "collection",
-   "id": 89137
-  },
-  "series-the-hunger-games": {
-   "kind": "collection",
-   "id": 131635
-  },
-  "series-ice-age": {
-   "kind": "collection",
-   "id": 8354
-  },
   "series-indiana-jones": {
    "kind": "collection",
    "id": 84
-  },
-  "series-jason-bourne": {
-   "kind": "collection",
-   "id": 31562
   },
   "series-john-wick": {
    "kind": "collection",
    "id": 404609
   },
-  "series-jurassic-park": {
-   "kind": "collection",
-   "id": 328
-  },
   "series-kill-bill": {
    "kind": "collection",
    "id": 2883
-  },
-  "series-knives-out": {
-   "kind": "collection",
-   "id": 722971
-  },
-  "series-kung-fu-panda": {
-   "kind": "collection",
-   "id": 77816
-  },
-  "series-lethal-weapon": {
-   "kind": "collection",
-   "id": 945
   },
   "series-lord-of-the-rings": {
    "kind": "collection",
@@ -133,10 +48,6 @@
   "series-mad-max": {
    "kind": "collection",
    "id": 8945
-  },
-  "series-madagascar": {
-   "kind": "collection",
-   "id": 14740
   },
   "series-marvel-cinematic-universe": {
    "kind": "path",
@@ -147,30 +58,9 @@
    "kind": "collection",
    "id": 2344
   },
-  "series-maze-runner": {
-   "kind": "collection",
-   "id": 295130
-  },
-  "series-men-in-black": {
-   "kind": "collection",
-   "id": 86055
-  },
   "series-mission-impossible": {
    "kind": "collection",
    "id": 87359
-  },
-  "series-monsterverse": {
-   "kind": "path",
-   "path": "/nVodCGKYLpqNC8YwQAbivKlWCgZ.jpg",
-   "from": "Kong: Skull Island (tmdb:293167)"
-  },
-  "series-oceans": {
-   "kind": "collection",
-   "id": 304
-  },
-  "series-pirates-of-the-caribbean": {
-   "kind": "collection",
-   "id": 295
   },
   "series-planet-of-the-apes": {
    "kind": "collection",
@@ -180,33 +70,13 @@
    "kind": "collection",
    "id": 399
   },
-  "series-rocky": {
-   "kind": "collection",
-   "id": 1575
-  },
-  "series-rush-hour": {
-   "kind": "collection",
-   "id": 90863
-  },
   "series-saw": {
    "kind": "collection",
    "id": 656
   },
-  "series-scary-movie": {
-   "kind": "collection",
-   "id": 4246
-  },
   "series-scream": {
    "kind": "collection",
    "id": 2602
-  },
-  "series-shrek": {
-   "kind": "collection",
-   "id": 2150
-  },
-  "series-spider-man": {
-   "kind": "collection",
-   "id": 556
   },
   "series-star-wars": {
    "kind": "collection",
@@ -215,22 +85,6 @@
   "series-terminator": {
    "kind": "collection",
    "id": 528
-  },
-  "series-toy-story": {
-   "kind": "collection",
-   "id": 10194
-  },
-  "series-transformers": {
-   "kind": "collection",
-   "id": 8650
-  },
-  "series-twilight": {
-   "kind": "collection",
-   "id": 33514
-  },
-  "series-x-men": {
-   "kind": "collection",
-   "id": 748
   },
   "standup": {
    "kind": "path",

@@ -9,7 +9,7 @@ THE CLAIM and THE RULES in code (generator/build.py):
            every released part of the card's TMDB collection(s) (collection_ids) in release order, plus the hand-listed
            titles of the card's "ids" (spin-offs TMDB does not group; PR #70). Three universe cards (MCU, DC Universe,
            MonsterVerse) are keyword discover cards instead: TMDB with_keywords, movies + series, release_asc, no vote floor.
-           The hand-listed TV universe cards (Marvel / Star Wars / DC TV, kind "idlist") are not measured here.
+           The hand-listed TV universe cards (Star Wars TV, kind "idlist") are not measured here.
 
 TRUTH. Wikidata films (P4947; short films left out: the series cards are feature-film shelves) and TV series (P4983) that
 are "part of the series" (P179, followed up through sub-series such as MCU Phase One) of the card's Wikidata series item(s)
@@ -41,21 +41,25 @@ DETAIL_APPEND = 'keywords,release_dates'
 # movie-series card slug -> Wikidata series / franchise item(s). Hand-mapped for the seeded cards (a wrong item would
 # show as a collapse in recall, so the weekly check notices); the label is the item's English label.
 SERIES = {
-    'series-fast-and-furious': ['Q1576873'],            # Fast & Furious
-    'series-ice-age': ['Q943532'],                      # Ice Age
     'series-kill-bill': ['Q223132'],                    # Kill Bill
     'series-lord-of-the-rings': ['Q190214', 'Q74331'],  # The Lord of the Rings + The Hobbit trilogy
-    'series-men-in-black': ['Q3305670'],                # Men in Black (film series)
-    'series-rush-hour': ['Q7380709'],                   # Rush Hour (film series)
     'series-scream': ['Q388659'],                       # Scream
     'series-star-wars': ['Q22092344', 'Q462'],          # Star Wars (film series) + Star Wars (franchise: the TV shows)
-    'series-the-hangover': ['Q1587838'],                # The Hangover (film series)
-    'series-transformers': ['Q2073466'],                # Transformers (film series)
     'series-marvel-cinematic-universe': ['Q642878'],    # Marvel Cinematic Universe
-    'series-dc-universe': ['Q18281265', 'Q116545465'],  # DC Extended Universe + DC Universe (media franchise)
-    'series-monsterverse': ['Q21527684'],               # MonsterVerse
+    'series-alien': ['Q1990792'],                       # Alien
+    'series-dune': ['Q109300883'],                      # Dune
+    'series-indiana-jones': ['Q98018448'],              # Indiana Jones
+    'series-mad-max': ['Q3275141'],                     # Mad Max
+    'series-the-dark-knight': ['Q12859908'],            # The Dark Knight trilogy
+    'series-john-wick': ['Q106544377'],                 # John Wick
+    'series-planet-of-the-apes': ['Q731663'],           # Planet of the Apes
+    'series-saw': ['Q1145690'],                         # Saw
+    'series-terminator': ['Q98063049'],                 # Terminator
+    'series-the-godfather': ['Q3225260'],               # The Godfather
 }
-SERIES_CARDS = 10                  # seeded collection cards; the 3 keyword (universe) cards are always all measured
+SERIES_CARDS = 10                  # seeded collection cards; the keyword (universe) card is always measured
+# Wikidata only has the wider "Conjuring Universe" (Annabelle, The Nun), so recall against it would be a false miss
+NO_SERIES_ITEM = {'series-the-conjuring'}
 
 
 def sparql(query):
@@ -78,9 +82,9 @@ def val(row, key, default=None):
 # ----- card picks -------------------------------------------------------------------------------------------------
 
 def pick_series_cards(spec, n=SERIES_CARDS, seed='audit-94'):
-    """n seeded collection (franchise) cards of the 54 + all 3 keyword (discover) universe cards."""
+    """n seeded collection (franchise) cards + all keyword (discover) universe cards."""
     allc = [c for c in spec['catalogs'] if 'series' in c.get('folders', [])]
-    coll = sorted((c for c in allc if c['kind'] == 'franchise'), key=lambda c: c['slug'])
+    coll = sorted((c for c in allc if c['kind'] == 'franchise' and c['slug'] not in NO_SERIES_ITEM), key=lambda c: c['slug'])
     random.Random(f'{seed}-series').shuffle(coll)
     uni = [c for c in allc if c['kind'] == 'discover']
     return sorted(coll[:n] + uni, key=lambda c: c['slug'])
