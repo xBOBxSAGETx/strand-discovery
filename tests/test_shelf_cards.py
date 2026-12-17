@@ -116,7 +116,7 @@ class NewTvSeasons(unittest.TestCase):
             got = build.new_seasons(CARDS['new-tv-seasons'])
         self.assertEqual(ids(got), ['tmdb:2', 'tmdb:1'])
         self.assertEqual(asked['with_type'], '2|4')
-        for genre in ('10763', '10764', '10766', '10767'):    # news, reality, soap, talk
+        for genre in ('99', '10751', '10762', '10763', '10764', '10766', '10767'):   # docs, family, kids, news, reality, soap, talk
             self.assertIn(genre, asked['without_genres'])
 
 
@@ -137,6 +137,11 @@ class Docs(unittest.TestCase):
                 if path.startswith('/discover/'):
                     self.assertEqual(params['with_genres'], '99', card['slug'])
                     self.assertTrue(params['with_keywords'] and params['vote_count.gte'], card['slug'])
+
+
+    def test_music_card_leaves_out_the_concrete_film(self):
+        excluded = build.load_hand_list('exclude', SPEC)['docs-music-and-pop-culture']
+        self.assertIn(('movie', 1596296), {(e['type'], e['tmdb']) for e in excluded})
 
 
 class TvUniverses(unittest.TestCase):

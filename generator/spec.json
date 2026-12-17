@@ -142,7 +142,7 @@
     "with_watch_providers": "8|337|1899|350|2616|2303|582|1853|9|15|386|387|43|634|1794|520|526|635|1854",
     "with_watch_monetization_types": "flatrate",
     "with_type": "2|4",
-    "without_genres": "99|10762|10763|10764|10766|10767"
+    "without_genres": "99|10751|10762|10763|10764|10766|10767"
    }
   },
   {
@@ -1200,7 +1200,16 @@
     "with_genres": "99",
     "with_keywords": "283297|311916|4048|6029|1740|11700|898|10229"
    },
-   "depth": 500
+   "depth": 500,
+   "exclude": [
+    {
+     "type": "movie",
+     "tmdb": 1596296,
+     "title": "The History of Concrete",
+     "year": 2026,
+     "source": "not about music or pop culture"
+    }
+   ]
   },
   {
    "slug": "series-007",

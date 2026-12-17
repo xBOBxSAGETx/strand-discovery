@@ -241,8 +241,8 @@ def whats_new(standup, services):
                 'tv_air_window': 45, 'services': [s for s, _ in services], 'movie': p, 'series': p}
     seasons = {'slug': 'new-tv-seasons', 'library': 'New · TV Seasons', 'title': 'New TV Seasons', **base,
                'kind': 'seasons', 'media': ['series'], 'depth': 100, 'window': 45, 'min_votes': 5,
-               # scripted + miniseries only; no documentary / kids / news / reality / soap / talk
-               'series': {**p, 'with_type': '2|4', 'without_genres': '99|10762|10763|10764|10766|10767'}}
+               # scripted + miniseries only; no documentary / family / kids / news / reality / soap / talk
+               'series': {**p, 'with_type': '2|4', 'without_genres': '99|10751|10762|10763|10764|10766|10767'}}
     standup.update(folders=['whatsnew'])
     trending = {'slug': 'trending', 'library': 'New · Trending', 'title': 'Trending', **base, 'kind': 'trending',
                 'media': ['movie', 'series'], 'depth': 60, 'min_votes': 10}
@@ -312,6 +312,9 @@ def main():
         cats.append(disc(f'docs-{slugify(name)}', f'Docs · {name}', name, 'Docs & True Crime', 'docs', ['movie', 'series'],
                          'popular', movie={**p, 'with_runtime.gte': 40}, series=p, min_votes={'movie': 20, 'series': 5},
                          depth=500))
+        if name == 'Music & Pop Culture':       # TMDB tags this comedy about concrete "musician"; it ranked first
+            cats[-1]['exclude'] = [build.hand_entry('movie', 1596296, 'The History of Concrete', 2026,
+                                                    'not about music or pop culture')]
     cats += franchise_cards()
 
     # structural asserts
