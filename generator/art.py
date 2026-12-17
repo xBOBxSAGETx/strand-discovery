@@ -16,12 +16,14 @@ FONT = ROOT / 'art' / 'fonts' / 'Montserrat[wght].ttf'
 OUT = ROOT / 'art' / 'cards'
 SIZES = {'wide': (1280, 720), 'poster': (600, 900)}
 ACCENT = (240, 190, 80)
+LABEL_INK = (18, 18, 22)
 QUALITY = int(os.environ.get('ART_QUALITY', '84'))
 MAX_BYTES = 250_000
 SAFE = 0.04      # every text / badge / logo must sit >= 4% inside each edge
 MIN_TEXT_CONTRAST = 4.5
 SCRIM_STEPS = (1.0, 1.2, 1.4, 1.6, 1.9, 2.4)   # tried in order: the lightest scrim that keeps the text readable
 PORTRAIT_W = 480  # comedian cards: a full-height 2:3 portrait on the right, so no head is ever cropped
+LABEL_PX = {'wide': 64, 'poster': 56}   # duplicate-name label, read from the couch
 PARTICLES = {'a', 'an', 'and', 'da', 'de', 'del', 'della', 'der', 'di', 'du', 'la', 'le', 'of', 'the', 'van', 'von', '&'}
 LOGO_BOX = {'wide': (300, 120), 'poster': (220, 90)}   # wordmark logos (networks/studios) fit inside this box
 _memo = {}
@@ -142,6 +144,21 @@ def fit_lines(draw, text, max_w, start, weight):
     return None, [text]                       # does not fit: reported as a failure by render()
 
 
+def label_height(shape):
+    return LABEL_PX[shape] + 2 * round(LABEL_PX[shape] * 0.3)
+
+
+def label_pill(draw, card, xy):
+    """Solid gold badge with dark type naming a duplicate card's shelf, top-left at xy. -> its box."""
+    px, text = LABEL_PX[card['shape']], card['eyebrow'].upper()
+    f, h = font(px, 'ExtraBold'), label_height(card['shape'])
+    x, y = xy
+    box = (x, y, x + draw.textlength(text, font=f) + 2 * round(px * 0.5), y + h)
+    draw.rounded_rectangle(box, radius=h // 4, fill=ACCENT)
+    draw.text((x + round(px * 0.5), y + h / 2), text, font=f, fill=LABEL_INK, anchor='lm')
+    return box
+
+
 def draw_text(draw, card, size, fails, log):
     """Title bottom-left, with a label above it only when another card has the same name.
     -> (margin, their rendered boxes)."""
@@ -161,10 +178,7 @@ def draw_text(draw, card, size, fails, log):
     y = min(y, math.floor(h * (1 - SAFE) - last))
     boxes = []
     if card.get('disambiguate'):
-        label_f = font(44 if wide else 38, 'ExtraBold')
-        xy = (margin, y - label_f.size - 14)
-        draw.text(xy, card['eyebrow'].upper(), font=label_f, fill=ACCENT)
-        boxes.append(('label', draw.textbbox(xy, card['eyebrow'].upper(), font=label_f)))
+        boxes.append(('label', label_pill(draw, card, (margin, y - label_height(card['shape']) - 8))))
     for i, line in enumerate(lines):
         draw.text((margin, y + i * line_h), line, font=title_f, fill=(255, 255, 255))
         boxes.append((f'title line {i + 1}', draw.textbbox((margin, y + i * line_h), line, font=title_f)))
@@ -177,8 +191,9 @@ def text_contrast(base, boxes):
     worst = 21.0
     for name, box in boxes:
         px = sorted(base.crop(tuple(int(v) for v in box)).convert('RGB').getdata(), key=art_logo.luminance)
-        fg = ACCENT if name == 'label' else (255, 255, 255)
-        worst = min(worst, art_logo.contrast(fg, px[int(len(px) * 0.95)]))
+        if name == 'label':                  # sits on its own solid pill, whatever is behind it
+            continue
+        worst = min(worst, art_logo.contrast((255, 255, 255), px[int(len(px) * 0.95)]))
     return worst
 
 

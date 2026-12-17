@@ -7,7 +7,7 @@
   "field": "#000000 (app icon background)",
   "contrast": 4.24,
   "safe_area": "ok",
-  "bytes": 22881,
+  "bytes": 28542,
   "fails": []
  },
  {
@@ -31,7 +31,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 23995,
+  "bytes": 29596,
   "fails": []
  },
  {
@@ -43,7 +43,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 18461,
+  "bytes": 24091,
   "fails": []
  },
  {
@@ -55,7 +55,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 5.76,
   "safe_area": "ok",
-  "bytes": 42577,
+  "bytes": 47446,
   "fails": []
  },
  {
@@ -66,7 +66,7 @@
   "field": "#0c3658 (dark tone of logo colour)",
   "contrast": 4.33,
   "safe_area": "ok",
-  "bytes": 29689,
+  "bytes": 34794,
   "fails": []
  },
  {
@@ -78,7 +78,7 @@
   "logo_recoloured": "#121216",
   "contrast": 6.37,
   "safe_area": "ok",
-  "bytes": 29111,
+  "bytes": 34322,
   "fails": []
  },
  {
@@ -89,7 +89,7 @@
   "field": "#232020 (app icon background)",
   "contrast": 3.77,
   "safe_area": "ok",
-  "bytes": 27747,
+  "bytes": 33264,
   "fails": []
  },
  {
@@ -100,7 +100,7 @@
   "field": "#101014 (app icon background)",
   "contrast": 14.9,
   "safe_area": "ok",
-  "bytes": 27942,
+  "bytes": 33506,
   "fails": []
  },
  {
@@ -296,7 +296,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 17999,
+  "bytes": 23397,
   "fails": []
  },
  {
@@ -307,7 +307,7 @@
   "field": "#000000 (app icon background)",
   "contrast": 4.24,
   "safe_area": "ok",
-  "bytes": 22403,
+  "bytes": 27828,
   "fails": []
  },
  {
@@ -436,7 +436,7 @@
   "logo_recoloured": "#121216",
   "contrast": 6.37,
   "safe_area": "ok",
-  "bytes": 28594,
+  "bytes": 33661,
   "fails": []
  },
  {
@@ -447,7 +447,7 @@
   "field": "#0c3658 (dark tone of logo colour)",
   "contrast": 4.33,
   "safe_area": "ok",
-  "bytes": 29188,
+  "bytes": 34123,
   "fails": []
  },
  {
@@ -458,7 +458,7 @@
   "field": "#232020 (app icon background)",
   "contrast": 3.77,
   "safe_area": "ok",
-  "bytes": 27259,
+  "bytes": 32554,
   "fails": []
  },
  {
@@ -470,7 +470,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 23548,
+  "bytes": 28901,
   "fails": []
  },
  {
@@ -482,7 +482,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 5.76,
   "safe_area": "ok",
-  "bytes": 42063,
+  "bytes": 46770,
   "fails": []
  },
  {
@@ -516,7 +516,7 @@
   "field": "#101014 (app icon background)",
   "contrast": 14.9,
   "safe_area": "ok",
-  "bytes": 27563,
+  "bytes": 32788,
   "fails": []
  },
  {
@@ -2376,11 +2376,11 @@
   "slug": "dir-clint-eastwood",
   "shape": "poster",
   "bg": "/8TwdCfeOZH7ucRlfLZ6wObxa7cO.jpg",
-  "text_contrast": 5.32,
+  "text_contrast": 7.59,
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 80390,
+  "bytes": 87821,
   "fails": []
  },
  {
@@ -3146,11 +3146,11 @@
   "slug": "dir-kevin-smith",
   "shape": "poster",
   "bg": "/g8sC36zUTkSTh7y9HjWa4Rbr0JP.jpg",
-  "text_contrast": 6.32,
+  "text_contrast": 9.15,
   "title_px": 72,
   "title_lines": 1,
   "safe_area": "ok",
-  "bytes": 60024,
+  "bytes": 66464,
   "fails": []
  },
  {
@@ -4312,11 +4312,11 @@
   "slug": "actor-clint-eastwood",
   "shape": "poster",
   "bg": "/8TwdCfeOZH7ucRlfLZ6wObxa7cO.jpg",
-  "text_contrast": 5.61,
+  "text_contrast": 7.59,
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 79638,
+  "bytes": 86923,
   "fails": []
  },
  {
@@ -4624,7 +4624,7 @@
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 79583,
+  "bytes": 80497,
   "fails": []
  },
  {
@@ -4642,22 +4642,22 @@
   "slug": "actor-eddie-murphy",
   "shape": "poster",
   "bg": "/qgjMfefsKwSYsyCaIX46uyOXIpy.jpg",
-  "text_contrast": 9.68,
+  "text_contrast": 15.92,
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 63356,
+  "bytes": 65324,
   "fails": []
  },
  {
   "slug": "actor-robin-williams",
   "shape": "poster",
   "bg": "/lu0gIoH4Bi2CiuMc6WHF9ZIK4PS.jpg",
-  "text_contrast": 8.78,
+  "text_contrast": 10.37,
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 69701,
+  "bytes": 70557,
   "fails": []
  },
  {
@@ -4679,7 +4679,7 @@
   "title_px": 72,
   "title_lines": 1,
   "safe_area": "ok",
-  "bytes": 66194,
+  "bytes": 67290,
   "fails": []
  },
  {
@@ -4774,11 +4774,11 @@
   "slug": "actor-richard-pryor",
   "shape": "poster",
   "bg": "/5hLh0btIkqYPbDmJ0i4WZo9OAt2.jpg",
-  "text_contrast": 6.94,
+  "text_contrast": 11.31,
   "title_px": 72,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 61074,
+  "bytes": 63152,
   "fails": []
  },
  {
@@ -5632,11 +5632,11 @@
   "slug": "comic-eddie-murphy",
   "shape": "wide",
   "bg": "/qgjMfefsKwSYsyCaIX46uyOXIpy.jpg",
-  "text_contrast": 10.44,
+  "text_contrast": 17.85,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 60488,
+  "bytes": 65632,
   "fails": []
  },
  {
@@ -5720,11 +5720,11 @@
   "slug": "comic-kevin-smith",
   "shape": "wide",
   "bg": "/g8sC36zUTkSTh7y9HjWa4Rbr0JP.jpg",
-  "text_contrast": 10.94,
+  "text_contrast": 19.21,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 68020,
+  "bytes": 72895,
   "fails": []
  },
  {
@@ -5742,11 +5742,11 @@
   "slug": "comic-richard-pryor",
   "shape": "wide",
   "bg": "/5hLh0btIkqYPbDmJ0i4WZo9OAt2.jpg",
-  "text_contrast": 11.08,
+  "text_contrast": 18.57,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 61612,
+  "bytes": 66750,
   "fails": []
  },
  {
@@ -5797,11 +5797,11 @@
   "slug": "comic-robin-williams",
   "shape": "wide",
   "bg": "/lu0gIoH4Bi2CiuMc6WHF9ZIK4PS.jpg",
-  "text_contrast": 8.9,
+  "text_contrast": 16.29,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 66196,
+  "bytes": 71134,
   "fails": []
  },
  {
@@ -5874,11 +5874,11 @@
   "slug": "comic-adam-sandler",
   "shape": "wide",
   "bg": "/iTMnXrPfC1rmom6a9q4hy6YSJWG.jpg",
-  "text_contrast": 11.25,
+  "text_contrast": 18.11,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 74318,
+  "bytes": 79431,
   "fails": []
  },
  {
@@ -6083,11 +6083,11 @@
   "slug": "comic-steve-martin",
   "shape": "wide",
   "bg": "/d0KthX8hVWU9BxTCG1QUO8FURRm.jpg",
-  "text_contrast": 8.43,
+  "text_contrast": 15.69,
   "title_px": 104,
   "title_lines": 2,
   "safe_area": "ok",
-  "bytes": 63661,
+  "bytes": 68774,
   "fails": []
  },
  {

@@ -70,6 +70,21 @@ class Rendering(unittest.TestCase):
         self.assertNotIn('label', names(card))
         self.assertIn('label', names({**card, 'disambiguate': True}))
 
+    def test_duplicate_label_is_a_large_solid_badge(self):
+        for shape, size, smallest in (('poster', (600, 900), 56), ('wide', (1280, 720), 64)):
+            img = Image.new('RGBA', size, (255, 255, 255, 255))         # worst case behind the label
+            card = {'shape': shape, 'title': 'Clint Eastwood', 'eyebrow': 'Director', 'disambiguate': True}
+            fails = []
+            boxes = dict(art.draw_text(ImageDraw.Draw(img), card, size, fails, {})[1])
+            x0, y0, x1, y1 = boxes['label']
+            self.assertGreaterEqual(art.LABEL_PX[shape], smallest)
+            self.assertGreater(y1 - y0, art.LABEL_PX[shape])
+            self.assertLessEqual(y1, boxes['title line 1'][1])          # clear of the title
+            self.assertEqual(img.getpixel((int(x0) + 8, int(y0 + y1) // 2))[:3], art.ACCENT)
+            art_logo.check_bounds(list(boxes.items()), size, fails, {})
+            self.assertEqual(fails, [])
+        self.assertGreaterEqual(art_logo.contrast(art.LABEL_INK, art.ACCENT), 7)
+
     def test_text_keeps_contrast_on_a_white_photo_and_dark_photos_get_the_lightest_scrim(self):
         card = {'shape': 'poster', 'title': 'Clint Eastwood', 'eyebrow': 'Director', 'disambiguate': True}
         _, ratio = art.shade_for_text(Image.new('RGBA', (600, 900), (255, 255, 255, 255)), card)

@@ -282,11 +282,7 @@ def render_logo(card):
     margin = 64 if card['shape'] == 'wide' else 40
     badge_f = art.font(52, 'ExtraBold')                                        # phone-legible
     if card.get('disambiguate'):                      # "NETWORK" vs "STREAMING": only for a name two cards share
-        label_f = art.font(44 if card['shape'] == 'wide' else 38, 'ExtraBold')
-        pill_h = badge_f.size + 2 * round(badge_f.size * 0.38)
-        ey = margin + (pill_h - label_f.size) // 2 - 4                         # centred on the pill's row
-        draw.text((margin, ey), card['eyebrow'].upper(), font=label_f, fill=(255, 255, 255))
-        boxes.append(('label', text_box(draw, (margin, ey), card['eyebrow'].upper(), label_f)))
+        boxes.append(('label', art.label_pill(draw, card, (margin, margin))))
     if card.get('badge'):
         boxes.append(('badge', pill(draw, card['badge'].upper(), (w - margin, margin), badge_f,
              fg=tuple(int(c * 0.5) for c in rgb), bg=(255, 255, 255))))
