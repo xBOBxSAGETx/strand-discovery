@@ -1212,44 +1212,6 @@
    "network_id": 4
   },
   {
-   "slug": "network-apple-tv",
-   "library": "Network · Apple TV",
-   "title": "Apple TV",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "2552"
-   },
-   "network_id": 2552
-  },
-  {
-   "slug": "network-netflix",
-   "library": "Network · Netflix",
-   "title": "Netflix",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "213"
-   },
-   "network_id": 213
-  },
-  {
    "slug": "network-showtime",
    "library": "Network · Showtime",
    "title": "Showtime",
@@ -1440,101 +1402,6 @@
    "network_id": 129
   },
   {
-   "slug": "network-hulu",
-   "library": "Network · Hulu",
-   "title": "Hulu",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "453"
-   },
-   "network_id": 453
-  },
-  {
-   "slug": "network-prime-video",
-   "library": "Network · Prime Video",
-   "title": "Prime Video",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "1024"
-   },
-   "network_id": 1024
-  },
-  {
-   "slug": "network-peacock",
-   "library": "Network · Peacock",
-   "title": "Peacock",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "3353"
-   },
-   "network_id": 3353
-  },
-  {
-   "slug": "network-hbo-max",
-   "library": "Network · HBO Max",
-   "title": "HBO Max",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "3186|8304|6783"
-   },
-   "network_id": 3186
-  },
-  {
-   "slug": "network-paramountplus",
-   "library": "Network · Paramount+",
-   "title": "Paramount+",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "4330"
-   },
-   "network_id": 4330
-  },
-  {
    "slug": "network-pbs",
    "library": "Network · PBS",
    "title": "PBS",
@@ -1571,25 +1438,6 @@
     "with_networks": "33"
    },
    "network_id": 33
-  },
-  {
-   "slug": "network-starz",
-   "library": "Network · Starz",
-   "title": "Starz",
-   "eyebrow": "Network",
-   "folders": [
-    "networks"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "votes",
-   "min_votes": 10,
-   "series": {
-    "with_networks": "318"
-   },
-   "network_id": 318
   },
   {
    "slug": "network-the-cw",
@@ -3642,84 +3490,63 @@
    "awards_key": "sundance-gjp"
   },
   {
-   "slug": "acclaimed-acclaimed-movies",
-   "library": "Acclaimed Movies",
-   "title": "Acclaimed Movies",
+   "slug": "acclaimed-acclaimed",
+   "library": "Acclaimed",
+   "title": "Acclaimed",
    "eyebrow": "Acclaimed",
    "folders": [
     "acclaimed"
    ],
    "kind": "discover",
    "media": [
-    "movie"
-   ],
-   "sort": "top",
-   "min_votes": 2000,
-   "movie": {
-    "vote_average.gte": 7.8
-   },
-   "min_age_days": 180
-  },
-  {
-   "slug": "acclaimed-acclaimed-tv",
-   "library": "Acclaimed TV",
-   "title": "Acclaimed TV",
-   "eyebrow": "Acclaimed",
-   "folders": [
-    "acclaimed"
-   ],
-   "kind": "discover",
-   "media": [
+    "movie",
     "series"
    ],
    "sort": "top",
-   "min_votes": 800,
+   "min_votes": {
+    "movie": 2000,
+    "series": 800
+   },
+   "movie": {
+    "vote_average.gte": 7.8
+   },
    "series": {
     "vote_average.gte": 7.8
    },
    "min_age_days": 180
   },
   {
-   "slug": "acclaimed-hidden-gem-movies",
-   "library": "Hidden Gem Movies",
-   "title": "Hidden Gem Movies",
+   "slug": "acclaimed-hidden-gems",
+   "library": "Hidden Gems",
+   "title": "Hidden Gems",
    "eyebrow": "Hidden Gems",
    "folders": [
     "acclaimed"
    ],
    "kind": "discover",
    "media": [
-    "movie"
+    "movie",
+    "series"
    ],
    "sort": "popular",
-   "min_votes": 150,
+   "min_votes": {
+    "movie": 150,
+    "series": 100
+   },
    "movie": {
     "vote_average.gte": 7.5,
     "vote_count.lte": 1500
    },
-   "min_age_days": 730
-  },
-  {
-   "slug": "acclaimed-hidden-gem-tv",
-   "library": "Hidden Gem TV",
-   "title": "Hidden Gem TV",
-   "eyebrow": "Hidden Gems",
-   "folders": [
-    "acclaimed"
-   ],
-   "kind": "discover",
-   "media": [
-    "series"
-   ],
-   "sort": "popular",
-   "min_votes": 100,
    "series": {
     "vote_average.gte": 7.5,
     "vote_count.lte": 600,
     "without_genres": "80|99|10762|10763|10764|10766|10767",
     "first_air_date.gte": "2000-01-01"
    },
-   "min_age_days": 365
+   "min_age_days": {
+    "movie": 730,
+    "series": 365
+   }
   },
   {
    "slug": "standup",
@@ -3988,8 +3815,7 @@
    },
    "kind": "comedian",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 776
   },
@@ -4168,8 +3994,7 @@
    },
    "kind": "comedian",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 9309
   },
@@ -4258,8 +4083,7 @@
    },
    "kind": "comedian",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 2157
   },
@@ -4384,8 +4208,7 @@
    },
    "kind": "comedian",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 19292
   },
@@ -4726,8 +4549,7 @@
    },
    "kind": "comedian",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 67773
   },
@@ -9748,8 +9570,7 @@
    },
    "kind": "actor",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 2157
   },
@@ -9892,8 +9713,7 @@
    },
    "kind": "actor",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 19292
   },
@@ -10162,8 +9982,7 @@
    },
    "kind": "actor",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 776
   },
@@ -11008,8 +10827,7 @@
    },
    "kind": "actor",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 67773
   },
@@ -11728,8 +11546,7 @@
    },
    "kind": "actor",
    "media": [
-    "movie",
-    "series"
+    "movie"
    ],
    "person_id": 9309
   },

@@ -211,17 +211,6 @@
     },
     {
       "type": "series",
-      "tmdb": 17687,
-      "title": "Count Dracula",
-      "year": 1977,
-      "source": "https://en.wikipedia.org/wiki/Count_Dracula_(1977_film)",
-      "wikidata": "Q2850168",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "1970s vampire films"
-    },
-    {
-      "type": "series",
       "tmdb": 313630,
       "title": "Eternally Yours",
       "year": 2026,
@@ -230,28 +219,6 @@
       "added": "2026-10-16",
       "side": "add",
       "why": "Television series about vampires"
-    },
-    {
-      "type": "series",
-      "tmdb": 298651,
-      "title": "Silence",
-      "year": 2025,
-      "source": "https://en.wikipedia.org/wiki/Silence_(miniseries)",
-      "wikidata": "Q136024563",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Television series about vampires"
-    },
-    {
-      "type": "series",
-      "tmdb": 48938,
-      "title": "House of Frankenstein",
-      "year": 1997,
-      "source": "https://en.wikipedia.org/wiki/House_of_Frankenstein_(miniseries)",
-      "wikidata": "Q5914950",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Universal Monsters"
     },
     {
       "type": "movie",
@@ -406,28 +373,6 @@
     },
     {
       "type": "series",
-      "tmdb": 47146,
-      "title": "Asteroid",
-      "year": 1997,
-      "source": "https://en.wikipedia.org/wiki/Asteroid_(film)",
-      "wikidata": "Q2868436",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "1990s disaster films"
-    },
-    {
-      "type": "series",
-      "tmdb": 122900,
-      "title": "Category 6: Day of Destruction",
-      "year": 2004,
-      "source": "https://en.wikipedia.org/wiki/Category_6:_Day_of_Destruction",
-      "wikidata": "Q1050658",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "2000s disaster films"
-    },
-    {
-      "type": "series",
       "tmdb": 4832,
       "title": "Superstorm",
       "year": 2007,
@@ -436,28 +381,6 @@
       "added": "2026-10-16",
       "side": "add",
       "why": "British disaster films"
-    },
-    {
-      "type": "series",
-      "tmdb": 288315,
-      "title": "Final Days of Planet Earth",
-      "year": 2006,
-      "source": "https://en.wikipedia.org/wiki/Final_Days_of_Planet_Earth",
-      "wikidata": "Q1415913",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "American disaster films"
-    },
-    {
-      "type": "series",
-      "tmdb": 20260,
-      "title": "Shattered City: The Halifax Explosion",
-      "year": 2003,
-      "source": "https://en.wikipedia.org/wiki/Shattered_City:_The_Halifax_Explosion",
-      "wikidata": "Q3146368",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "2000s disaster films"
     },
     {
       "type": "movie",
@@ -1095,17 +1018,6 @@
       "why": "American children's animated space adventure television series"
     },
     {
-      "type": "series",
-      "tmdb": 13911,
-      "title": "Bismark",
-      "year": 1984,
-      "source": "https://en.wikipedia.org/wiki/Bismark_(TV_series)",
-      "wikidata": "Q3221197",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Space Western anime and manga"
-    },
-    {
       "type": "movie",
       "tmdb": 8069,
       "title": "Barbarella",
@@ -1263,17 +1175,6 @@
       "added": "2026-10-16",
       "side": "add",
       "why": "American spy television series"
-    },
-    {
-      "type": "series",
-      "tmdb": 40987,
-      "title": "Feuerdrachen",
-      "year": 1981,
-      "source": "https://en.wikipedia.org/wiki/Feuerdrachen",
-      "wikidata": "Q1409528",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Espionage television series"
     },
     {
       "type": "movie",
@@ -3944,43 +3845,6 @@
       "why": "source limit: Wikidata (original broadcaster Discovery Channel) alone; Wikipedia infobox lists CBC, BBC Kids, Ici Radio-Canada and TMDB lists networks 23/141/414, not Discovery (64): two of three sources disagree"
     }
   ],
-  "network-hbo-max": [
-    {
-      "type": "series",
-      "tmdb": 200875,
-      "title": "IT: Welcome to Derry",
-      "year": 2025,
-      "source": "https://www.wikidata.org/wiki/Q112845107",
-      "wikidata": "Q112845107",
-      "added": "2026-10-16",
-      "side": "keep",
-      "why": "Wikidata Q112845107 P449 = Q23633=HBO | Q65359104=HBO Max; enwiki 'It – Welcome to Derry' infobox network = [[HBO]] -> the two do not both name the card's network (Wikidata only, or a different channel/region), so not added"
-    }
-  ],
-  "network-hulu": [
-    {
-      "type": "series",
-      "tmdb": 89905,
-      "title": "Normal People",
-      "year": 2020,
-      "source": "https://www.wikidata.org/wiki/Q81672757",
-      "wikidata": "Q81672757",
-      "added": "2026-10-16",
-      "side": "keep",
-      "why": "Wikidata Q81672757 P449 = Q687427=BBC Three | Q1630304=Hulu; enwiki 'Normal People (TV series)' infobox network = [[BBC Three (streaming service)|BBC Three]] -> the two do not both name the card's network (Wikidata only, or a different channel/region), so not added"
-    },
-    {
-      "type": "series",
-      "tmdb": 879,
-      "title": "All My Children",
-      "year": null,
-      "source": "https://www.wikidata.org/wiki/Q205474",
-      "wikidata": "Q205474",
-      "added": "2026-10-16",
-      "side": "keep",
-      "why": "Wikidata Q205474 P449 = Q9589=iTunes | Q169889=American Broadcasting Company | Q22566818=The Online Network | Q1630304=Hulu; enwiki 'All My Children' infobox network = [[American Broadcasting Company|ABC]] -> the two do not both name the card's network (Wikidata only, or a different channel/region), so not added"
-    }
-  ],
   "network-pbs": [
     {
       "type": "series",
@@ -4060,28 +3924,6 @@
     },
     {
       "type": "movie",
-      "tmdb": 23626,
-      "title": "Blue Collar Comedy Tour: The Movie",
-      "year": 2003,
-      "source": "https://www.wikidata.org/wiki/Q4928988",
-      "wikidata": "Q4928988",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata Q4928988 puts it in the stand-up class; enwiki: 'a 2003 American stand-up comedy concert film'; IMDb tt0330069; the build checks the card rules"
-    },
-    {
-      "type": "movie",
-      "tmdb": 17995,
-      "title": "Eddie Griffin: DysFunktional Family",
-      "year": 2003,
-      "source": "https://www.wikidata.org/wiki/Q5319411",
-      "wikidata": "Q5319411",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata Q5319411 puts it in the stand-up class; enwiki: 'an American documentary and stand-up comedy concert film'; IMDb tt0337996; the build checks the card rules"
-    },
-    {
-      "type": "movie",
       "tmdb": 20337,
       "title": "Martin Lawrence Live: Runteldat",
       "year": 2002,
@@ -4123,17 +3965,6 @@
       "added": "2026-10-16",
       "side": "add",
       "why": "Wikidata Q48672679 puts it in the stand-up class; enwiki: 'a 2014 stand-up comedy concert film'; IMDb tt3383040; the build checks the card rules"
-    },
-    {
-      "type": "movie",
-      "tmdb": 23319,
-      "title": "Jerry Seinfeld: I'm Telling You for the Last Time",
-      "year": 1998,
-      "source": "https://www.wikidata.org/wiki/Q5966849",
-      "wikidata": "Q5966849",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata Q5966849 puts it in the stand-up class; enwiki: 'a 1998 stand-up comedy special'; IMDb tt0500140; the build checks the card rules"
     },
     {
       "type": "movie",
@@ -4274,17 +4105,6 @@
     },
     {
       "type": "series",
-      "tmdb": 12343,
-      "title": "Premium Blend",
-      "year": 1997,
-      "source": "https://www.wikidata.org/wiki/Q7240459",
-      "wikidata": "Q7240459",
-      "added": "2026-10-16",
-      "side": "add",
-      "why": "Wikidata Q7240459 puts it in the stand-up class; enwiki: 'was a stand-up comedy series'; IMDb tt0156228; the build checks the card rules"
-    },
-    {
-      "type": "series",
       "tmdb": 11857,
       "title": "The Late Show",
       "year": null,
@@ -4392,7 +4212,7 @@
       "why": "on Disney+ (Iron Suit browse page lists it) and TMDB US flatrate lists Disney+; TMDB discover paging missed it"
     }
   ],
-  "acclaimed-acclaimed-movies": [
+  "acclaimed-acclaimed": [
     {
       "type": "movie",
       "tmdb": 1311031,

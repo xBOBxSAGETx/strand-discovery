@@ -118,7 +118,7 @@ def pick_cards(spec, kind, n, seed):
     """The cards of the kind: all of them when there are n or fewer, else the first n of a seeded shuffle (stable)."""
     def of_kind(c):
         f, s = c.get('folders', []), c['slug']
-        return {'network': 'networks' in f, 'acclaimed': s.startswith('acclaimed-acclaimed-'),
+        return {'network': 'networks' in f, 'acclaimed': s.startswith('acclaimed-acclaimed'),
                 'hidden': s.startswith('acclaimed-hidden-gem'), 'standup': 'standup' in f}[kind]
     cards = sorted((c for c in spec['catalogs'] if c.get('kind') in ('discover', 'union') and of_kind(c)), key=lambda c: c['slug'])
     if len(cards) > n:

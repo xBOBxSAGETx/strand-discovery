@@ -7,7 +7,7 @@
   "field": "#000000 (app icon background)",
   "contrast": 4.24,
   "safe_area": "ok",
-  "bytes": 28542,
+  "bytes": 18965,
   "fails": []
  },
  {
@@ -31,7 +31,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 29596,
+  "bytes": 20314,
   "fails": []
  },
  {
@@ -43,7 +43,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 21.0,
   "safe_area": "ok",
-  "bytes": 24091,
+  "bytes": 14795,
   "fails": []
  },
  {
@@ -55,7 +55,7 @@
   "logo_recoloured": "#ffffff",
   "contrast": 5.76,
   "safe_area": "ok",
-  "bytes": 47446,
+  "bytes": 38582,
   "fails": []
  },
  {
@@ -66,7 +66,7 @@
   "field": "#0c3658 (dark tone of logo colour)",
   "contrast": 4.33,
   "safe_area": "ok",
-  "bytes": 34794,
+  "bytes": 25588,
   "fails": []
  },
  {
@@ -78,7 +78,7 @@
   "logo_recoloured": "#121216",
   "contrast": 6.37,
   "safe_area": "ok",
-  "bytes": 34322,
+  "bytes": 25257,
   "fails": []
  },
  {
@@ -89,7 +89,7 @@
   "field": "#232020 (app icon background)",
   "contrast": 3.77,
   "safe_area": "ok",
-  "bytes": 33264,
+  "bytes": 24050,
   "fails": []
  },
  {
@@ -100,7 +100,7 @@
   "field": "#101014 (app icon background)",
   "contrast": 14.9,
   "safe_area": "ok",
-  "bytes": 33506,
+  "bytes": 24315,
   "fails": []
  },
  {
@@ -288,29 +288,6 @@
   "fails": []
  },
  {
-  "slug": "network-apple-tv",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 2552 /bngHRFi794mnMq34gfVcm9nDxN1.png 1198x594 (.svg)",
-  "field": "#000000 (app icon background)",
-  "logo_recoloured": "#ffffff",
-  "contrast": 21.0,
-  "safe_area": "ok",
-  "bytes": 23397,
-  "fails": []
- },
- {
-  "slug": "network-netflix",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 213 /wwemzKWzjKYJFfCeiB57q3r4Bcm.png 1000x268 (.svg)",
-  "field": "#000000 (app icon background)",
-  "contrast": 4.24,
-  "safe_area": "ok",
-  "bytes": 27828,
-  "fails": []
- },
- {
   "slug": "network-showtime",
   "shape": "wide",
   "style": "logo",
@@ -428,64 +405,6 @@
   "fails": []
  },
  {
-  "slug": "network-hulu",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 453 /pqUTCleNUiTLAVlelGxUgWn1ELh.png 1000x329 (.svg)",
-  "field": "#25b66c (app icon background)",
-  "logo_recoloured": "#121216",
-  "contrast": 6.37,
-  "safe_area": "ok",
-  "bytes": 33661,
-  "fails": []
- },
- {
-  "slug": "network-prime-video",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 1024 /q1rC6f1XkJVgmFW5VjSeGHncX50.png 1000x307 (PINNED)",
-  "field": "#0c3658 (dark tone of logo colour)",
-  "contrast": 4.33,
-  "safe_area": "ok",
-  "bytes": 34123,
-  "fails": []
- },
- {
-  "slug": "network-peacock",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 3353 /7Y2AtOyMUWCIopISOWv1XwTCJmw.png 2000x616 (.png)",
-  "field": "#232020 (app icon background)",
-  "contrast": 3.77,
-  "safe_area": "ok",
-  "bytes": 32554,
-  "fails": []
- },
- {
-  "slug": "network-hbo-max",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 3186 /nmU0UMDJB3dRRQSTUqawzF2Od1a.png 1100x190 (.svg)",
-  "field": "#000000 (app icon background)",
-  "logo_recoloured": "#ffffff",
-  "contrast": 21.0,
-  "safe_area": "ok",
-  "bytes": 28901,
-  "fails": []
- },
- {
-  "slug": "network-paramountplus",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 4330 /fi83B1oztoS47xxcemFdPMhIzK.png 1100x254 (.svg)",
-  "field": "#055dfc (app icon background)",
-  "logo_recoloured": "#ffffff",
-  "contrast": 5.76,
-  "safe_area": "ok",
-  "bytes": 46770,
-  "fails": []
- },
- {
   "slug": "network-pbs",
   "shape": "wide",
   "style": "logo",
@@ -506,17 +425,6 @@
   "contrast": 17.48,
   "safe_area": "ok",
   "bytes": 17011,
-  "fails": []
- },
- {
-  "slug": "network-starz",
-  "shape": "wide",
-  "style": "logo",
-  "logo": "network 318 /kTCrZbJAosFqnhZouu5DQ0zJX1g.png 1248x283 (.png)",
-  "field": "#101014 (app icon background)",
-  "contrast": 14.9,
-  "safe_area": "ok",
-  "bytes": 32788,
   "fails": []
  },
  {
@@ -1589,50 +1497,6 @@
   "title_lines": 2,
   "safe_area": "ok",
   "bytes": 56480,
-  "fails": []
- },
- {
-  "slug": "acclaimed-acclaimed-movies",
-  "shape": "wide",
-  "bg": "The Godfather Part II (tmdb:240)",
-  "text_contrast": 14.69,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 149431,
-  "fails": []
- },
- {
-  "slug": "acclaimed-acclaimed-tv",
-  "shape": "wide",
-  "bg": "One Piece (tmdb:37854)",
-  "text_contrast": 11.05,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 195839,
-  "fails": []
- },
- {
-  "slug": "acclaimed-hidden-gem-movies",
-  "shape": "wide",
-  "bg": "It Happened One Night (tmdb:3078)",
-  "text_contrast": 8.45,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 133857,
-  "fails": []
- },
- {
-  "slug": "acclaimed-hidden-gem-tv",
-  "shape": "wide",
-  "bg": "Happiness (tmdb:135340)",
-  "text_contrast": 9.44,
-  "title_px": 104,
-  "title_lines": 1,
-  "safe_area": "ok",
-  "bytes": 81221,
   "fails": []
  },
  {
@@ -6660,6 +6524,28 @@
   "title_lines": 2,
   "safe_area": "ok",
   "bytes": 66803,
+  "fails": []
+ },
+ {
+  "slug": "acclaimed-acclaimed",
+  "shape": "wide",
+  "bg": "The Godfather Part II (tmdb:240)",
+  "text_contrast": 15.85,
+  "title_px": 104,
+  "title_lines": 1,
+  "safe_area": "ok",
+  "bytes": 144733,
+  "fails": []
+ },
+ {
+  "slug": "acclaimed-hidden-gems",
+  "shape": "wide",
+  "bg": "It Happened One Night (tmdb:3078)",
+  "text_contrast": 10.37,
+  "title_px": 104,
+  "title_lines": 1,
+  "safe_area": "ok",
+  "bytes": 132001,
   "fails": []
  }
 ]

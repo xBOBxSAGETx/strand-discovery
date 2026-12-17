@@ -12,8 +12,7 @@
     "id": 213
    },
    "icon_provider": 8,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-disneyplus",
@@ -39,8 +38,7 @@
     "id": 3186
    },
    "icon_provider": 1899,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-apple-tv",
@@ -53,8 +51,7 @@
     "id": 2552
    },
    "icon_provider": 350,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-paramountplus",
@@ -67,8 +64,7 @@
     "id": 4330
    },
    "icon_provider": 2616,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-prime-video",
@@ -82,8 +78,7 @@
    },
    "icon_provider": 9,
    "badge": null,
-   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png",
-   "disambiguate": true
+   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png"
   },
   {
    "slug": "streaming-hulu",
@@ -96,8 +91,7 @@
     "id": 453
    },
    "icon_provider": 15,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-peacock",
@@ -110,8 +104,7 @@
     "id": 3353
    },
    "icon_provider": 386,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-starz",
@@ -124,8 +117,7 @@
     "id": 318
    },
    "icon_provider": 43,
-   "badge": null,
-   "disambiguate": true
+   "badge": null
   },
   {
    "slug": "streaming-discoveryplus",
@@ -338,34 +330,6 @@
    "badge": null
   },
   {
-   "slug": "network-apple-tv",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Apple TV",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 2552
-   },
-   "icon_provider": 350,
-   "badge": null,
-   "disambiguate": true
-  },
-  {
-   "slug": "network-netflix",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Netflix",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 213
-   },
-   "icon_provider": 8,
-   "badge": null,
-   "disambiguate": true
-  },
-  {
    "slug": "network-showtime",
    "shape": "wide",
    "eyebrow": "Network",
@@ -497,78 +461,6 @@
    "badge": null
   },
   {
-   "slug": "network-hulu",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Hulu",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 453
-   },
-   "icon_provider": 15,
-   "badge": null,
-   "disambiguate": true
-  },
-  {
-   "slug": "network-prime-video",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Prime Video",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 1024
-   },
-   "icon_provider": 9,
-   "badge": null,
-   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png",
-   "disambiguate": true
-  },
-  {
-   "slug": "network-peacock",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Peacock",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 3353
-   },
-   "icon_provider": 386,
-   "badge": null,
-   "disambiguate": true
-  },
-  {
-   "slug": "network-hbo-max",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "HBO Max",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 3186
-   },
-   "icon_provider": 1899,
-   "badge": null,
-   "disambiguate": true
-  },
-  {
-   "slug": "network-paramountplus",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Paramount+",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 4330
-   },
-   "icon_provider": 2616,
-   "badge": null,
-   "logo_colour": "#ffffff",
-   "disambiguate": true
-  },
-  {
    "slug": "network-pbs",
    "shape": "wide",
    "eyebrow": "Network",
@@ -593,20 +485,6 @@
    },
    "icon_provider": null,
    "badge": null
-  },
-  {
-   "slug": "network-starz",
-   "shape": "wide",
-   "eyebrow": "Network",
-   "title": "Starz",
-   "style": "logo",
-   "logo_src": {
-    "kind": "network",
-    "id": 318
-   },
-   "icon_provider": 43,
-   "badge": null,
-   "disambiguate": true
   },
   {
    "slug": "network-the-cw",
@@ -1655,10 +1533,10 @@
    }
   },
   {
-   "slug": "acclaimed-acclaimed-movies",
+   "slug": "acclaimed-acclaimed",
    "shape": "wide",
    "eyebrow": "Acclaimed",
-   "title": "Acclaimed Movies",
+   "title": "Acclaimed",
    "bg": {
     "kind": "path",
     "path": "/kGzFbGhp99zva6oZODW5atUtnqi.jpg",
@@ -1666,36 +1544,14 @@
    }
   },
   {
-   "slug": "acclaimed-acclaimed-tv",
-   "shape": "wide",
-   "eyebrow": "Acclaimed",
-   "title": "Acclaimed TV",
-   "bg": {
-    "kind": "path",
-    "path": "/2rmK7mnchw9Xr3XdiTFSxTTLXqv.jpg",
-    "from": "One Piece (tmdb:37854)"
-   }
-  },
-  {
-   "slug": "acclaimed-hidden-gem-movies",
+   "slug": "acclaimed-hidden-gems",
    "shape": "wide",
    "eyebrow": "Hidden Gems",
-   "title": "Hidden Gem Movies",
+   "title": "Hidden Gems",
    "bg": {
     "kind": "path",
     "path": "/hmiC0MsI0PDd1TJXC62xyw0tX0s.jpg",
     "from": "It Happened One Night (tmdb:3078)"
-   }
-  },
-  {
-   "slug": "acclaimed-hidden-gem-tv",
-   "shape": "wide",
-   "eyebrow": "Hidden Gems",
-   "title": "Hidden Gem TV",
-   "bg": {
-    "kind": "path",
-    "path": "/i7l9C11wZ44e7nUqqlBIxbv3GcN.jpg",
-    "from": "Happiness (tmdb:135340)"
    }
   },
   {

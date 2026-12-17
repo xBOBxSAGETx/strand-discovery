@@ -83,7 +83,8 @@ def card_rules(kind, card, media, spec):
     parts = (card.get('parts') or [card]) if card.get('kind') == 'union' else [card]
     has_new = any(p.get('sort') == 'new' and p.get('provider') for p in parts)
     votes = min(floor(p) for p in parts)
-    min_age = min(p.get('min_age_days', 0) for p in parts)
+    ages = [p.get('min_age_days', 0) for p in parts]
+    min_age = min(a[media] if isinstance(a, dict) else a for a in ages)
     d = spec['defaults']
     kw = {int(x) for x in str(d.get('without_keywords', '')).split('|') if x}
     if media == 'series':
