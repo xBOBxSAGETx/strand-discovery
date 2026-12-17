@@ -53,6 +53,10 @@ STREAMING = [('Netflix', '8'), ('Disney+', '337'), ('HBO Max', '1899'), ('Apple 
              ('Netflix Kids', '175'), ('MUBI', '11'), ('Criterion Channel', '258'), ('MagellanTV', '551'),
              ('Shudder', '99|204|2049'), ('AMC+', '526|635|1854'), ('BritBox', '151'), ('Tubi', '73'), ('Pluto TV', '300'), ('Plex', '538'),
              ('Acorn TV', '87|196|2034')]
+# issue #192 (audit Decision #3): TMDB lists Hulu's bundle catalogue under Disney+. brands = Lucasfilm, Disney, Pixar,
+# Marvel Studios, Disney Animation; keep = a Disney+ title that is also on Hulu and that neither brand nor rating saves.
+DISNEY_BUNDLE = {'provider': '15', 'brands': '1|2|3|420|6125',
+                 'keep': [{'type': 'series', 'tmdb': 456, 'title': 'The Simpsons', 'year': 1989}]}
 # A network id may be 'a|b|c': TMDB lists one network under several ids (HBO Max = 3186, 8304 and 6783 "Max"; PBS Kids 122 is
 # PBS's kids block; 6631 is Paramount+ with Showtime). The FIRST id is the card's network_id (art, logo, accuracy audit).
 NETWORKS = [('HBO', 49), ('AMC', 174), ('FX', 88), ('BBC One', 4), ('Apple TV', 2552), ('Netflix', 213),
@@ -297,6 +301,8 @@ def main():
         cats.append(union_card(parts, 'streaming'))
         if name == 'Netflix Kids':
             cats[-1]['kids'] = True              # build.py: only kids US ratings (issue #187)
+        if name == 'Disney+':
+            cats[-1]['bundle'] = DISNEY_BUNDLE   # build.py: no Hulu-only bundle titles (issue #192)
     for name, nid in NETWORKS:
         # defining shows first: popularity put The Scandal / WWE Raw / Sesame Street on top of Network · Netflix
         cats.append(disc(f'network-{slugify(name)}', f'Network · {name}', name, 'Network', 'networks', ['series'],
