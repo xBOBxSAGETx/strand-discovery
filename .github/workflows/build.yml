@@ -26,7 +26,7 @@ on:
         type: boolean
         default: false
       cards:
-        description: 'Rebuild ONLY these shelves (comma-separated slugs, with or without the sd- prefix, e.g. studio-a24,genre-horror); the rest of the site is copied from the live one. Empty = full build'
+        description: 'Rebuild ONLY these shelves (comma-separated slugs, with or without the sd- prefix, e.g. streaming-netflix,standup); the rest of the site is copied from the live one. Empty = full build'
         type: string
         default: ''
 

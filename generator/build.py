@@ -34,7 +34,6 @@ POSTER_SIZE = 'w780'   # item posters (Strand tiles on a 4K TV; w342 looked soft
 POSTER_RE = re.compile(r'/t/p/w\d+/')   # the size segment of a TMDB image URL; write_pages() rewrites it
 HERE = Path(__file__).resolve().parent
 TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()   # UTC; read once: every date window below derives from it (watch.py fingerprints against the same value)
-YEAR_AGO = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=365)).isoformat()
 MIN_INTERVAL = 1 / 20          # self-throttle: 20 requests/s (TMDB publishes ~40/s)
 DROP_LIMIT = 0.30              # abort if total items fall by more than 30%
 PARTIAL_TOTAL_MIN_CARDS = 10   # partial rebuild: the total check needs at least this many listed cards (fewer = per-card guards only)
@@ -45,8 +44,7 @@ CACHE_FILE = Path(os.environ.get('SD_CACHE', 'cache')) / 'stable.json'
 
 WORKERS = int(os.environ.get('SD_WORKERS', '6'))   # catalogs built in parallel; the 20 req/s throttle is shared
 
-HAND_LISTS = ('theme_must_haves', 'corrections', 'studio_distributed', 'awards', 'card_ids', 'deny', 'exclude',
-              'official_arrivals', 'precision_unknowns')
+HAND_LISTS = ('corrections', 'card_ids', 'deny', 'exclude', 'official_arrivals', 'precision_unknowns')
 
 
 HAND_FIELDS = ('type', 'tmdb', 'title', 'year', 'source')
@@ -67,8 +65,7 @@ def load_hand_list(name, spec=None, path=None):
     """THE loader of every hand-made list (issues #72, #83): -> {group: [entry, ...]} in file order, each entry
     {"type","tmdb","title","year","source"} (+ the extra fields the file keeps, e.g. "date" for official_arrivals).
     Values are NOT coerced (a string id stays a string) so tests/test_hand_lists.py can catch it; readers int() them.
-    name: one of HAND_LISTS. group = card slug (theme_must_haves, corrections, studio_distributed, card_ids, exclude), award key
-    (awards), 'deny', service (official_arrivals), provider (precision_unknowns). deny/exclude/card_ids read `spec`
+    name: one of HAND_LISTS. group = card slug (corrections, card_ids, exclude), 'deny', service (official_arrivals), provider (precision_unknowns). deny/exclude/card_ids read `spec`
     (a loaded spec.json; read from HERE when omitted). `path` overrides the file (accuracy_check's --official/--unknowns)."""
     if name not in HAND_LISTS:
         raise KeyError(name)
@@ -76,10 +73,8 @@ def load_hand_list(name, spec=None, path=None):
     def read(fname):
         return json.loads(Path(path or HERE / fname).read_text(encoding='utf-8'))
 
-    if name in ('theme_must_haves', 'corrections', 'studio_distributed'):
+    if name == 'corrections':
         return {g: [as_entry(e) for e in es] for g, es in read(name + '.json').items()}
-    if name == 'awards':
-        return {g: [as_entry(e) for e in v['ids']] for g, v in read('awards.json').items()}
     if name == 'precision_unknowns':
         out = {}
         for u in read('precision_unknowns.json'):
@@ -305,35 +300,6 @@ def details_preview(media, tid):
     return hit['p'] if hit and hit['d'] and hit['d'] <= TODAY else None
 
 
-def studio_distributed(card):
-    """Issue #66: TMDB ids of the films a studio card's company distributed (generator/studio_distributed.json, made by
-    studio_distributed.py from Wikidata P750/P4947; never fetched at build time). [] for any non-studio card."""
-    if 'studios' not in card.get('folders', []):
-        return []
-    try:
-        lists = load_hand_list('studio_distributed')
-    except OSError:
-        return []
-    return [int(e['tmdb']) for e in lists.get(card.get('slug'), [])]
-
-
-def add_studio_distributed(card, metas):
-    """A studio card also holds the films its studio distributed. The data file's list (most-linked on Wikidata first)
-    is merged 1:1 with the popularity-ordered discover list by interleave(), which drops repeats, so well-known
-    distributed films sit near the top. A distributed film already in the discover list is taken from it; the rest are
-    fetched with details_preview (cached; None = not released / unknown, skipped). Not cut by depth: the file caps it."""
-    ids = studio_distributed(card)
-    if not ids:
-        return metas
-    have = {m['id']: m for m in metas}
-    dist = []
-    for tid in ids:
-        m = have.get(f'tmdb:{tid}') or details_preview('movie', tid)
-        if m:
-            dist.append(m)
-    return interleave([metas, dist])
-
-
 SORTS = {
     'popular': ('popularity.desc', 'popularity.desc'),
     'new': ('primary_release_date.desc', 'first_air_date.desc'),
@@ -466,33 +432,6 @@ def discover(card, media, depth, dflt):
     return out[:depth]
 
 
-def must_haves(card, media):
-    """Hand-picked must-have titles of a theme card (generator/theme_must_haves.json, issue #64): [tmdb id, ...]."""
-    try:
-        lists = load_hand_list('theme_must_haves')
-    except OSError:
-        return []
-    return [int(e['tmdb']) for e in lists.get(card.get('slug'), []) if e['type'] == media]
-
-
-def add_must_haves(card, media, metas):
-    """Issue #64: a theme card always holds its hand-picked titles. Each is taken from the discover list when it is
-    already there, else fetched with details_preview (one cached request each; None = not released / unknown, skipped).
-    Previews carry no popularity, so the must-haves go FIRST, in list order, then the discover order. Never cut by depth."""
-    ids = must_haves(card, media)
-    if not ids:
-        return metas
-    have = {m['id']: m for m in metas}
-    first = []
-    for tid in ids:
-        m = have.get(f'tmdb:{tid}') or details_preview(media, tid)
-        if m and m not in first:
-            first.append(m)
-        elif not m and _stable.get(f'{media}:{tid}', False) is None:     # TMDB answered: no such released title (#197)
-            _missed.append(f"{card['slug']} {media}:{tid} (must-have unknown to TMDB or not released)")
-    return first + [m for m in metas if m not in first]
-
-
 def corrections_of(card):
     """Issue #117/#129: every entry of OUR corrections list for this card (any side), in file order."""
     try:
@@ -604,9 +543,9 @@ def correction_rule(card, dflt, media, d):
 
 def placement(card):
     """How this card orders its list -> (key of a meta, highest first?, name) or None (= appended). Reuses the key each
-    kind sorts by today: popular -> popularity; top -> rating; votes (Most Voted, director, actor) -> vote count;
+    kind sorts by today: popular -> popularity; top -> rating; votes (Most Voted) -> vote count;
     new / release_asc / franchise -> release date; arrival and first_seen New cards -> recent_first_key of the arrival
-    date (the entry's "date"); mdblist year_desc -> release date. Idlist and plain mdblist keep list order: appended."""
+    date (the entry's "date"). Every other kind: appended."""
     def val(field):
         return lambda m: (_keys.get((m['type'], int(m['id'].split(':', 1)[1]))) or {}).get(field) or None
 
@@ -617,16 +556,12 @@ def placement(card):
 
     kind = card['kind']
     if kind == 'discover':
-        if 'studios' not in card.get('folders', []) and (arrival_mode(card) or first_seen_mode(card)):
+        if arrival_mode(card) or first_seen_mode(card):
             return (lambda m: _new_keys.get((card['slug'], m['type'], int(m['id'].split(':', 1)[1])))), True, 'arrival'
         return {'popular': (val('pop'), True), 'top': (val('vote'), True), 'votes': (val('votes'), True),
                 'new': (date_of, True), 'release_asc': (date_of, False)}[card['sort']] + (card['sort'],)
     if kind == 'franchise':
         return date_of, False, 'release date'
-    if kind in ('director', 'actor'):
-        return val('votes'), True, 'vote count'
-    if kind == 'mdblist' and card.get('order') == 'year_desc':
-        return date_of, True, 'release date'
     return None
 
 
@@ -655,7 +590,7 @@ def override_problems(spec, root=None):
     def read(name):
         path = Path(root) / f'{name}.json'
         return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-    bad = [f'{name}: {key}' for name in ('corrections', 'theme_must_haves', 'studio_distributed')
+    bad = [f'{name}: {key}' for name in ('corrections',)
            if (Path(root) / f'{name}.json').exists()
            for key in load_hand_list(name, spec, Path(root) / f'{name}.json') if key not in slugs]
     bad += [f'art_overrides: {k}' for k in read('art_overrides') if k != '_avoid' and k not in slugs]
@@ -671,7 +606,7 @@ def apply_corrections(card, metas, depth, dflt=None):
     for every card kind. A union card only removes here (its New / Top parts have other slugs): its adds were already made
     by the Popular part, which carries the union's slug. side remove: the title leaves the card. side add: fetched like any title, not duplicated,
     checked against the card's own other rules (correction_rule; a failing add is skipped and named), and PLACED BY THE
-    CARD'S OWN ORDER (placement()). The card keeps its depth: the tail of the list makes room, never the must-haves nor
+    CARD'S OWN ORDER (placement()). The card keeps its depth: the tail of the list makes room, never
     the additions (a kind with no depth is not cut). side keep: no effect here. -> (metas, [skip notes])."""
     entries = corrections_of(card)
     metas, skipped = list(metas), []
@@ -724,10 +659,8 @@ def apply_corrections(card, metas, depth, dflt=None):
     if depth and added:
         cap = depth * len(card.get('media') or ('movie',))
         listed = {f"tmdb:{int(e['tmdb'])}" for e in entries if e.get('side') == 'add'}    # corrections already in the sorted list too
-        pinned = set(added) | listed | {f'tmdb:{i}' for media in holds for i in must_haves(card, media)}
+        pinned = set(added) | listed
         over = len(metas) - cap
-        if 'studios' in card.get('folders', []):      # a studio card is longer than its depth by design (distributed films): only make room for the additions
-            over = len(added) - max(0, cap - (len(metas) - len(added)))
         for n in range(len(metas) - 1, -1, -1):
             if over <= 0:
                 break
@@ -758,144 +691,7 @@ def franchise(card):
     return [sorted(movies, key=by_date), sorted(extra['series'], key=by_date)]
 
 
-MIN_RUNTIME = 40      # Top / Most Voted movie cards only (not_short); director cards keep shorts (issue #30)
-MIN_CARD = 5          # a director card is not thinned below this by the single-episode rule
-
-
-def director(card, dropped):
-    """Movies they directed (shorts included, issue #30, best-known first), then the TV series they directed episodes of
-    (TMDB tv_credits, crew job Director; a single episode does not count; talk/news/reality shows and TV movies already listed
-    as movies are left out), best-known first."""
-    pid = card['person_id']
-    crew = tmdb(f"/person/{pid}/movie_credits").get('crew', [])
-    films = {c['id']: c for c in crew if c.get('job') in ('Director', 'Co-Director') and released(c, 'movie')}
-    # best-known first (vote count): release order put restorations/compilations on top (Wyler, Leone - report.csv)
-    kept = [preview(c, 'movie')
-            for c in sorted(films.values(), key=lambda c: (-(c.get('vote_count') or 0), c['release_date']))]
-    # TV movies come back from tv_credits under a different (tv) id: match them to the movie list by title + year
-    film_keys = {((c.get('title') or '').casefold(), c['release_date'][:4]) for c in films.values()}
-    shows = {}
-    for c in tmdb(f"/person/{pid}/tv_credits").get('crew', []):
-        if (c.get('job') != 'Director' or not released(c, 'series') or c['id'] in shows
-                or set(c.get('genre_ids') or []) & NOT_ACTING
-                or ((c.get('name') or '').casefold(), c['first_air_date'][:4]) in film_keys):
-            continue
-        shows[c['id']] = c
-    ranked = sorted(shows.values(), key=lambda c: (-(c.get('vote_count') or 0), c['first_air_date']))
-    # issue #194: one guest episode is not their show; a card that would fall under MIN_CARD keeps the best-known ones
-    real = [c for c in ranked if c.get('episode_count') != 1]
-    short = max(0, MIN_CARD - len(kept) - len(real))
-    keep = {c['id'] for c in real + [c for c in ranked if c.get('episode_count') == 1][:short]}
-    kept += [preview(c, 'series') for c in ranked if c['id'] in keep]
-    return kept
-
-
-SELF = re.compile(r'\b(self|himself|herself|themselves|themself|cameo)\b|\(uncredited\)|\barchive\b', re.I)
-VOICE = re.compile(r'\(voice\)', re.I)
-LEAD_ORDER, LEAD_VOTES = 2, 1000       # a voice role this high up in a well-known film is a lead, not a bit
-NOT_ACTING = {10767, 10763, 10764}     # Talk, News, Reality
-MIN_EPISODES = 5                       # TV: a real role, not a guest arc
-MAX_BILLING = 15                       # movies: cast order (0 = top billed)
-
-
-def actor(card, dropped):
-    """Acting credits, movies + TV, best-known first (vote count). Drops talk/news/reality, self/cameo/archive/
-    uncredited appearances, TV roles under 5 episodes, movie roles billed below #15, unreleased titles, and
-    near-unknown titles older than a year (< 10 votes). Voice roles ('(voice)') are dropped too, unless the film is
-    well known (>= 1000 votes) and the role is a lead (cast order <= 2), or more than half of the credits left are
-    voice roles (a voice actor's card keeps them all). Live credits are deduped first, so a dropped voice credit
-    never blocks a live-action credit of the same title. Popularity order put small recurring
-    TV roles first (report.csv spot check)."""
-    cast = tmdb(f"/person/{card['person_id']}/combined_credits").get('cast', [])
-    if card.get('media') == ['movie']:     # issue #197: their movies only; the stand-up specials are the Comedian card's
-        cast = [c for c in cast if c.get('media_type') == 'movie' and not is_special(c, card['title'])]
-    ranked, voices, seen = [], [], set()
-    for c in cast:
-        media = {'movie': 'movie', 'tv': 'series'}.get(c.get('media_type'))
-        if not media or not released(c, media):
-            continue
-        date = c.get('release_date') or c.get('first_air_date')
-        why = ('not acting' if set(c.get('genre_ids') or []) & NOT_ACTING else
-               'self/uncredited' if SELF.search(c.get('character') or '') else
-               'minor TV role' if media == 'series' and (c.get('episode_count') or 0) < MIN_EPISODES else
-               'bit part' if media == 'movie' and (c.get('order') or 0) > MAX_BILLING else
-               'obscure' if (c.get('vote_count') or 0) < 10 and date < YEAR_AGO else None)
-        if why:
-            dropped[why] = dropped.get(why, 0) + 1
-            continue
-        votes = c.get('vote_count') or 0
-        if VOICE.search(c.get('character') or ''):
-            lead = c.get('order') is not None and c['order'] <= LEAD_ORDER and votes >= LEAD_VOTES
-            voices.append((votes, preview(c, media), (media, c['id']), lead))
-        elif (media, c['id']) not in seen:
-            seen.add((media, c['id']))
-            ranked.append((votes, preview(c, media)))
-    voice_actor = len(voices) * 2 > len(ranked) + len(voices)
-    for votes, p, key, lead in voices:         # after the live credits, so a live role of the same title wins
-        if (voice_actor or lead) and key not in seen:
-            seen.add(key)
-            ranked.append((votes, p))
-        elif not (voice_actor or lead):
-            dropped['voice'] = dropped.get('voice', 0) + 1
-    return [p for _, p in sorted(ranked, key=lambda x: -x[0])]
-
-
-PLAYS_SELF = re.compile(r'^\s*(self|himself|herself|themselves|themself)\b', re.I)
-NOT_SPECIAL = re.compile(r'archive|uncredited|voice', re.I)
-COMEDY = 35
-
-
-def is_special(c, name):
-    """Issue #149: a stand-up special of `name` = a released English Comedy film where they play themself (not archive
-    footage, not uncredited, not a voice) and headline it: billed first, or their surname is in the title. A blank
-    role counts as themself when the surname is in the title (many one-person specials list no role: Michael Che).
-    The one rule for the comedian card and for generator/comedians.py (who gets a card)."""
-    ch = c.get('character') or ''
-    in_title = name.split()[-1].casefold() in (c.get('title') or '').casefold()
-    return bool((PLAYS_SELF.search(ch) or (not ch.strip() and in_title)) and not NOT_SPECIAL.search(ch)
-                and COMEDY in (c.get('genre_ids') or []) and c.get('original_language') == 'en' and released(c, 'movie')
-                and (c.get('order') == 0 or in_title))
-
-
-def specials_of(cast, name):
-    """Their specials (movie credits passing is_special), deduped, newest first."""
-    got = {c['id']: c for c in cast if c.get('media_type', 'movie') == 'movie' and is_special(c, name)}
-    return sorted(got.values(), key=lambda c: c['release_date'], reverse=True)
-
-
-def comedian(card, dropped):
-    """Issue #149: the comedian card = their stand-up specials first, newest first, then their acting (the actor card's
-    rules, which drop every Self credit), best-known first. A movie-only card (issue #197: they also have an Actor card)
-    is the specials alone."""
-    cast = tmdb(f"/person/{card['person_id']}/combined_credits").get('cast', [])
-    specials = [preview(c, 'movie') for c in specials_of(cast, card['title'])]
-    if card.get('media') == ['movie']:
-        return specials
-    ids = {m['id'] for m in specials}
-    return specials + [m for m in actor(card, dropped) if not (m['type'] == 'movie' and m['id'] in ids)]
-
-
-MDBLIST_JSON = 'https://mdblist.com/lists/{list}/json'   # public export, no key needed
-
-
-def mdblist(card, media):
-    """Items of a public MDBList list as tmdb-id previews (MDBList `id` is the TMDB id); newest first if asked."""
-    items = json.loads(fetch_bytes(MDBLIST_JSON.format(list=card['list']), agent='strand-discovery', timeout=60))
-    want = 'movie' if media == 'movie' else 'show'
-    items = [it for it in items if it.get('mediatype') == want]
-    if card.get('order') == 'year_desc':
-        items.sort(key=lambda it: -(it.get('release_year') or 0))    # stable: list order within a year
-    out = []
-    for it in items:
-        tid = it.get('id')
-        if not tid and it.get('imdb_id'):          # fallback: resolve via TMDB /find
-            found = tmdb(f"/find/{it['imdb_id']}", external_source='imdb_id')
-            hits = found.get('movie_results' if media == 'movie' else 'tv_results') or []
-            tid = hits[0]['id'] if hits else None
-        p = details_preview(media, tid) if tid else None
-        if p:
-            out.append(p)
-    return out
+MIN_RUNTIME = 40      # Top / Most Voted movie cards only (not_short)
 
 
 def interleave(lists):
@@ -910,26 +706,27 @@ def interleave(lists):
 
 
 def idlist_ids(card):
-    """[(media, id), ...] of an idlist card: its awards.json list (read at build time, so the yearly award refresh
-    only has to update awards.json), or ids written into the spec."""
-    entries = load_hand_list('awards')[card['awards_key']] if 'awards_key' in card else card['ids']
-    return [(e['type'], e['tmdb']) for e in entries]
+    """[(media, id), ...] of an idlist card (ids written into the spec)."""
+    return [(e['type'], e['tmdb']) for e in card['ids']]
 
 
 def source_of(card):
     """(source id, human-readable source name) for report.csv."""
     k = card['kind']
-    if k == 'mdblist':
-        return card['list'], f"MDBList {card['list']}"
     if k == 'idlist':
-        return card.get('awards_key', card['slug']), f"committed id list ({len(idlist_ids(card))} ids, generator/awards.json from Wikipedia)"
+        return card['slug'], f"hand-listed ids ({len(idlist_ids(card))} in spec.json)"
+    if k == 'trending':
+        return 'trending', f"TMDB trending this week [votes>={card['min_votes']}]"
+    if k == 'digital':
+        return 'digital', f"US digital releases, last {card['window']} days [votes>={card['min_votes']}]"
+    if k == 'arrivals':
+        return '|'.join(card['services']), f"arrivals on {len(card['services'])} streaming services"
+    if k == 'seasons':
+        return 'seasons', f"new seasons, last {card['window']} days [votes>={card['min_votes']}]"
     if k == 'franchise':
         names = [named(f'/collection/{c}') for c in card['collection_ids']]
         ids = card.get('ids') or []
         return card['collection_ids'], ' + '.join(names) + (f' + {len(ids)} listed titles' if ids else '')
-    if k in ('director', 'actor', 'comedian'):
-        return card['person_id'], named(f"/person/{card['person_id']}") + {'director': ' (directing)', 'actor': ' (acting)',
-                                                                           'comedian': ' (specials, then acting)'}[k]
     parts, ids = [], []
     for media in card['media']:
         p = card.get(media, {})
@@ -1313,7 +1110,7 @@ def rating_allows(card, meta):
     kids = card.get('kids')
     if not kids:
         genres = set(meta.get('_g') or ())
-        if 'streaming' not in card.get('folders', []) or meta['type'] != 'series' or (genres and not genres & PRESCHOOL_GENRES):
+        if not {'streaming', 'whatsnew'} & set(card.get('folders', [])) or meta['type'] != 'series' or (genres and not genres & PRESCHOOL_GENRES):
             return True
     certs = set(us_ratings(meta['type'], int(meta['id'].split(':', 1)[1])))
     return bool(certs) and certs <= KIDS_RATINGS if kids else not certs & PRESCHOOL_RATINGS
@@ -1330,7 +1127,7 @@ def clutter(card, meta):
     """Person cards and no_extras cards (MCU, Star Wars) hold no LEGO specials or making-of pieces; a no_extras card
     holds no documentary at all (Assembled, Legends, fan guides and other promos are all filed as one)."""
     extras = card.get('no_extras')
-    if not extras and card['kind'] not in ('director', 'actor', 'comedian'):
+    if not extras:
         return False
     name, genres = meta.get('name') or '', meta.get('_g')
     if LEGO_SPECIAL.search(name) or (extras and 'Documentary' in (genres or [])):
@@ -1600,13 +1397,126 @@ def build_union(card, dflt):
                    f"({st['popular_and_new']} also Popular), {st['cut_by_cap']} cut by the {card.get('cap', UNION_CAP)} cap")
 
 
+# ---- What's New ---------------------------------------------------------------------------------------------------
+TRENDING_PAGES = 4                       # 20 titles a page, people included
+NOT_A_STORY = {10763, 10764, 10766, 10767}      # TV genres news, reality, soap, talk
+DIGITAL_POOL_PAGES, SEASON_POOL_PAGES = 15, 25
+
+
+def days_ago(n):
+    return (dt.date.fromisoformat(TODAY) - dt.timedelta(days=n)).isoformat()
+
+
+def pages_of(path, max_pages, **params):
+    """Unique results of the first `max_pages` pages of one TMDB list."""
+    out, seen, page = [], set(), 1
+    while page <= max_pages:
+        data = tmdb(path, page=page, **params)
+        for it in data.get('results', []):
+            key = (it.get('media_type'), it['id'])
+            if key not in seen:
+                seen.add(key)
+                out.append(it)
+        if page >= data.get('total_pages', 0):
+            break
+        page += 1
+    return out
+
+
+def trending(card):
+    """TMDB's trending movies and TV of the week, in its own order: released, with a poster and some votes."""
+    out = []
+    for it in pages_of('/trending/all/week', TRENDING_PAGES):
+        media = {'movie': 'movie', 'tv': 'series'}.get(it.get('media_type'))
+        if (not media or it.get('adult') or not released(it, media) or not it.get('poster_path')
+                or (it.get('vote_count') or 0) < card['min_votes']
+                or (media == 'series' and NOT_A_STORY & set(it.get('genre_ids') or ()))):
+            continue
+        out.append(preview(it, media))
+    return out[:card['depth']]
+
+
+def us_digital_date(tid):
+    """The FIRST US digital release day of a film (TMDB release type 4), or None."""
+    days = [r['release_date'][:10] for c in tmdb(f'/movie/{tid}/release_dates').get('results', [])
+            if c.get('iso_3166_1') == 'US' for r in c.get('release_dates', []) if r.get('type') == 4]
+    return min(days, default=None)
+
+
+def digital(card):
+    """Films whose first US digital release (rent / buy / PVOD included) fell in the window, newest first. A film over
+    two years old that is re-issued digitally is not new."""
+    since = days_ago(card['window'])
+    pool = pages_of('/discover/movie', DIGITAL_POOL_PAGES, region='US', with_release_type='4', include_adult='false',
+                    sort_by='popularity.desc', **{'release_date.gte': since, 'release_date.lte': TODAY,
+                                                  'primary_release_date.gte': days_ago(730),
+                                                  'vote_count.gte': card['min_votes'], **card.get('movie', {})})
+    dated = [(us_digital_date(it['id']), it) for it in pool]
+    dated = sorted(((d, it) for d, it in dated if d and since <= d <= TODAY),
+                   key=lambda x: (x[0], x[1].get('popularity') or 0), reverse=True)
+    return [preview(it, 'movie') for _, it in dated[:card['depth']]]
+
+
+def new_on_streaming(card, dflt):
+    """Arrivals across the card's services, newest first: the same dated arrivals (and first_seen history) the service
+    cards use. Filled up with recently released / aired titles on those services when the dates run short."""
+    dated = {}                                  # 'movie:ID' -> (day, popularity)
+    since = days_ago(card['tv_air_window'])
+    for prov in card['services']:
+        rows = [(c['key'], c['date'], c['popularity']) for c in SIGNALS.get(prov, [])]
+        if first_seen_mode({'provider': prov}):
+            rows += [(f"{m['type']}:{m['id'].split(':', 1)[1]}", m['first_seen'], m['popularity'])
+                     for m in FS_CANDIDATES[prov]]
+        for key, day, pop in rows:
+            if since <= day <= TODAY and (key not in dated or day > dated[key][0]):
+                dated[key] = (day, pop)
+    cap = card['depth'] * len(card['media'])
+    out, seen = [], set()
+    for key, (day, pop) in sorted(dated.items(), key=lambda kv: (kv[1], kv[0]), reverse=True):
+        if len(out) >= cap:
+            break
+        media, tid = key.split(':')
+        meta = details_preview(media, int(tid))
+        if meta and media in card['media']:
+            seen.add((media, meta['id']))
+            out.append({**meta, 'arrivedAt': released_iso(day)})
+    n = len(out)
+    fill = interleave([discover(card, m, card['depth'], dflt) for m in card['media']])
+    out += [m for m in fill if (m['type'], m['id']) not in seen][:max(0, cap - n)]
+    return both_kinds_early(out), f'{n} dated arrivals, then {len(out) - n} by release date'
+
+
+def latest_season_start(tid, since):
+    """The air date of the newest season (specials aside) that premiered since `since`, or None."""
+    days = [s['air_date'] for s in tmdb(f'/tv/{tid}').get('seasons') or []
+            if s.get('season_number') and s.get('air_date') and since <= s['air_date'] <= TODAY]
+    return max(days, default=None)
+
+
+def new_seasons(card):
+    """Scripted series on the card's services whose newest season (first one included) premiered in the window,
+    newest premiere first."""
+    since = days_ago(card['window'])
+    pool = pages_of('/discover/tv', SEASON_POOL_PAGES, include_adult='false', sort_by='popularity.desc',
+                    **{'air_date.gte': since, 'air_date.lte': TODAY, 'vote_count.gte': card['min_votes'],
+                       **card['series']})
+    dated = [(latest_season_start(it['id'], since), it) for it in pool]
+    dated = sorted(((d, it) for d, it in dated if d), key=lambda x: (x[0], x[1].get('popularity') or 0), reverse=True)
+    return [preview(it, 'series') for _, it in dated[:card['depth']]]
+
+
 def build_kind(card, dflt):
     kind, notes = card['kind'], ''
     if kind == 'union':
         return build_union(card, dflt)
-    if kind == 'discover' and 'studios' in card.get('folders', []):      # issue #66: + the films the studio distributed
-        return interleave([add_studio_distributed(card, discover(card, m, depth_of(card, dflt), dflt))
-                           for m in card['media']]), notes
+    if kind == 'trending':
+        return trending(card), notes
+    if kind == 'digital':
+        return digital(card), 'ordered by first US digital release date'
+    if kind == 'arrivals':
+        return new_on_streaming(card, dflt)
+    if kind == 'seasons':
+        return new_seasons(card), 'ordered by newest season premiere'
     if kind == 'discover' and arrival_mode(card):
         metas, n = arrival_card(card, depth_of(card, dflt), dflt)
         return metas, (f"ordered by arrival date: {n['signals']} dated arrivals + {n['arrivals'] - n['signals']} "
@@ -1615,23 +1525,15 @@ def build_kind(card, dflt):
         return first_seen_card(card, depth_of(card, dflt)), 'ordered by date first seen on the service'
     if kind == 'discover':
         depth = depth_of(card, dflt)
-        return interleave([add_must_haves(card, m, discover(card, m, depth, dflt)) for m in card['media']]), notes
+        return interleave([discover(card, m, depth, dflt) for m in card['media']]), notes
     if kind == 'franchise':
         movies, series = franchise(card)
         return movies + series, notes                       # build_one puts them in release order
-    if kind == 'director':
-        dropped = []
-        metas = director(card, dropped)
-        return metas, (f"dropped {len(dropped)} short: " + '; '.join(dropped)) if dropped else ''
-    if kind in ('actor', 'comedian'):
-        dropped = {}
-        metas = (actor if kind == 'actor' else comedian)(card, dropped)
-        return metas, ('dropped ' + ', '.join(f'{k} {v}' for k, v in sorted(dropped.items()))) if dropped else ''
-    if kind == 'mdblist':
-        return interleave([mdblist(card, m) for m in card['media']]), notes
-    if kind == 'idlist':                       # committed id list (awards.json from awards_wiki.py), in its own order
-        metas = [details_preview(m, i) for m, i in idlist_ids(card)]
-        return [m for m in metas if m], notes
+    if kind == 'idlist':                       # hand-listed ids (the TV universe cards)
+        metas = [m for m in (details_preview(m, i) for m, i in idlist_ids(card)) if m]
+        if card.get('order') == 'newest':
+            metas = sorted(metas, key=lambda m: m.get('released') or m.get('releaseInfo') or '', reverse=True)
+        return metas, notes
     raise SystemExit(f'unknown kind {kind}')
 
 

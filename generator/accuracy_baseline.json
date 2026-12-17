@@ -21,99 +21,15 @@
    "precision": 100.0,
    "code_bugs": 0
   },
-  "director": {
-   "recall": 87.2,
-   "precision": 97.6,
-   "code_bugs": 0
-  },
-  "actor": {
-   "recall": 78.0,
-   "precision": 95.0,
-   "code_bugs": 0
-  },
-  "theme": {
-   "recall": 54.6,
-   "precision": null,
-   "code_bugs": 0
-  },
-  "studio": {
-   "recall": 78.0,
-   "precision": 89.1,
-   "code_bugs": 0
-  },
-  "studio_listed": {
-   "recall": 97.2,
-   "precision": 87.2,
-   "code_bugs": 0
-  },
   "series": {
    "recall": 77.0,
    "precision": 98.0,
-   "code_bugs": 0
-  },
-  "awards-emmy-best-series": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-sundance-gjp": {
-   "recall": 95.3,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-palme-dor": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-golden-globe-best-picture": {
-   "recall": 100.0,
-   "precision": 97.6,
-   "code_bugs": 0
-  },
-  "awards-oscar-best-picture": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-oscar-best-picture@wikipedia": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-oscar-best-picture-nominees": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "awards-oscar-best-picture-nominees@wikipedia": {
-   "recall": 100.0,
-   "precision": 99.8,
-   "code_bugs": 0
-  },
-  "awards-bafta-best-film": {
-   "recall": 96.9,
-   "precision": 96.9,
-   "code_bugs": 0
-  },
-  "awards-bafta-best-film@wikipedia": {
-   "recall": 100.0,
-   "precision": 100.0,
-   "code_bugs": 0
-  },
-  "new-acorn-tv": {
    "code_bugs": 0
   },
   "new-amcplus": {
    "code_bugs": 0
   },
   "new-apple-tv": {
-   "code_bugs": 0
-  },
-  "new-britbox": {
-   "code_bugs": 0
-  },
-  "new-criterion-channel": {
    "code_bugs": 0
   },
   "new-discoveryplus": {
@@ -128,15 +44,6 @@
   "new-hulu": {
    "code_bugs": 0
   },
-  "new-magellantv": {
-   "code_bugs": 0
-  },
-  "new-mubi": {
-   "code_bugs": 0
-  },
-  "new-netflix-kids": {
-   "code_bugs": 0
-  },
   "new-netflix": {
    "code_bugs": 0
   },
@@ -146,22 +53,10 @@
   "new-peacock": {
    "code_bugs": 0
   },
-  "new-plex": {
-   "code_bugs": 0
-  },
-  "new-pluto-tv": {
-   "code_bugs": 0
-  },
   "new-prime-video": {
    "code_bugs": 0
   },
-  "new-shudder": {
-   "code_bugs": 0
-  },
   "new-starz": {
-   "code_bugs": 0
-  },
-  "new-tubi": {
    "code_bugs": 0
   },
   "network": {
@@ -169,17 +64,6 @@
    "precision": 100.0,
    "code_bugs": 0,
    "truth_precision": 91.7
-  },
-  "acclaimed": {
-   "recall": 5.0,
-   "precision": 100.0,
-   "code_bugs": 0,
-   "outside_recall": 79.4
-  },
-  "hidden": {
-   "recall": 10.0,
-   "precision": 100.0,
-   "code_bugs": 0
   },
   "standup": {
    "recall": 43.3,

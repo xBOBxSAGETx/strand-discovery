@@ -3,10 +3,7 @@
   python art_plan.py
 
 Background rules (per-slug overrides and the avoid list in art_overrides.json win):
-  people          -> TMDB profile photo (poster)
-  comedians       -> their TMDB profile photo, shown whole as a portrait panel (wide, the Stand-up row; #198)
   franchise       -> first collection's backdrop
-  awards lists    -> the list's #1 (newest winner)
   Top Rated cards -> the card's own #1 (classics after the 180-day rule)
   New cards       -> the most-VOTED title of the card's pool released in the last 12 months (stable: no re-render
                      when "New" switches to date-first-seen order)
@@ -15,7 +12,7 @@ Background rules (per-slug overrides and the avoid list in art_overrides.json wi
   Always skipped: a backdrop already used by ANY other card (Popular / New / Top of one service must not look alike),
   titles in the avoid list, documentaries on non-documentary cards, and - on documentary cards - titles tagged
   true crime / murder / scandal / abuse (TASTE_KEYWORDS: real people in crimes/scandals make poor card art).
-Logos: streaming provider icon, network wordmark, studio wordmark; overrides may swap them (e.g. Paramount+).
+Logos: streaming provider icon, network wordmark; overrides may swap them (e.g. Paramount+).
 """
 import datetime as dt, json, os, re, sys
 from pathlib import Path
@@ -31,8 +28,8 @@ DOCUMENTARY = 99
 # rape, sex crime, sexual assault
 TASTE_KEYWORDS = {33722, 9826, 3692, 2943, 10714, 739, 570, 189409, 190327}
 DOC_CARDS = {'streaming-discoveryplus', 'streaming-discoveryplus-new', 'streaming-discoveryplus-top',
-             'streaming-magellantv', 'streaming-magellantv-new', 'network-history', 'network-discovery',
-             'network-national-geographic', 'network-pbs', 'network-aande'}
+             'docs-true-crime', 'docs-sports-docs', 'docs-nature-and-science', 'docs-music-and-pop-culture',
+             'network-history', 'network-discovery', 'network-national-geographic', 'network-pbs', 'network-aande'}
 
 
 def details(meta):
@@ -68,7 +65,7 @@ def votes(m):
 
 def pool(c, items):
     """Candidate titles for the background, in preference order. Only ever re-orders the served `items`."""
-    if c['kind'] in ('mdblist', 'idlist') or c.get('sort') == 'top':
+    if c['kind'] == 'idlist' or c.get('sort') == 'top':
         return items
     if c.get('sort') == 'new':
         since = (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=365)).isoformat()
@@ -79,7 +76,7 @@ def pool(c, items):
 
 
 def pin_served(pin, items):
-    """An approved still stays only while the title it comes from is served (collection / person pins name no title)."""
+    """An approved still stays only while the title it comes from is served (collection pins name no title)."""
     if pin.get('kind') == 'path' and 'from' in pin:
         tid = re.search(r'\((tmdb:\d+)\)$', pin['from'])
         return not tid or any(m['id'] == tid.group(1) for m in items)
@@ -126,33 +123,29 @@ def main():
             shape = {shapes[f] for f in c['folders']}
             assert len(shape) == 1, f"{c['slug']}: folders with different shapes {c['folders']}"
             shape = shape.pop()
-            assert (shape == 'poster') == (c['kind'] in ('director', 'actor')), f"{c['slug']}: people must be poster"
             card = {'slug': c['slug'], 'shape': shape, 'eyebrow': c['eyebrow'], 'title': c.get('art_title', c['title'])}
             logo_key = (f"streaming:{c['provider']}" if c.get('provider') else
                         f"streaming:{c['slug'][len('streaming-'):].rsplit('-top', 1)[0]}" if c['slug'].startswith('streaming-')
-                        else c['slug'] if c['slug'].startswith(('network-', 'studio-')) else None)
+                        else c['slug'] if c['slug'].startswith('network-') else None)
             if logo_key and logo_key in LOGO_SOURCES:
-                # service / network / studio cards: the brand's own logo, never a movie still (static art can't go stale)
+                # service / network cards: the brand's own logo, never a movie still (static art can't go stale)
                 src = LOGO_SOURCES[logo_key]
                 card.update(style='logo', logo_src={'kind': src['kind'], 'id': src['id']},
                             icon_provider=src.get('icon_provider'),
                             badge={'new': 'New', 'top': 'Top Rated'}.get(c.get('sort')),
-                            eyebrow={'streaming': 'Streaming', 'network': 'Network', 'studio': 'Studio'}[
-                                'streaming' if logo_key.startswith('streaming:') else c['slug'].split('-')[0]])
+                            eyebrow='Streaming' if logo_key.startswith('streaming:') else 'Network')
                 base = re.sub(r'-(new|top)$', '', c['slug'])
                 card.update({k: v for k, v in overrides.get(base, {}).items() if not k.startswith('_')})
                 cards.append(card)
                 continue
             pin = pinned.get(c['slug'])
-            if pin and 'from' in pin and c['kind'] not in ('director', 'actor', 'franchise') \
+            if pin and 'from' in pin and c['kind'] != 'franchise' \
                     and not pin_served(pin, items_of(c)):
                 used.discard(pin['path'])
                 print(f"pin dropped, title no longer served: {c['slug']}: {pin['from']}")
                 pin = None
             if pin:
                 card['bg'] = pin
-            elif c['kind'] in ('director', 'actor', 'comedian'):     # comedians: never a distant stage still
-                card['bg'] = {'kind': 'person', 'id': c['person_id']}
             elif c['kind'] == 'franchise':
                 card['bg'] = {'kind': 'collection', 'id': c['collection_ids'][0]}
             else:
@@ -185,8 +178,6 @@ def main():
                     card['bg'] = {'kind': 'path', 'path': pick[1], 'from': f"{pick[0]['name']} ({pick[0]['id']})"}
                 else:
                     problems.append(f"{c['slug']}: no acceptable unused backdrop among {len(cands)} candidates")
-            if c['kind'] == 'comedian':
-                card['portrait'] = True
             p = c.get('movie', {}) if c['kind'] == 'discover' else {}
             q = c.get('series', {}) if c['kind'] == 'discover' else {}
             if 'with_watch_providers' in p:

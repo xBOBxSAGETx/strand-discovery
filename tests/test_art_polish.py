@@ -19,33 +19,11 @@ BY_SLUG = {c['slug']: c for c in CARDS}
 
 
 class PlanRules(unittest.TestCase):
-    def test_label_only_when_two_categories_share_a_name(self):
-        self.assertTrue(BY_SLUG['dir-clint-eastwood']['disambiguate'])
-        self.assertTrue(BY_SLUG['actor-clint-eastwood']['disambiguate'])
-        self.assertNotIn('disambiguate', BY_SLUG['streaming-netflix'])      # no Network twin any more (#197)
-        self.assertNotIn('disambiguate', BY_SLUG['theme-heist'])
-        self.assertNotIn('disambiguate', BY_SLUG['comic-chris-rock'])
-        same = art_plan.apply_rules([{'title': 'Netflix', 'eyebrow': 'Streaming'}, {'title': 'Netflix', 'eyebrow': 'Streaming'}])
-        self.assertFalse(any('disambiguate' in c for c in same))     # New / Top of one brand: the badge tells them apart
-
     def test_one_field_colour_source_per_brand(self):
         for c in CARDS:
             if c['slug'].startswith('network-') and f"streaming-{c['slug'][8:]}" in BY_SLUG:
                 self.assertEqual(c['icon_provider'], BY_SLUG[f"streaming-{c['slug'][8:]}"]['icon_provider'], c['slug'])
         self.assertTrue(BY_SLUG['streaming-netflix']['icon_provider'])
-
-    def test_comedians_use_their_portrait(self):
-        comics = [c for c in CARDS if c['slug'].startswith('comic-')]
-        self.assertTrue(comics)
-        self.assertEqual([c['slug'] for c in comics if c['bg']['kind'] != 'person' or not c.get('portrait')],
-                         ['comic-ralph-barbosa'])     # no TMDB profile photo
-
-    def test_theme_covers_are_distinct_and_at_most_one_is_marvel(self):
-        covers = [c['bg'] for c in CARDS if c['slug'].startswith('theme-')]
-        self.assertEqual(len({b['path'] for b in covers}), len(covers))
-        marvel = ('WandaVision', 'Guardians of the Galaxy', 'Ant-Man', 'Avengers', 'Iron Man', 'Captain', 'Thor', 'Deadpool')
-        self.assertLessEqual(sum(b['from'].startswith(marvel) for b in covers), 1)
-
 
 @unittest.skipIf(art is None, 'Pillow not installed')
 class Rendering(unittest.TestCase):
@@ -93,12 +71,6 @@ class Rendering(unittest.TestCase):
         out, _ = art.shade_for_text(grey, card)
         self.assertEqual(list(out.getdata()), list(art.scrim(grey, 'poster', art.SCRIM_STEPS[0]).getdata()))
         self.assertLessEqual(art.gradient((600, 900), 'poster').getextrema()[1], int(0.80 * 255))
-
-    def test_portrait_card_shows_the_whole_photo_top_to_bottom(self):
-        photo = Image.new('RGBA', (600, 900), (10, 10, 200, 255))
-        photo.paste((200, 0, 0, 255), (0, 0, 600, 40))                  # the top of the head
-        out = art.portrait_canvas(photo, (1280, 720))
-        self.assertGreater(out.getpixel((1270, 5))[0], 150)
 
     def test_wide_wordmark_weight_is_capped_near_an_icon_tile(self):
         s = art_logo.fit_scale(1000, 268, 768, 259, art_logo.LOGO_AREA['wide'])

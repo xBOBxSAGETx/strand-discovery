@@ -1,5 +1,4 @@
-"""Accuracy audit 5/6 (issue #96, loop #33): Network cards (25) and the rule-based cards (Acclaimed 2, Hidden Gems 2,
-Stand-up 1), same frame as accuracy_frame.py: seeded cards, RECALL, PRECISION, one label per gap (code bug /
+"""Accuracy audit 5/6 (issue #96, loop #33): Network cards and the New Stand-up card, same frame as accuracy_frame.py: seeded cards, RECALL, PRECISION, one label per gap (code bug /
 deliberate rule / cap / source limit), and a summary row of the same shape (the weekly check, the baseline and the
 report table treat these kinds like the others).
 
@@ -10,34 +9,20 @@ numbers of the commit this was written on; the card numbers are in generator/spe
               only the first one), sort vote_count.desc (SORTS :267), at least 10 votes (spec min_votes), released only
               and normal status (:358-359), no talk / news (:360), no adult-adjacent keywords (:361-365), the spec deny
               list, at most 1000 (spec defaults.depth.votes, cut at :411).
-  acclaimed   "Acclaimed Movies / TV" = the best-rated titles that enough people have rated.
-              Rule: discover sorted vote_average.desc, rating 7.8+, at least 2000 votes (movies) / 800 (series), at least
-              180 days old (min_age_days :347-348), movies of 40 minutes or more, same status / talk / keyword rules, at
-              most 500 per medium (depth.top).
-  hidden      "Hidden Gem Movies / TV" = good titles few people know: rated 7.5+, popular-first among them.
-              Rule: discover sorted popularity.desc, rating 7.5+, between 150 and 1500 votes (movies) / 100 and 600
-              (series), at least 730 days (movies) / 365 days (series) old, series first aired in 2000 or later and not
-              documentary / reality / kids / news / soap / talk / crime (without_genres), same status rules, at most
-              1000 per medium.
-  standup     "Stand-up . Popular / New / Top Rated" = stand-up comedy specials and shows.
+  standup     "New Stand-up" = the newest stand-up comedy specials and shows.
               Rule: discover with_keywords 9716 (TMDB's "stand-up comedy"), movies of 20 minutes or more
               (with_runtime.gte 20), series without talk / news / reality (without_genres), then the sort: popularity
               (10 votes), release date (3 votes), rating (50 votes movies / 20 series, 180 days old).
 
 TRUTH.
-  recall (all kinds but network): a rule-free /discover of the claim itself, the first TRUTH_K = 20 per medium, with
-    ONLY the claim (no release-type / status / age / runtime / vote-floor / genre-exclusion rules): acclaimed = rated 100+ votes, best-rated first (the frame's looser floor);
-    hidden = rated 7.5+, under the card's vote ceiling, 100+ votes (movies) / 50+ (series), popular first; standup =
-    keyword 9716, in the card's own sort (New: released only; Top Rated: 10+ votes). The provider data is TMDB's own, so
-    this checks the card's RULES and CAPS, not TMDB's coverage.
+  recall (standup): a rule-free /discover of the claim itself (keyword 9716, the card's own sort, released only), the first
+    TRUTH_K = 20 per medium. This checks the card's RULES and CAPS, not TMDB's coverage.
   recall (network): WIKIDATA. Series whose original broadcaster (P449) is the network (see NETWORKS: our mapping of the
     card's TMDB network id to the Wikidata items, each read off Wikidata), with a TMDB series id (P4983), released by
     today, the 20 most notable (most Wikipedia editions). Wikidata knows only the ORIGINAL broadcaster; the card also
     holds shows that moved to the network later. A network with no Wikidata item gets no truth: listed, not scored.
-  outside recall (second list, headline untouched): Acclaimed = the IMDb top list by IMDb's own rule (weighted rating,
-    25,000 votes movies / 5,000 series, public datasets.imdbws.com, no key), IMDb ids mapped to TMDB ids through Wikidata
-    (P345 -> P4947 / P4983; a title Wikidata cannot map is skipped); Stand-up = Wikidata items of class stand-up comedy
-    (Q145806) / stand-up special (Q140299056) with a TMDB id, most notable first.
+  outside recall (second list, headline untouched): Stand-up = Wikidata items of class stand-up comedy (Q145806) /
+    stand-up special (Q140299056) with a TMDB id, most notable first.
   precision (all kinds): RULE-APPLIED. 20 seeded card titles per card re-read from TMDB (details); a title that breaks
     the card's own rule (any of the rules above, plus its date window, tag, network) is a gap: a code bug when the break
     is real, a source limit when the title is within TMDB's daily drift of a line (rating within 0.05, votes within 3%)
@@ -53,22 +38,20 @@ snapshot, issue #25).
 
 Pure functions take plain dicts and are unit-tested offline (tests/test_accuracy_rules.py).
 """
-import datetime as dt, gzip, io, random, time, urllib.request
-import build
+import json, random, time, urllib.error, urllib.parse, urllib.request
 import accuracy_frame as af
 import accuracy_corrections as ac
 
-KINDS = ('network', 'acclaimed', 'hidden', 'standup')
+KINDS = ('network', 'standup')
 TRUTH_K = 20                      # claim titles per medium
 CANDIDATES = 40                   # Wikidata rows read per query
 NEAR_RATING = 0.05                # rating points a title may sit below a line before it is a real break (daily TMDB drift)
 NEAR_VOTES = 0.03                 # share of a vote ceiling a title may sit above it
-HIDDEN_FLOOR = {'movie': 100, 'series': 50}      # the claim's looser vote floors (the cards use 150 / 100)
-TOP_FLOOR = {'acclaimed': 100, 'standup': 10}
-IMDB_RATINGS = 'https://datasets.imdbws.com/title.ratings.tsv.gz'
-IMDB_MIN_VOTES = {'movie': 25000, 'series': 5000}
-IMDB_POOL = {'movie': 150, 'series': 500}        # IMDb ids read per medium before mapping (episodes / films fall out)
 STANDUP_CLASSES = ['Q145806', 'Q140299056']      # stand-up comedy / stand-up special (film and TV genre)
+WD_URL = 'https://query.wikidata.org/sparql'
+UA = 'strand-discovery/1.0 (accuracy check; +https://github.com/xBOBxSAGETx/strand-discovery)'
+WD_BUDGET, WD_MAX_FAILS, WD_COOLDOWN = 150, 3, 120
+_WD = {'fails': 0, 'last': 0.0}
 
 # TMDB network id (the card's `network_id`) -> the Wikidata items that are that network as an original broadcaster (P449).
 # Each Q id was read off Wikidata (label + description) when this was written; the one with the most P449 series was taken
@@ -118,8 +101,7 @@ def pick_cards(spec, kind, n, seed):
     """The cards of the kind: all of them when there are n or fewer, else the first n of a seeded shuffle (stable)."""
     def of_kind(c):
         f, s = c.get('folders', []), c['slug']
-        return {'network': 'networks' in f, 'acclaimed': s.startswith('acclaimed-acclaimed'),
-                'hidden': s.startswith('acclaimed-hidden-gem'), 'standup': 'standup' in f}[kind]
+        return {'network': 'networks' in f, 'standup': s == 'standup'}[kind]
     cards = sorted((c for c in spec['catalogs'] if c.get('kind') in ('discover', 'union') and of_kind(c)), key=lambda c: c['slug'])
     if len(cards) > n:
         random.Random(f'{seed}-{kind}').shuffle(cards)
@@ -219,25 +201,46 @@ def claim_params(kind, card, media, today):
     movie = media == 'movie'
     own = card.get(media, {})
     p = {'include_adult': 'false'}
-    if kind == 'acclaimed':
-        p.update({'sort_by': 'vote_average.desc', 'vote_count.gte': TOP_FLOOR['acclaimed']})
-    elif kind == 'hidden':
-        p.update({'sort_by': 'popularity.desc', 'vote_average.gte': own['vote_average.gte'],
-                  'vote_count.gte': HIDDEN_FLOOR[media], 'vote_count.lte': own['vote_count.lte']})
-    elif kind == 'standup':
+    if kind == 'standup':
         p['with_keywords'] = own['with_keywords']
-        s = card['sort']
-        if s == 'popular':
-            p['sort_by'] = 'popularity.desc'
-        elif s == 'new':
-            p.update({'sort_by': 'primary_release_date.desc' if movie else 'first_air_date.desc',
-                      'release_date.lte' if movie else 'first_air_date.lte': today})
-        else:
-            p.update({'sort_by': 'vote_average.desc', 'vote_count.gte': TOP_FLOOR['standup']})
+        p.update({'sort_by': 'primary_release_date.desc' if movie else 'first_air_date.desc',
+                  'release_date.lte' if movie else 'first_air_date.lte': today})
     return p
 
 
 # ---------- Wikidata ----------
+
+def wikidata(query):
+    """Run one SPARQL query -> [{var: value}], politely (1 s apart, up to 4 tries inside WD_BUDGET seconds). Never surfaces
+    anything but the status. After WD_MAX_FAILS queries in a row gave up, calls fail at once for WD_COOLDOWN seconds."""
+    if _WD['fails'] >= WD_MAX_FAILS and time.time() - _WD['last'] < WD_COOLDOWN:
+        raise RuntimeError('Wikidata unavailable (several queries in a row gave up)')
+    body = urllib.parse.urlencode({'query': query}).encode()
+    start, why = time.time(), 'timeout'
+    for attempt in range(4):
+        time.sleep(1.0)
+        try:
+            req = urllib.request.Request(WD_URL, data=body, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.load(r)
+            _WD['fails'] = 0
+            return [{k: v['value'] for k, v in b.items()} for b in data['results']['bindings']]
+        except urllib.error.HTTPError as e:
+            why = f'HTTP {e.code}'
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+        except Exception as e:
+            why = type(e).__name__
+        if attempt < 3 and time.time() - start < WD_BUDGET:
+            print(f'  wikidata {why}, try {attempt + 2} of 4 in {8 * (attempt + 1)} s: {query[:60]!r}', flush=True)
+            time.sleep(8 * (attempt + 1))
+            continue
+        break
+    _WD['fails'] += 1
+    _WD['last'] = time.time()
+    print(f'  wikidata gave up ({why}) after {round(time.time() - start)} s, {_WD["fails"]} in a row: {query[:60]!r}', flush=True)
+    raise RuntimeError(f'Wikidata {why}' if why.startswith('HTTP') else f'Wikidata {why}')
+
 
 def _values(qs):
     return ' '.join(f'wd:{q}' for q in qs)
@@ -344,64 +347,13 @@ def parse_judge(rows, media, qs):
     return out
 
 
-# ---------- the IMDb top list (outside truth for Acclaimed) ----------
-
-def imdb_top(lines, media, k=None):
-    """IMDb ids of the top k by IMDb's weighted rating (WR = v/(v+m)*R + m/(v+m)*C, m = the minimum votes, C = the mean
-    rating of the titles that clear it). lines = rows of title.ratings.tsv (header included): tconst, averageRating,
-    numVotes. Includes every title type (episodes, TV movies); the mapping to a TMDB movie / series id drops most."""
-    m = IMDB_MIN_VOTES[media]
-    rows = []
-    for ln in lines:
-        p = ln.rstrip('\n').split('\t')
-        if len(p) < 3 or not p[2].isdigit() or int(p[2]) < m:
-            continue
-        rows.append((p[0], float(p[1]), int(p[2])))
-    if not rows:
-        return []
-    c = sum(r for _, r, _ in rows) / len(rows)
-    rows.sort(key=lambda x: -(x[2] / (x[2] + m) * x[1] + m / (x[2] + m) * c))
-    return [t for t, _, _ in rows[:k or IMDB_POOL[media]]]
-
-
-def imdb_map_query(ids):
-    vals = ' '.join(f'"{i}"' for i in ids)
-    return (f'SELECT ?i ?m ?t WHERE {{ VALUES ?i {{ {vals} }} ?w wdt:P345 ?i. OPTIONAL {{ ?w wdt:P4947 ?m }} '
-            f'OPTIONAL {{ ?w wdt:P4983 ?t }} }}')
-
-
-def imdb_ratings_lines(url=IMDB_RATINGS):
-    """The IMDb ratings dataset as text lines (public, no key). RuntimeError on any failure."""
-    try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'strand-discovery/1.0 (accuracy check)'})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read()
-        return gzip.decompress(raw).decode('utf-8').splitlines()
-    except Exception as e:
-        raise RuntimeError(f'IMDb dataset {type(e).__name__}') from None
-
-
-def imdb_truth(lines, sparql, k=TRUTH_K):
-    """-> {'movie': [keys], 'series': [keys]}: the IMDb top titles that Wikidata maps to a TMDB movie / series id."""
-    out = {}
-    for media, field in (('movie', 'm'), ('series', 't')):
-        ids = imdb_top(lines, media)
-        keys = {}
-        for i in range(0, len(ids), 100):
-            for r in sparql(imdb_map_query(ids[i:i + 100])):
-                if r.get(field):
-                    keys.setdefault(r['i'], f"{media}:{r[field]}")
-        out[media] = [keys[i] for i in ids if i in keys][:k]
-    return out
-
-
 # ---------- the measurement ----------
 
-def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, seed, imdb=None, truth_k=TRUTH_K):
-    """Walk the cards. order_of(slug) -> ordered keys of the whole card; tmdb(path, **params) -> json; sparql(query) -> rows;
-    imdb = {'movie': [keys], 'series': [keys]} (Acclaimed's outside list) or None. -> (summary row, gap rows)."""
+def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, seed, truth_k=TRUTH_K):
+    """Walk the cards. order_of(slug) -> ordered keys of the whole card; tmdb(path, **params) -> json; sparql(query) -> rows.
+    -> (summary row, gap rows)."""
     gaps, rf, rt, samp, ok, filled = [], 0, 0, 0, 0, 0
-    of = ot = 0                                      # outside recall (IMDb / Wikidata stand-up)
+    of = ot = 0                                      # outside recall (Wikidata stand-up)
     tj = tok = tun = 0                               # truth precision (Wikidata-judged)
     runj = 0                                         # recall truth titles left out as unjudged (parent-organisation-only)
     no_truth, at_cap, per_card, cache, clo, wd_failed = [], [], [], {}, [], []
@@ -480,10 +432,8 @@ def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, se
             c['truth'] += total
             for k in missing:
                 label_missing(slug, 'recall', media, k, r, card, mcount)
-            outside = None                           # a second, independent list: IMDb (Acclaimed) / Wikidata (Stand-up)
-            if kind == 'acclaimed' and imdb is not None:
-                outside = imdb.get(media, [])[:truth_k]
-            elif kind == 'standup':
+            outside = None                           # a second, independent list: Wikidata (Stand-up)
+            if kind == 'standup':
                 outside = standup_truth(sparql, media, closure(), today, truth_k)
             if outside:
                 f2, t2, m2 = af.score(outside, have)
@@ -540,8 +490,8 @@ def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, se
 
     def by(side):
         return {lab: sum(1 for g in gaps if g['side'] == side and g['label'] == lab) for lab in af.LABELS}
-    if ot or kind == 'acclaimed':
-        row['outside'] = {'source': 'IMDb top list' if kind == 'acclaimed' else 'Wikidata stand-up items',
+    if ot:
+        row['outside'] = {'source': 'Wikidata stand-up items',
                           'found': of, 'truth': ot, 'recall': af.pct(of, ot), 'gaps': by('outside_recall')}
     if kind in ('network', 'standup'):
         row['truth_precision'] = {'ok': tok, 'judged': tj, 'unjudged': tun, 'precision': af.pct(tok, tj), 'gaps': by('truth_precision')}
@@ -551,18 +501,13 @@ def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, se
 
 # ---------- the weekly check's glue (kept here so accuracy_check.py only grows by a small block) ----------
 
-def run_all(rules_cards, spec, order_of, tmdb, sparql, today, n_sample, seed, imdb_lines=imdb_ratings_lines):
-    """Measure every kind in rules_cards {kind: [cards]}. -> (summary rows, gap rows, notes). A Wikidata / IMDb / TMDB
+def run_all(rules_cards, spec, order_of, tmdb, sparql, today, n_sample, seed):
+    """Measure every kind in rules_cards {kind: [cards]}. -> (summary rows, gap rows, notes). A Wikidata / TMDB
     outage is a note, never a problem."""
-    rows, gaps, notes, imdb = [], [], [], None
-    if rules_cards.get('acclaimed'):
-        try:
-            imdb = imdb_truth(imdb_lines(), sparql)
-        except RuntimeError as e:
-            notes.append(f'Acclaimed: the IMDb list was not read this week ({e}); only the TMDB claim was measured')
+    rows, gaps, notes = [], [], []
     for kind, cs in rules_cards.items():
         try:
-            row, g = measure_rules(kind, cs, spec, order_of, tmdb, sparql, today, n_sample, seed, imdb)
+            row, g = measure_rules(kind, cs, spec, order_of, tmdb, sparql, today, n_sample, seed)
         except RuntimeError as e:
             notes.append(f'{kind} cards not measured this week: {e}')
             continue

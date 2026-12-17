@@ -146,7 +146,7 @@ class NewRowsNeverAlarmOnNumbers(unittest.TestCase):
 
     def test_committed_baseline_holds_no_numbers_for_new_rows(self):
         news = {k: v for k, v in self.BASE.items() if k.startswith('new-')}
-        self.assertEqual(len(news), 21)
+        self.assertEqual(len(news), 11)
         self.assertTrue(all(set(v) == {'code_bugs'} for v in news.values()))
 
     def test_lower_recall_and_precision_than_last_week_raise_nothing(self):

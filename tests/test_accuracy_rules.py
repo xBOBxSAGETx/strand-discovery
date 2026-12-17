@@ -50,8 +50,8 @@ class Mapping(unittest.TestCase):
 
     def test_pick_cards_kinds_and_counts(self):
         got = {k: len(ar.pick_cards(SPEC, k, 99, 's')) for k in ar.KINDS}
-        self.assertEqual(got, {'network': 17, 'acclaimed': 1, 'hidden': 1, 'standup': 1})
-        self.assertEqual(sum(got.values()) - got['network'], 3)
+        self.assertEqual(got, {'network': 17, 'standup': 1})
+        self.assertEqual(sum(got.values()) - got['network'], 1)
         a = ar.pick_cards(SPEC, 'network', 12, 'audit-96')
         self.assertEqual(len(a), 12)
         self.assertEqual(a, ar.pick_cards(SPEC, 'network', 12, 'audit-96'))         # stable
@@ -63,15 +63,6 @@ class Mapping(unittest.TestCase):
         rows = [{'id': '1399', 'sl': '90', 'd': '2011-04-17T00:00:00Z'}, {'id': '777', 'sl': '5', 'd': '2031-01-01T00:00:00Z'},
                 {'id': '55', 'sl': '3'}]
         self.assertEqual(ar.parse_truth(rows, 'series', TODAY), ['series:1399', 'series:55'])
-
-    def test_imdb_weighted_top_and_mapping(self):
-        lines = ['tconst\taverageRating\tnumVotes', 'tt1\t9.0\t30000', 'tt2\t9.3\t26000', 'tt3\t9.9\t100', 'tt4\t8.0\t900000']
-        self.assertEqual(ar.imdb_top(lines, 'movie'), ['tt2', 'tt1', 'tt4'])        # 100 votes is under the 25,000 floor
-        rows = {'tt2': [{'i': 'tt2', 'm': '238'}], 'tt1': [{'i': 'tt1', 't': '5'}], 'tt4': []}
-        got = ar.imdb_truth(lines, lambda q: [r for k, v in rows.items() if f'"{k}"' in q for r in v])
-        self.assertEqual(got['movie'], ['movie:238'])                                # tt1 is a series: not a movie key
-        self.assertEqual(got['series'], ['series:5'])
-
 
 class Standup(unittest.TestCase):
     def test_no_query_mixes_a_path_with_a_class_union(self):
@@ -96,13 +87,6 @@ class Standup(unittest.TestCase):
 class Rules(unittest.TestCase):
     def r(self, slug, media):
         return CARDS[slug], ar.rules_of('x', CARDS[slug], media, SPEC)
-
-    def test_hidden_gem_ceiling_drift_is_not_a_code_bug(self):
-        card, r = self.r('acclaimed-hidden-gems', 'movie')
-        near = ar.facts(det(3, date='2015-01-01', votes=1520, rating=7.6), 'movie')       # 1.3% over 1500
-        far = ar.facts(det(4, date='2015-01-01', votes=5000, rating=7.6), 'movie')
-        self.assertEqual(ar.classify_extra(near, 'movie', card, r, TODAY)[0], 'source limit')
-        self.assertEqual(ar.classify_extra(far, 'movie', card, r, TODAY)[0], 'code bug')
 
     def test_standup_movie_floor_is_20_minutes_and_keyword_is_a_tag(self):
         card, r = self.r('standup-top', 'movie')

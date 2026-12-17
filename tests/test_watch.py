@@ -66,7 +66,7 @@ def baseline(net, tmdb, **kw):
     return state
 
 
-NETFLIX = ['streaming-netflix']      # one card per service (#143): Popular + New (+ Top Rated where kept) are parts of it
+NETFLIX = ['new-on-streaming', 'new-tv-seasons', 'streaming-netflix']      # one card per service (#143): Popular + New (+ Top Rated where kept) are parts of it
 FLIPPED = {'total_results': 501, 'results': [{'id': i} for i in range(1, 21)]}
 
 
@@ -91,8 +91,8 @@ class WatchTests(unittest.TestCase):
         state = baseline(self.net, self.tmdb)
         self.net.bodies[watch.FEED_URLS['won']] = b'a new post'
         res = self.run_again(state)
-        self.assertEqual(res['cards'], ['streaming-netflix'])
-        self.assertEqual(res['reasons'], {'streaming-netflix': ['feed won changed']})
+        self.assertEqual(res['cards'], ['new-on-streaming', 'streaming-netflix'])
+        self.assertEqual(res['reasons']['streaming-netflix'], ['feed won changed'])
 
     def test_feed_200_with_the_same_body_is_nothing(self):
         state = baseline(self.net, self.tmdb)
@@ -104,12 +104,7 @@ class WatchTests(unittest.TestCase):
         state = baseline(self.net, self.tmdb)
         self.net.bodies[watch.FEED_URLS['wodp']] = b'new'
         self.assertEqual(self.run_again(state)['cards'],
-                         ['streaming-disneyplus', 'streaming-hbo-max', 'streaming-hulu'])
-
-    def test_mdblist_200_gives_its_card(self):
-        state = baseline(self.net, self.tmdb)
-        self.net.bodies[watch.MDBLIST_JSON.format(list='apg2886/oscar-best-picture-winners')] = b'[1]'
-        self.assertEqual(self.run_again(state)['cards'], ['awards-oscar-best-picture'])
+                         ['new-on-streaming', 'streaming-disneyplus', 'streaming-hbo-max', 'streaming-hulu'])
 
     # ---- provider fingerprints: a change counts when two runs in a row read it (#79: cache noise)
     def test_one_odd_provider_reading_is_not_a_change(self):
@@ -193,7 +188,6 @@ class WatchTests(unittest.TestCase):
         src = (ROOT / 'generator' / 'arrivals.py').read_text(encoding='utf-8')
         for url in watch.FEED_URLS.values():
             self.assertIn(url, src)
-        self.assertIn("MDBLIST_JSON = 'https://mdblist.com/lists/{list}/json'", (ROOT / 'generator' / 'build.py').read_text(encoding='utf-8'))
 
     def test_fingerprint_query_is_the_new_cards_discover_query(self, today='2026-10-15'):
         """fp_params must equal what build.discover sends for page 1 of the same card (drift guard). build.TODAY is
@@ -204,7 +198,7 @@ class WatchTests(unittest.TestCase):
         build.TODAY = today
         build.tmdb = lambda path, **p: (seen.append((path, p)), {'results': [], 'total_results': 0, 'total_pages': 0})[1]
         try:
-            for slug in ('streaming-netflix', 'streaming-tubi', 'streaming-mubi'):
+            for slug in ('streaming-netflix', 'streaming-hulu', 'streaming-discoveryplus'):
                 union = next(c for c in SPEC['catalogs'] if c['slug'] == slug)
                 card = copy.deepcopy(next(p for p in build.union_parts(union) if p['sort'] == 'new'))   # #143: New is a part
                 for media in ('movie', 'series'):

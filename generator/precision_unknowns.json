@@ -1,14 +1,5 @@
 [
  {
-  "provider": "tubi",
-  "type": "movie",
-  "tmdb": 257344,
-  "title": "Pixels",
-  "year": 2015,
-  "source": "one source (Vital Thrills Tubi Sept 2026 schedule); JustWatch lists it elsewhere, Tubi has no official list; single-source drop (P4) evaluated and not adopted",
-  "added": "2026-09-28"
- },
- {
   "provider": "disneyplus",
   "type": "series",
   "tmdb": 261102,

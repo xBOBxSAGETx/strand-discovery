@@ -237,6 +237,8 @@ def harness(work, verbose=True):
     done_of = lambda st, src: set(st.get('catchup', {}).get('sources', {}).get(src, {}).get('done', {}))
     sig_urls = lambda st: {o[6] for prov in st['providers'].values() for v in (prov.get('signals') or {}).values()
                            for o in v['o']}
+    # a service without a Streaming card records no signals
+    carded = lambda urls: {u for u in urls if not any(f'/{s}-' in u for s in ('tubi', 'britbox', 'acorn-tv'))}
     post_paths = lambda reqs, site: [r[2].strip('/') for r in reqs if r[1] == site and r[2].count('/') == 2 and
                                      not r[2].endswith(('.xml', '/feed/'))]
     try:
@@ -253,7 +255,7 @@ def harness(work, verbose=True):
         check(not any(r[0] == 1 and r[1] == 'vt' for r in LOG[last_429 + 1:]), '(a) no VT request after the stop')
         check(len(d1) == 8 and set(VT_FEED) <= {u.split('/')[-2] for u in d1},
               f'(a) progress persisted: 8 VT posts done in the first_seen state (3 feed + 5 catch-up): {len(d1)}')
-        check(d1 <= sig_urls(st1), '(a) every post marked done has its signals in the same state write')
+        check(carded(d1) <= sig_urls(st1), '(a) every post marked done has its signals in the same state write')
         rep1 = s1.get('catchup', {}).get('vt', {})
         check(rep1.get('state', '').startswith('stopped: HTTP 429') and rep1.get('pending') == 22 and
               rep1.get('listed') == 30,
@@ -285,7 +287,7 @@ def harness(work, verbose=True):
         check(not any(r[1] == 'wodp' and ('sitemap' in r[2] or r[2].strip('/') in WODP_POSTS and
                                           r[2].strip('/') not in WODP_FEED) for r in r2),
               '(b) wodp (done, not due) makes no catch-up request')
-        check(d2 <= sig_urls(st2), '(b) signals of all done posts in the state')
+        check(carded(d2) <= sig_urls(st2), '(b) signals of all done posts in the state')
 
         # ---- run 3: the last 2
         p3, s3, r3 = run(3, '2026-09-30')

@@ -1,4 +1,4 @@
-"""Find the best logo source for every streaming service, network and studio card -> generator/logo_sources.json.
+"""Find the best logo source for every streaming service and network card -> generator/logo_sources.json.
 
   python logo_sources.py <table.csv>
 
@@ -90,12 +90,6 @@ def main():
                                                'transparent': False, 'boxy': False, 'max_width_available': 0}
             out[slug] = src
             group = 'network'
-        elif slug.startswith('studio-'):
-            name, cid = c['title'], int(c['movie']['with_companies'].split('|')[0])
-            src = describe('company', cid) or {'kind': 'company', 'id': cid, 'desc': 'no logo', 'width': 0, 'height': 0,
-                                               'transparent': False, 'boxy': False, 'max_width_available': 0}
-            out[slug] = src
-            group = 'studio'
         else:
             continue
         flags = []

@@ -1,6 +1,6 @@
 """Render uniform card artwork (JPEG) for every card in art.json into art/cards/.
 
-Wide 1280x720 for everything except people (poster 600x900). Images come from TMDB (TMDB_API_KEY env, never printed).
+Wide 1280x720 (a poster shape, 600x900, is also supported). Images come from TMDB (TMDB_API_KEY env, never printed).
 Every render is checked (exact size, title fits in <= 2 lines, background found, file < MAX_BYTES, logo drawn when
 specced); failures are listed and the run exits 1. A per-card log goes to art/render-log.json.
 
@@ -22,7 +22,6 @@ MAX_BYTES = 250_000
 SAFE = 0.04      # every text / badge / logo must sit >= 4% inside each edge
 MIN_TEXT_CONTRAST = 4.5
 SCRIM_STEPS = (1.0, 1.2, 1.4, 1.6, 1.9, 2.4)   # tried in order: the lightest scrim that keeps the text readable
-PORTRAIT_W = 480  # comedian cards: a full-height 2:3 portrait on the right, so no head is ever cropped
 LABEL_PX = {'wide': 64, 'poster': 56}   # duplicate-name label, read from the couch
 PARTICLES = {'a', 'an', 'and', 'da', 'de', 'del', 'della', 'der', 'di', 'du', 'la', 'le', 'of', 'the', 'van', 'von', '&'}
 LOGO_BOX = {'wide': (300, 120), 'poster': (220, 90)}   # wordmark logos (networks/studios) fit inside this box
@@ -62,8 +61,6 @@ def background_path(bg):
         return tmdb(f"/tv/{bg['id']}")['backdrop_path']
     if k == 'collection':
         return tmdb(f"/collection/{bg['id']}")['backdrop_path']
-    if k == 'person':
-        return tmdb(f"/person/{bg['id']}")['profile_path']
     if k == 'search_movie':
         res = tmdb('/search/movie', query=bg['query'], year=bg.get('year', ''))['results']
         return res[0]['backdrop_path']
@@ -165,7 +162,7 @@ def draw_text(draw, card, size, fails, log):
     w, h = size
     wide = card['shape'] == 'wide'
     margin = 64 if wide else 40
-    max_w = w - 2 * margin - (PORTRAIT_W if card.get('portrait') else 0)
+    max_w = w - 2 * margin
     title_f, lines = fit_lines(draw, card['title'], max_w, 104 if wide else 72, 'ExtraBold')
     if title_f is None:
         fails.append('title does not fit in 2 lines')
@@ -208,20 +205,6 @@ def shade_for_text(base, card):
     return out, ratio
 
 
-def portrait_canvas(img, size):
-    """Comedian card: the whole portrait, full height on the right, over a blurred dim copy of itself."""
-    w, h = size
-    base = cover(img, size).filter(ImageFilter.GaussianBlur(40))
-    base = Image.blend(base, Image.new('RGBA', size, (0, 0, 0, 255)), 0.45)
-    person = cover(img, (PORTRAIT_W, h))
-    feather = Image.new('L', (PORTRAIT_W, h), 255)
-    d = ImageDraw.Draw(feather)
-    for x in range(120):
-        d.line((x, 0, x, h), fill=int(255 * x / 120))
-    base.paste(person, (w - PORTRAIT_W, 0), feather)
-    return base
-
-
 def render(card):
     """Returns (path, log dict, list of failed checks)."""
     size = SIZES[card['shape']]
@@ -229,8 +212,7 @@ def render(card):
     fails, log = [], {'slug': card['slug'], 'shape': card['shape']}
     bg_path = background_path(card['bg']) if card.get('bg') else None
     if bg_path:
-        image = fetch_image(bg_path)
-        base = portrait_canvas(image, size) if card.get('portrait') else cover(image, size)
+        base = cover(fetch_image(bg_path), size)
     else:
         fails.append('no background')
         base = Image.new('RGBA', size, (28, 28, 34, 255))

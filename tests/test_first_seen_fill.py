@@ -13,7 +13,7 @@ import json, os, subprocess, sys, tempfile, textwrap, unittest
 from pathlib import Path
 
 GEN = Path(__file__).resolve().parents[1] / 'generator'
-SLUG = 'acorn-tv'                       # any subscription provider of the spec; its real query params are used
+SLUG = 'starz'                       # any subscription provider of the spec; its real query params are used
 
 STUB = textwrap.dedent('''
     import json, os, sys

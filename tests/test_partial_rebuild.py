@@ -17,8 +17,8 @@ import build  # noqa: E402
 
 LIVE_URL = 'http://live.test/'
 REAL = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
-SLUGS = list(dict.fromkeys(['studio-a24', 'theme-heist', 'theme-zombies'] + [c['slug'] for c in REAL['catalogs'][:12]]))[:12]
-SIZES = {'studio-a24': 250, 'theme-heist': 130, 'theme-zombies': 40}      # others: 60
+SLUGS = list(dict.fromkeys(['network-hbo', 'network-amc', 'network-fx'] + [c['slug'] for c in REAL['catalogs'][:12]]))[:12]
+SIZES = {'network-hbo': 250, 'network-amc': 130, 'network-fx': 40}      # others: 60
 
 
 def items(slug, n, tag):
@@ -71,11 +71,11 @@ class Partial(unittest.TestCase):
         return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
     def test_only_listed_cards_replaced(self):
-        self.run_build(self.out, 'new', allowed={'studio-a24', 'theme-heist'}, cards='sd-studio-a24,theme-heist',
-                       sizes={'studio-a24': 180, 'theme-heist': 130})        # a24 shrinks: 250 -> 180 (3 pages -> 2)
+        self.run_build(self.out, 'new', allowed={'network-hbo', 'network-amc'}, cards='sd-network-hbo,network-amc',
+                       sizes={'network-hbo': 180, 'network-amc': 130})        # hbo shrinks: 250 -> 180 (3 pages -> 2)
         live, new = self.files(self.live), self.files(self.out)
         listed = lambda f: any(f.startswith(f'catalog/movie/sd-{s}') and not f.startswith(f'catalog/movie/sd-{s}-')
-                               for s in ('studio-a24', 'theme-heist'))
+                               for s in ('network-hbo', 'network-amc'))
         unlisted = [f for f in live if f.startswith('catalog/') and not listed(f)]
         self.assertTrue(unlisted)
         for f in unlisted:                                                  # byte-identical, nothing missing
@@ -83,26 +83,26 @@ class Partial(unittest.TestCase):
         self.assertEqual({f for f in new if f.startswith('catalog/') and not listed(f)}, set(unlisted))
         changed = [f for f in new if listed(f)]
         self.assertTrue(any(new[f] != live.get(f) for f in changed))
-        self.assertNotIn('catalog/movie/sd-studio-a24/skip=200.json', new)  # old page 3 is gone, not left behind
-        self.assertIn('catalog/movie/sd-studio-a24/skip=180.json', new)     # new terminal page
-        self.assertIn(b'new studio-a24 0', new['catalog/movie/sd-studio-a24.json'])
+        self.assertNotIn('catalog/movie/sd-network-hbo/skip=200.json', new)  # old page 3 is gone, not left behind
+        self.assertIn('catalog/movie/sd-network-hbo/skip=180.json', new)     # new terminal page
+        self.assertIn(b'new network-hbo 0', new['catalog/movie/sd-network-hbo.json'])
         self.assertEqual(live['.nojekyll'], new['.nojekyll'])
 
     def test_manifest_and_summary_consistent(self):
-        self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24', sizes={'studio-a24': 180})
+        self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo', sizes={'network-hbo': 180})
         manifest = json.loads((self.out / 'manifest.json').read_text(encoding='utf-8'))
         summary = json.loads((self.out / 'summary.json').read_text(encoding='utf-8'))
         live_m = json.loads((self.live / 'manifest.json').read_text(encoding='utf-8'))
         ids = [f"sd-{c['slug']}" for c in self.spec['catalogs']]
         self.assertEqual([e['id'] for e in manifest['catalogs']], ids)            # spec order, no loss, no dup
         for e, o in zip(manifest['catalogs'], live_m['catalogs']):
-            if e['id'] != 'sd-studio-a24':
+            if e['id'] != 'sd-network-hbo':
                 self.assertEqual(e, o)
         expected = {i: SIZES.get(i[3:], 60) for i in ids}
-        expected['sd-studio-a24'] = 180
+        expected['sd-network-hbo'] = 180
         self.assertEqual(summary['catalogs'], expected)
         self.assertEqual(summary['total_items'], sum(expected.values()))
-        self.assertEqual(summary['partial']['cards'], ['studio-a24'])
+        self.assertEqual(summary['partial']['cards'], ['network-hbo'])
         # genre_pages are re-read from the merged site, so they match what is really there
         genre = [p for p in (self.out / 'catalog').rglob('*.json') if 'genre=' in p.name]
         self.assertEqual(summary['genre_pages']['files'], len(genre))
@@ -111,58 +111,58 @@ class Partial(unittest.TestCase):
                          sum(len(x['options']) for e in manifest['catalogs'] for x in e['extra'] if x['name'] == 'genre'))
         rows = list(csv.reader((self.out / 'report.csv').read_text(encoding='utf-8').splitlines(True)))
         self.assertEqual([r[7] for r in rows[1:]], ids)
-        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-studio-a24'], '180')
-        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-theme-heist'], '130')
+        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-network-hbo'], '180')
+        self.assertEqual(dict((r[7], r[9]) for r in rows[1:])['sd-network-amc'], '130')
 
     def test_forced_empty_card_blocks(self):
         with self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'theme-zombies'}, cards='theme-zombies',
-                           sizes={'theme-zombies': 0})
+            self.run_build(self.out, 'new', allowed={'network-fx'}, cards='network-fx',
+                           sizes={'network-fx': 0})
         self.assertIn('empty catalogs', str(e.exception.code))
 
     def test_drop_over_70_percent_blocks(self):
         with self.assertRaises(SystemExit) as e:                    # 130 -> 20 (-85%)
-            self.run_build(self.out, 'new', allowed={'theme-heist'}, cards='theme-heist', sizes={'theme-heist': 20})
+            self.run_build(self.out, 'new', allowed={'network-amc'}, cards='network-amc', sizes={'network-amc': 20})
         self.assertIn('lost >70%', str(e.exception.code))
 
     def test_small_partial_may_shrink_one_card_40_percent(self):
-        # 2 listed cards: no total check, only the per-card ones. a24 250 -> 150 (-40%) is a legitimate shrink.
-        self.run_build(self.out, 'new', allowed={'studio-a24', 'theme-zombies'}, cards='studio-a24,theme-zombies',
-                       sizes={'studio-a24': 150, 'theme-zombies': 40})      # listed total 290 -> 190 (-34%)
+        # 2 listed cards: no total check, only the per-card ones. hbo 250 -> 150 (-40%) is a legitimate shrink.
+        self.run_build(self.out, 'new', allowed={'network-hbo', 'network-fx'}, cards='network-hbo,network-fx',
+                       sizes={'network-hbo': 150, 'network-fx': 40})      # listed total 290 -> 190 (-34%)
         summary = json.loads((self.out / 'summary.json').read_text(encoding='utf-8'))
-        self.assertEqual(summary['catalogs']['sd-studio-a24'], 150)
+        self.assertEqual(summary['catalogs']['sd-network-hbo'], 150)
 
     def test_twelve_card_partial_total_down_35_percent_blocks(self):
         self.assertEqual(len(SLUGS), 12)
         sizes = {s: 39 for s in SLUGS}                              # every card 60 -> 39 (-35%): under 70% per card
-        sizes['studio-a24'], sizes['theme-heist'], sizes['theme-zombies'] = 163, 85, 26   # 250/130/40 -35% too
+        sizes['network-hbo'], sizes['network-amc'], sizes['network-fx'] = 163, 85, 26   # 250/130/40 -35% too
         with self.assertRaises(SystemExit) as e:
             self.run_build(self.out, 'new', allowed=set(SLUGS), cards=','.join(SLUGS), sizes=sizes)
         self.assertIn('total items of the listed catalogs dropped', str(e.exception.code))
         sizes = {s: 48 for s in SLUGS}                              # -20%: fine
-        sizes['studio-a24'], sizes['theme-heist'], sizes['theme-zombies'] = 200, 104, 32
+        sizes['network-hbo'], sizes['network-amc'], sizes['network-fx'] = 200, 104, 32
         self.run_build(self.out.parent / 'out2', 'new', allowed=set(SLUGS), cards=','.join(SLUGS), sizes=sizes)
 
     def test_unknown_card_fails(self):
         with self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed=set(), cards='studio-a24x')
+            self.run_build(self.out, 'new', allowed=set(), cards='network-hbox')
         self.assertIn('names no known card', str(e.exception.code))
 
     def test_parse_cards(self):
         cats = self.spec['catalogs']
         self.assertIsNone(build.parse_cards('', cats))
         self.assertIsNone(build.parse_cards('  ', cats))
-        self.assertEqual(build.parse_cards('sd-studio-a24, theme-heist\nsd-theme-heist', cats),
-                         {'studio-a24', 'theme-heist'})
+        self.assertEqual(build.parse_cards('sd-network-hbo, network-amc\nsd-network-amc', cats),
+                         {'network-hbo', 'network-amc'})
         f = Path(self.tmp.name) / 'cards.txt'
-        f.write_text('sd-studio-a24\ntheme-heist,', encoding='utf-8')
-        self.assertEqual(build.parse_cards(str(f), cats), {'studio-a24', 'theme-heist'})
+        f.write_text('sd-network-hbo\nnetwork-amc,', encoding='utf-8')
+        self.assertEqual(build.parse_cards(str(f), cats), {'network-hbo', 'network-amc'})
 
     def test_damaged_cache_blocks(self):
         genre = next(p for p in (self.live / 'catalog').rglob('*.json') if 'genre=' in p.name)
         genre.unlink()                                     # a half-restored cache: genre pages differ from its summary
         with self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24', sizes={'studio-a24': 250})
+            self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo', sizes={'network-hbo': 250})
         self.assertIn('cached site is damaged', str(e.exception.code))
 
     def test_stale_cache_blocks(self):
@@ -173,13 +173,13 @@ class Partial(unittest.TestCase):
                 return json.dumps({**json.loads(real(url)), 'generated_at': 'newer-deploy'}).encode()
             return real(url)
         with mock.patch.object(build, 'fetch_bytes', fetch), self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24', sizes={'studio-a24': 250})
+            self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo', sizes={'network-hbo': 250})
         self.assertIn('is not the live one', str(e.exception.code))
 
     def test_no_cache_blocks(self):
         with mock.patch.dict(os.environ, {'SD_BASE_DIR': str(Path(self.tmp.name) / 'missing')}), \
                 self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24')
+            self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo')
         self.assertIn('no cached copy', str(e.exception.code))
 
     def test_live_deploy_during_build_blocks(self):
@@ -192,23 +192,23 @@ class Partial(unittest.TestCase):
                     return json.dumps({'generated_at': 'someone-deployed'}).encode()
             return real(url)
         with mock.patch.object(build, 'fetch_bytes', fetch), self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24', sizes={'studio-a24': 250})
+            self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo', sizes={'network-hbo': 250})
         self.assertIn('deployed while this partial build ran', str(e.exception.code))
 
     def test_new_card_without_state_blocks(self):
         for c in self.spec['catalogs']:
-            if c['slug'] == 'studio-a24':
+            if c['slug'] == 'network-hbo':
                 c['provider'] = 'netflix'
         (Path(self.tmp.name) / 'gen' / 'spec.json').write_text(json.dumps(self.spec, ensure_ascii=False), encoding='utf-8')
         with mock.patch.object(build, 'FS_SUMMARY', None), self.assertRaises(SystemExit) as e:
-            self.run_build(self.out, 'new', allowed={'studio-a24'}, cards='studio-a24')
+            self.run_build(self.out, 'new', allowed={'network-hbo'}, cards='network-hbo')
         self.assertIn('first_seen state is missing', str(e.exception.code))
 
     def test_full_build_is_default(self):
         self.run_build(self.out, 'new', allowed=None, cards='')               # no list: everything is rebuilt
         summary = json.loads((self.out / 'summary.json').read_text(encoding='utf-8'))
         self.assertNotIn('partial', summary)
-        self.assertIn(b'new theme-heist 0', (self.out / 'catalog/movie/sd-theme-heist.json').read_bytes())
+        self.assertIn(b'new network-amc 0', (self.out / 'catalog/movie/sd-network-amc.json').read_bytes())
         self.assertEqual(len(summary['catalogs']), len(SLUGS))
 
 

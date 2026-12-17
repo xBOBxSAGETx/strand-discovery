@@ -1,4 +1,4 @@
-"""Logo cards (streaming services, networks, studios).
+"""Logo cards (streaming services, networks).
 
 A logo card is the brand's own logo, large and centred, on a field in the brand's colour: no movie imagery, so it
 never goes stale. The variant is a pill badge top-right ("NEW" / "TOP RATED"; Popular has none) and the category

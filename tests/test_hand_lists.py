@@ -60,7 +60,8 @@ class HandListData(unittest.TestCase):
         for name in build.HAND_LISTS:
             with self.subTest(list=name):
                 groups = build.load_hand_list(name)
-                self.assertTrue(groups, f'{name}: loaded nothing')
+                if name != 'exclude':           # per-card exclusions: only the removed awards cards had any
+                    self.assertTrue(groups, f'{name}: loaded nothing')
                 self.assertEqual(validate(name, groups), [])
 
     def test_known_gaps_are_still_gaps(self):
