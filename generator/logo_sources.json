@@ -270,26 +270,6 @@
   "boxy": false,
   "max_width_available": 1000
  },
- "network-apple-tv": {
-  "kind": "network",
-  "id": 2552,
-  "desc": "network 2552 /bngHRFi794mnMq34gfVcm9nDxN1.png 1198x594 (.svg)",
-  "width": 2000,
-  "height": 992,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1198
- },
- "network-netflix": {
-  "kind": "network",
-  "id": 213,
-  "desc": "network 213 /wwemzKWzjKYJFfCeiB57q3r4Bcm.png 1000x268 (.svg)",
-  "width": 2000,
-  "height": 538,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1000
- },
  "network-showtime": {
   "kind": "network",
   "id": 67,
@@ -390,56 +370,6 @@
   "boxy": false,
   "max_width_available": 143
  },
- "network-hulu": {
-  "kind": "network",
-  "id": 453,
-  "desc": "network 453 /pqUTCleNUiTLAVlelGxUgWn1ELh.png 1000x329 (.svg)",
-  "width": 2000,
-  "height": 660,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1000
- },
- "network-prime-video": {
-  "kind": "network",
-  "id": 1024,
-  "desc": "network 1024 /b101wkFX6ldhHsBpxc0aC9jyaWt.png 2000x431 (.svg)",
-  "width": 2000,
-  "height": 432,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 2000
- },
- "network-peacock": {
-  "kind": "network",
-  "id": 3353,
-  "desc": "network 3353 /7Y2AtOyMUWCIopISOWv1XwTCJmw.png 2000x616 (.png)",
-  "width": 2000,
-  "height": 616,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 2000
- },
- "network-hbo-max": {
-  "kind": "network",
-  "id": 3186,
-  "desc": "network 3186 /nmU0UMDJB3dRRQSTUqawzF2Od1a.png 1100x190 (.svg)",
-  "width": 2000,
-  "height": 347,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1100
- },
- "network-paramountplus": {
-  "kind": "network",
-  "id": 4330,
-  "desc": "network 4330 /fi83B1oztoS47xxcemFdPMhIzK.png 1100x254 (.svg)",
-  "width": 2000,
-  "height": 462,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1100
- },
  "network-pbs": {
   "kind": "network",
   "id": 14,
@@ -459,16 +389,6 @@
   "transparent": true,
   "boxy": false,
   "max_width_available": 1651
- },
- "network-starz": {
-  "kind": "network",
-  "id": 318,
-  "desc": "network 318 /kTCrZbJAosFqnhZouu5DQ0zJX1g.png 1248x283 (.png)",
-  "width": 1248,
-  "height": 283,
-  "transparent": true,
-  "boxy": false,
-  "max_width_available": 1248
  },
  "network-the-cw": {
   "kind": "network",

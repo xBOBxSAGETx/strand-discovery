@@ -12,19 +12,21 @@ NO_GENRES = {'80', '99', '10762', '10763', '10764', '10766', '10767'}   # crime,
 
 def problems(card):
     """What is wrong with a hidden-gem card's rule (empty list = fine)."""
-    out, media = [], card['media'][0]
-    p = card[media if media == 'movie' else 'series']
-    if p.get('vote_average.gte', 0) < 7.5:
-        out.append('rating floor under 7.5')
-    if not 0 < p.get('vote_count.lte', 10**9) <= 1500 or card['min_votes'] < 100:
-        out.append('vote band missing or too loose')
-    if media == 'series':
-        if not NO_GENRES <= set(p.get('without_genres', '').split('|')):
-            out.append('soap/crime/documentary/talk/news/reality/kids not excluded')
-        if p.get('first_air_date.gte', '0') < '2000':
-            out.append('no first_air_date window (1950s-90s staples)')
-    elif card.get('min_age_days', 0) < 730:
-        out.append('this and last year releases not excluded')
+    out = []
+    for media in card['media']:
+        p = card[media]
+        votes, age = (v[media] if isinstance(v, dict) else v for v in (card['min_votes'], card.get('min_age_days', 0)))
+        if p.get('vote_average.gte', 0) < 7.5:
+            out.append('rating floor under 7.5')
+        if not 0 < p.get('vote_count.lte', 10**9) <= 1500 or votes < 100:
+            out.append('vote band missing or too loose')
+        if media == 'series':
+            if not NO_GENRES <= set(p.get('without_genres', '').split('|')):
+                out.append('soap/crime/documentary/talk/news/reality/kids not excluded')
+            if p.get('first_air_date.gte', '0') < '2000':
+                out.append('no first_air_date window (1950s-90s staples)')
+        elif age < 730:
+            out.append('this and last year releases not excluded')
     return out
 
 
@@ -35,7 +37,8 @@ class HiddenGemsRule(unittest.TestCase):
 
     def test_new_rule_in_spec(self):
         cards = self.cards()
-        self.assertEqual(set(cards), {'acclaimed-hidden-gem-movies', 'acclaimed-hidden-gem-tv'})
+        self.assertEqual(set(cards), {'acclaimed-hidden-gems'})
+        self.assertEqual(cards['acclaimed-hidden-gems']['media'], ['movie', 'series'])
         for slug, c in cards.items():
             self.assertEqual(problems(c), [], slug)
 

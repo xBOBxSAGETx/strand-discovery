@@ -343,6 +343,12 @@ SORTS = {
 }
 
 
+def min_age_of(card, media):
+    """min_age_days: one number, or {movie, series} on a card that holds both under different floors."""
+    v = card.get('min_age_days') or 0
+    return v.get(media, 0) if isinstance(v, dict) else v
+
+
 def depth_of(card, dflt):
     return card.get('depth') or dflt['depth'][card['sort']]
 
@@ -391,8 +397,8 @@ def discover(card, media, depth, dflt):
         votes = votes[media]
     params = {'sort_by': sort, 'include_adult': 'false', 'vote_count.gte': votes, **card.get(media, {})}
     cutoff = TODAY
-    if card.get('min_age_days'):              # e.g. hidden gems: at least a year old
-        cutoff = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=card['min_age_days'])).isoformat()
+    if min_age_of(card, media):               # e.g. hidden gems: at least a year old
+        cutoff = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=min_age_of(card, media))).isoformat()
     if not movie and card.get('tv_air_window'):   # any episode aired recently (new seasons of old shows count)
         params.pop('first_air_date.lte', None)
         params.update({'air_date.gte': (dt.date.fromisoformat(TODAY) - dt.timedelta(days=card['tv_air_window'])).isoformat(),
@@ -482,6 +488,8 @@ def add_must_haves(card, media, metas):
         m = have.get(f'tmdb:{tid}') or details_preview(media, tid)
         if m and m not in first:
             first.append(m)
+        elif not m and _stable.get(f'{media}:{tid}', False) is None:     # TMDB answered: no such released title (#197)
+            _missed.append(f"{card['slug']} {media}:{tid} (must-have unknown to TMDB or not released)")
     return first + [m for m in metas if m not in first]
 
 
@@ -552,7 +560,7 @@ def correction_rule(card, dflt, media, d):
             return 'not on the card\'s service'
     if arrival_mode(card) or first_seen_mode(card):
         return None
-    if card.get('min_age_days') and date > (dt.date.fromisoformat(TODAY) - dt.timedelta(days=card['min_age_days'])).isoformat():
+    if min_age_of(card, media) and date > (dt.date.fromisoformat(TODAY) - dt.timedelta(days=min_age_of(card, media))).isoformat():
         return 'min_age_days'
     votes = card.get('min_votes', 10)
     if isinstance(votes, dict):
@@ -634,6 +642,30 @@ def _insert(metas, new, key, desc):
     metas.insert(above[-1] + 1 if above else keyed[0][0], new)
 
 
+_missed = []      # hand adds this run did not put on their card (issue #197): main() fails on any
+
+
+def override_problems(spec, root=None):
+    """Every hand override whose card does not exist, so it would be silently ignored (issue #197) -> ['file: key']."""
+    root = Path(root or HERE)
+    slugs = {c['slug'] for c in spec['catalogs']} | {p['slug'] for c in spec['catalogs'] for p in c.get('parts', [])}
+    logos = {f"streaming:{c['provider']}" for c in spec['catalogs'] if c.get('provider')} | \
+        {'streaming:' + s[len('streaming-'):] for s in slugs if s.startswith('streaming-')}
+
+    def read(name):
+        path = Path(root) / f'{name}.json'
+        return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    bad = [f'{name}: {key}' for name in ('corrections', 'theme_must_haves', 'studio_distributed')
+           if (Path(root) / f'{name}.json').exists()
+           for key in load_hand_list(name, spec, Path(root) / f'{name}.json') if key not in slugs]
+    bad += [f'art_overrides: {k}' for k in read('art_overrides') if k != '_avoid' and k not in slugs]
+    logo_sources = read('logo_sources')
+    bad += [f'logo_sources: {k}' for k in logo_sources if not k.startswith('_') and k not in slugs | logos]
+    # a logo card never reads its pin, so a pin there is as dead as one for a card that is gone
+    bad += [f'art_pinned: {k}' for k in read('art_pinned').get('pinned', {}) if k not in slugs or k in logo_sources]
+    return sorted(bad)
+
+
 def apply_corrections(card, metas, depth, dflt=None):
     """Issue #129 (part of #117): OUR OWN corrections list (generator/corrections.json), one step at the end of build_one
     for every card kind. A union card only removes here (its New / Top parts have other slugs): its adds were already made
@@ -670,6 +702,8 @@ def apply_corrections(card, metas, depth, dflt=None):
                 why = 'TMDB lookup failed'
         if why:
             skipped.append(f"correction skipped: {e.get('title') or tid} ({why})")
+            if why != 'TMDB lookup failed':               # a passing outage is not a wrong entry
+                _missed.append(f"{card['slug']} {media}:{tid} {e.get('title') or ''} ({why})")
             continue
         m = preview(d, media)
         twin = None if (card['kind'] == 'franchise' and media == 'movie') else next(
@@ -773,6 +807,8 @@ def actor(card, dropped):
     never blocks a live-action credit of the same title. Popularity order put small recurring
     TV roles first (report.csv spot check)."""
     cast = tmdb(f"/person/{card['person_id']}/combined_credits").get('cast', [])
+    if card.get('media') == ['movie']:     # issue #197: their movies only; the stand-up specials are the Comedian card's
+        cast = [c for c in cast if c.get('media_type') == 'movie' and not is_special(c, card['title'])]
     ranked, voices, seen = [], [], set()
     for c in cast:
         media = {'movie': 'movie', 'tv': 'series'}.get(c.get('media_type'))
@@ -829,9 +865,12 @@ def specials_of(cast, name):
 
 def comedian(card, dropped):
     """Issue #149: the comedian card = their stand-up specials first, newest first, then their acting (the actor card's
-    rules, which drop every Self credit), best-known first."""
+    rules, which drop every Self credit), best-known first. A movie-only card (issue #197: they also have an Actor card)
+    is the specials alone."""
     cast = tmdb(f"/person/{card['person_id']}/combined_credits").get('cast', [])
     specials = [preview(c, 'movie') for c in specials_of(cast, card['title'])]
+    if card.get('media') == ['movie']:
+        return specials
     ids = {m['id'] for m in specials}
     return specials + [m for m in actor(card, dropped) if not (m['type'] == 'movie' and m['id'] in ids)]
 
@@ -1474,6 +1513,8 @@ def build_one(card, dflt):
     metas, notes = build_kind(card, dflt)
     depth = depth_of(card, dflt) if 'sort' in card or card.get('depth') else None    # franchise / people / id lists have none
     metas, skipped = apply_corrections(card, metas, depth, dflt)
+    adds = {(e['type'], f"tmdb:{int(e['tmdb'])}"): e for e in corrections_of(card) if e.get('side') == 'add'}
+    added = {(m['type'], m['id']) for m in metas} & set(adds)
     n = len(metas)
     metas = [m for m in metas if rating_allows(card, m)]
     if len(metas) < n:
@@ -1486,6 +1527,9 @@ def build_one(card, dflt):
     metas = [m for m in metas if not clutter(card, m) and not hollow(m)]
     if len(metas) < n:
         skipped.append(f'hollow / clutter removed {n - len(metas)}')
+    for key in sorted(added - {(m['type'], m['id']) for m in metas}):     # a hand add a later rule took off again
+        _missed.append(f"{card['slug']} {key[0]}:{adds[key]['tmdb']} {adds[key].get('title') or ''} "
+                       '(removed by the rating, bundle or clutter rule)')
     if card['kind'] == 'franchise' or card.get('release_order'):
         metas = sorted(metas, key=lambda m: m.get('released') or m.get('releaseInfo') or '9999')
     return metas, '; '.join(x for x in [notes] + skipped if x)
@@ -1609,6 +1653,10 @@ def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else 'out')
     spec = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'))
     dflt = spec['defaults']
+    dead = override_problems(spec)
+    if dead:
+        sys.exit(f'GUARD: overrides that name no card: {dead}')
+    _missed.clear()
     folder_title = {f['key']: f['title'] for f in spec['folders']}
     manifest = {**spec['addon'], 'resources': ['catalog'], 'types': ['movie', 'series'], 'catalogs': [],
                 'behaviorHints': {'configurable': False}}
@@ -1760,6 +1808,8 @@ def main():
     empty = [c for c, n in counts.items() if n == 0]
     if empty:
         sys.exit(f'GUARD: empty catalogs: {empty}')
+    if _missed:
+        sys.exit(f'GUARD: {len(_missed)} hand additions are not on their card: {sorted(_missed)}')
     if prev is not None:
         emptied = [c for c, n in prev.get('catalogs', {}).items() if n > 0 and counts.get(c, 0) == 0]
         if emptied and os.environ.get('ALLOW_CATALOG_REMOVAL') == '1':

@@ -332,16 +332,6 @@
    "path": "/af7mgiKiFRdlsv01F18AP5rHEz6.jpg",
    "from": "Atropia (tmdb:1239288)"
   },
-  "acclaimed-acclaimed-movies": {
-   "kind": "path",
-   "path": "/kGzFbGhp99zva6oZODW5atUtnqi.jpg",
-   "from": "The Godfather Part II (tmdb:240)"
-  },
-  "acclaimed-acclaimed-tv": {
-   "kind": "path",
-   "path": "/2rmK7mnchw9Xr3XdiTFSxTTLXqv.jpg",
-   "from": "One Piece (tmdb:37854)"
-  },
   "standup": {
    "kind": "path",
    "path": "/9sfVyE3sP2dkCwDyV7UlYP5TAAR.jpg",
@@ -1747,6 +1737,11 @@
   "actor-danielle-harris": {
    "kind": "person",
    "id": 21320
+  },
+  "acclaimed-acclaimed": {
+   "kind": "path",
+   "path": "/kGzFbGhp99zva6oZODW5atUtnqi.jpg",
+   "from": "The Godfather Part II (tmdb:240)"
   }
  }
 }

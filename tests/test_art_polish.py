@@ -22,7 +22,7 @@ class PlanRules(unittest.TestCase):
     def test_label_only_when_two_categories_share_a_name(self):
         self.assertTrue(BY_SLUG['dir-clint-eastwood']['disambiguate'])
         self.assertTrue(BY_SLUG['actor-clint-eastwood']['disambiguate'])
-        self.assertTrue(BY_SLUG['network-netflix']['disambiguate'])
+        self.assertNotIn('disambiguate', BY_SLUG['streaming-netflix'])      # no Network twin any more (#197)
         self.assertNotIn('disambiguate', BY_SLUG['theme-heist'])
         self.assertNotIn('disambiguate', BY_SLUG['comic-chris-rock'])
         same = art_plan.apply_rules([{'title': 'Netflix', 'eyebrow': 'Streaming'}, {'title': 'Netflix', 'eyebrow': 'Streaming'}])
@@ -32,7 +32,7 @@ class PlanRules(unittest.TestCase):
         for c in CARDS:
             if c['slug'].startswith('network-') and f"streaming-{c['slug'][8:]}" in BY_SLUG:
                 self.assertEqual(c['icon_provider'], BY_SLUG[f"streaming-{c['slug'][8:]}"]['icon_provider'], c['slug'])
-        self.assertTrue(BY_SLUG['network-netflix']['icon_provider'])
+        self.assertTrue(BY_SLUG['streaming-netflix']['icon_provider'])
 
     def test_comedians_use_their_portrait(self):
         comics = [c for c in CARDS if c['slug'].startswith('comic-')]

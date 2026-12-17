@@ -18,6 +18,8 @@ SPEC = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.jso
 CARDS = {c['slug']: c for c in SPEC['catalogs']}
 # Synthetic cards for cut rule types still supported by accuracy_rules.py
 CARDS.update({
+    'network-hbo-max': {'slug': 'network-hbo-max', 'library': 'Network · HBO Max', 'title': 'HBO Max', 'eyebrow': 'Network', 'folders': ['networks'], 'kind': 'discover', 'media': ['series'], 'sort': 'votes', 'min_votes': 10, 'series': {'with_networks': '3186|8304|6783'}, 'network_id': 3186},
+    'network-peacock': {'slug': 'network-peacock', 'library': 'Network · Peacock', 'title': 'Peacock', 'eyebrow': 'Network', 'folders': ['networks'], 'kind': 'discover', 'media': ['series'], 'sort': 'votes', 'min_votes': 10, 'series': {'with_networks': '3353'}, 'network_id': 3353},
     'standup-new': {'slug': 'standup-new', 'library': 'Stand-up · New', 'title': 'Stand-up · New', 'eyebrow': 'New · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'new', 'min_votes': 3, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}},
     'standup-top': {'slug': 'standup-top', 'library': 'Stand-up · Top Rated', 'title': 'Stand-up · Top Rated', 'eyebrow': 'Top Rated · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 50, 'series': 20}, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}, 'min_age_days': 180},
 })
@@ -37,7 +39,7 @@ def det(tid, date='1995-06-01', votes=500, rating=8.0, runtime=100, status='Ende
 class Mapping(unittest.TestCase):
     def test_every_network_card_has_a_wikidata_entry(self):
         nets = [c for c in SPEC['catalogs'] if 'networks' in c.get('folders', [])]
-        self.assertEqual(len(nets), 25)
+        self.assertEqual(len(nets), 17)
         for c in nets:
             self.assertIn(c['network_id'], ar.NETWORKS, c['slug'])
             for q in ar.NETWORKS[c['network_id']] or []:
@@ -48,8 +50,8 @@ class Mapping(unittest.TestCase):
 
     def test_pick_cards_kinds_and_counts(self):
         got = {k: len(ar.pick_cards(SPEC, k, 99, 's')) for k in ar.KINDS}
-        self.assertEqual(got, {'network': 25, 'acclaimed': 2, 'hidden': 2, 'standup': 1})
-        self.assertEqual(sum(got.values()) - got['network'], 5)
+        self.assertEqual(got, {'network': 17, 'acclaimed': 1, 'hidden': 1, 'standup': 1})
+        self.assertEqual(sum(got.values()) - got['network'], 3)
         a = ar.pick_cards(SPEC, 'network', 12, 'audit-96')
         self.assertEqual(len(a), 12)
         self.assertEqual(a, ar.pick_cards(SPEC, 'network', 12, 'audit-96'))         # stable
@@ -96,7 +98,7 @@ class Rules(unittest.TestCase):
         return CARDS[slug], ar.rules_of('x', CARDS[slug], media, SPEC)
 
     def test_hidden_gem_ceiling_drift_is_not_a_code_bug(self):
-        card, r = self.r('acclaimed-hidden-gem-movies', 'movie')
+        card, r = self.r('acclaimed-hidden-gems', 'movie')
         near = ar.facts(det(3, date='2015-01-01', votes=1520, rating=7.6), 'movie')       # 1.3% over 1500
         far = ar.facts(det(4, date='2015-01-01', votes=5000, rating=7.6), 'movie')
         self.assertEqual(ar.classify_extra(near, 'movie', card, r, TODAY)[0], 'source limit')

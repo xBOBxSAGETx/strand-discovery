@@ -57,13 +57,15 @@ STREAMING = [('Netflix', '8'), ('Disney+', '337'), ('HBO Max', '1899'), ('Apple 
 # Marvel Studios, Disney Animation; keep = a Disney+ title that is also on Hulu and that neither brand nor rating saves.
 DISNEY_BUNDLE = {'provider': '15', 'brands': '1|2|3|420|6125',
                  'keep': [{'type': 'series', 'tmdb': 456, 'title': 'The Simpsons', 'year': 1989}]}
-# A network id may be 'a|b|c': TMDB lists one network under several ids (HBO Max = 3186, 8304 and 6783 "Max"; PBS Kids 122 is
+# Networks = cable and broadcast channels only; a streaming service is a STREAMING card (issue #197).
+# A network id may be 'a|b|c': TMDB lists one network under several ids (PBS Kids 122 is
 # PBS's kids block; 6631 is Paramount+ with Showtime). The FIRST id is the card's network_id (art, logo, accuracy audit).
-NETWORKS = [('HBO', 49), ('AMC', 174), ('FX', 88), ('BBC One', 4), ('Apple TV', 2552), ('Netflix', 213),
+NETWORKS = [('HBO', 49), ('AMC', 174), ('FX', 88), ('BBC One', 4),
             ('Showtime', '67|6631'), ('Adult Swim', 80), ('Comedy Central', 47), ('Cartoon Network', 56), ('Nickelodeon', 13),
             ('Disney Channel', 54), ('History', 65), ('Discovery', 64), ('National Geographic', 43), ('A&E', 129),
-            ('Hulu', 453), ('Prime Video', 1024), ('Peacock', 3353), ('HBO Max', '3186|8304|6783'), ('Paramount+', 4330),
-            ('PBS', '14|122'), ('MTV', 33), ('Starz', 318), ('The CW', 71)]
+            ('PBS', '14|122'), ('MTV', 33), ('The CW', 71)]
+# on both the Actors and Stand-up rows with mostly the same films (issue #197)
+SPLIT_PEOPLE = ('Adam Sandler', 'Eddie Murphy', 'Richard Pryor', 'Robin Williams', 'Steve Martin')
 STUDIOS = [('Pixar', '3'), ('Walt Disney Animation', '6125'), ('DreamWorks Animation', '521'), ('A24', '41077'),
            ('Blumhouse', '3172'), ('Studio Ghibli', '10342'), ('Illumination', '6704'), ('Warner Bros. Pictures', '174'),
            ('Universal', '33'), ('NEON', '90733'), ('Legendary', '923'), ('Lionsgate', '1632'), ('Focus Features', '10146'),
@@ -347,24 +349,19 @@ def main():
         if src.get('exclude'):
             card['exclude'] = src['exclude']
         cats.append(card)
-    for name, media, avg, lo, hi in [('Acclaimed Movies', 'movie', 7.8, 2000, None),
-                                     ('Acclaimed TV', 'series', 7.8, 800, None),
-                                     ('Hidden Gem Movies', 'movie', 7.5, 150, 1500),
-                                     ('Hidden Gem TV', 'series', 7.5, 100, 600)]:
-        p = {'vote_average.gte': avg}
-        if hi:
-            p['vote_count.lte'] = hi
-        acclaimed = name.startswith('Acclaimed')
-        if not acclaimed and media == 'series':
-            p['without_genres'] = GEM_TV_NO_GENRES
-            p['first_air_date.gte'] = GEM_TV_FIRST_AIR
-        # Acclaimed: rating order is safe behind high vote floors. Gems: rating order surfaced novelty entries and
-        # popularity order surfaced this month's releases (smoke test), so popular + at least a year old.
-        e = disc(f'acclaimed-{slugify(name)}', f'{name}', name, 'Acclaimed' if acclaimed else 'Hidden Gems',
-                 'acclaimed', [media], 'top' if acclaimed else 'popular', min_votes=lo, **{media: p})
-        if not acclaimed:
-            e['min_age_days'] = GEM_MIN_AGE_MOVIES if media == 'movie' else 365
-        cats.append(e)
+    # One card per lens, movies and TV together (issue #197; Strand's own Movies / Series filter splits them).
+    # Acclaimed: rating order is safe behind high vote floors. Gems: rating order surfaced novelty entries and popularity
+    # order surfaced this month's releases (smoke test), so popular + at least a year (TV) / two years (movies) old.
+    cats.append(disc('acclaimed-acclaimed', 'Acclaimed', 'Acclaimed', 'Acclaimed', 'acclaimed', ['movie', 'series'], 'top',
+                     movie={'vote_average.gte': 7.8}, series={'vote_average.gte': 7.8},
+                     min_votes={'movie': 2000, 'series': 800}))
+    gems = disc('acclaimed-hidden-gems', 'Hidden Gems', 'Hidden Gems', 'Hidden Gems', 'acclaimed', ['movie', 'series'], 'popular',
+                movie={'vote_average.gte': 7.5, 'vote_count.lte': 1500},
+                series={'vote_average.gte': 7.5, 'vote_count.lte': 600, 'without_genres': GEM_TV_NO_GENRES,
+                        'first_air_date.gte': GEM_TV_FIRST_AIR},
+                min_votes={'movie': 150, 'series': 100})
+    gems['min_age_days'] = {'movie': GEM_MIN_AGE_MOVIES, 'series': 365}
+    cats.append(gems)
     p = {'with_keywords': '9716'}                            # Stand-up: Popular + New in one card (Top Rated stays cut)
     mp = {**p, 'with_runtime.gte': 20}                       # half-hour specials count; clips don't
     sp = {**p, 'without_genres': '10767|10763|10764'}        # no talent/reality shows ("India's Got Latent")
@@ -395,6 +392,10 @@ def main():
         people[key]['folders'].append(folder)
         people[key]['ranks'][folder] = int(r['rank'])
     cats += list(people.values())
+    # issue #197: on two rows, so split - the Actor card is their movies, the Comedian card their stand-up specials only
+    for e in cats:
+        if e['kind'] in ('actor', 'comedian') and e['title'] in SPLIT_PEOPLE:
+            e['media'] = ['movie']
 
     # Issue #143: streaming and stand-up are ONE union card each (Popular + New [+ Top Rated]); the old -new / -top
     # catalogs are retired, the Popular slug (= the library id) stays.

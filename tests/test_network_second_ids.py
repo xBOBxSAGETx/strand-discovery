@@ -1,5 +1,5 @@
 """Issue #120: a network card must list every TMDB id its network airs under, not only the first.
-HBO Max = 3186 + 8304 + 6783 ("Max"), PBS = 14 + 122 (PBS Kids), Showtime = 67 + 6631. Offline: reads generator/spec.json
+PBS = 14 + 122 (PBS Kids), Showtime = 67 + 6631. Offline: reads generator/spec.json
 and generator/make_spec.py only (the replay of the old break: spec.json carried just the first id, so a show listed only
 under the second id, e.g. The Pitt on 8304/6783, never reached the card).
 
@@ -9,7 +9,7 @@ import json, sys, unittest
 from pathlib import Path
 
 GEN = Path(__file__).resolve().parent.parent / 'generator'
-SECOND = {'network-hbo-max': ('3186', ['8304', '6783']), 'network-pbs': ('14', ['122']), 'network-showtime': ('67', ['6631'])}
+SECOND = {'network-pbs': ('14', ['122']), 'network-showtime': ('67', ['6631'])}
 
 
 class NetworkSecondIds(unittest.TestCase):

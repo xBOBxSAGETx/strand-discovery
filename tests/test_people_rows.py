@@ -38,7 +38,7 @@ SPEC = json.loads((ROOT / 'generator' / 'spec.json').read_text(encoding='utf-8')
 class PeopleRows(unittest.TestCase):
     def test_spec_has_one_directors_row_one_actors_row_and_the_old_ids(self):
         self.assertEqual(problems(SPEC), [])
-        self.assertEqual(len([c for c in SPEC['catalogs'] if c['kind'] != 'comedian']), 496)   # 518 minus the 22 retired New cards (21 services + Stand-up New), #143; comedian cards (#149) on top
+        self.assertEqual(len([c for c in SPEC['catalogs'] if c['kind'] != 'comedian']), 486)   # 518 minus the 22 retired New cards (#143), 8 duplicate Network cards and 2 merged Acclaimed splits (#197); comedians on top
 
     def test_control_a_broken_copy_is_noticed(self):
         bad = copy.deepcopy(SPEC)

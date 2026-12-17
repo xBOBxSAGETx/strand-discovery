@@ -55,10 +55,6 @@
   "logo_path": "/AscjWwkpQC23EZgRxbeOqs4KhRI.png",
   "_why": "\"THE CRITERION CHANNEL\" wordmark; the widest file is the Criterion Collection logo with a web address (copilot-approved pin 2026-09-28)"
  },
- "network-prime-video": {
-  "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png",
-  "_why": "same current \"prime video\" wordmark as the streaming card"
- },
  "studio-new-line": {
   "logo_path": "/iaYpEp3LQmb8AfAtmTvpqd4149c.png",
   "_why": "the widest file says \"An AOL Time Warner Company\" (retired); plain NEW LINE CINEMA wordmark"
@@ -76,10 +72,6 @@
  "network-nickelodeon": {
   "logo_path": "/tTsYsrSkd0xbw3bna9vneFPjjnR.png",
   "_why": "the splat logo rendered small and orange-on-orange; the orange wordmark reads at card size"
- },
- "network-paramountplus": {
-  "logo_colour": "#ffffff",
-  "_why": "blue script on the deep-blue field was the weakest card; white like the streaming Paramount+ card (copilot review 2026-09-28)"
  },
  "comic-ralph-barbosa": {
    "bg": {
