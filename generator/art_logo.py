@@ -2,15 +2,15 @@
 
 A logo card is the brand's own logo, large and centred, on a field in the brand's colour: no movie imagery, so it
 never goes stale. The variant is a pill badge top-right ("NEW" / "TOP RATED"; Popular has none) and the category
-is a small eyebrow top-left ("STREAMING" / "NETWORK" / "STUDIO"), which also separates "Netflix" the service from
-"Netflix" the network.
+label top-left ("STREAMING" / "NETWORK") is drawn only when two cards share a name ("Netflix" the service and
+"Netflix" the network).
 
 Colour: card['field'] (hex) if given (art_overrides), else derived automatically: the most common saturated colour of
 the brand's logo, else of its streaming app icon, else a neutral dark. The field is that colour darkened into a soft
 radial gradient. The logo keeps its own colours when it contrasts with the field (WCAG ratio >= 3); otherwise it is
 recoloured white or near-black, whichever contrasts more. The contrast actually achieved is logged and asserted.
 """
-import colorsys, io, math
+import colorsys, io, math, urllib.request
 
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -18,6 +18,32 @@ import art
 
 NEUTRAL = (27, 27, 34)
 MIN_CONTRAST = 3.0
+# visual weight: a wide wordmark is capped by area so it does not dwarf a square app-icon tile
+LOGO_AREA = {'wide': 130_000, 'poster': 40_000}
+ICON_SIDE = 0.46      # app-icon tile, share of the card's shorter side (never above the icon's native size)
+
+
+def fit_scale(lw, lh, box_w, box_h, area):
+    return min(box_w / lw, box_h / lh, math.sqrt(area / (lw * lh)))
+
+
+def rasterize_svg(file_path, width):
+    """TMDB's original SVG of a logo, rendered `width` px wide (resvg: requirements-dev.txt)."""
+    import resvg_py
+    url = 'https://image.tmdb.org/t/p/original' + file_path.rsplit('.', 1)[0] + '.svg'
+    with urllib.request.urlopen(url, timeout=60) as r:
+        svg = r.read().decode('utf-8-sig')
+    return Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=width)))).convert('RGBA')
+
+
+def logo_asset(listing):
+    """One TMDB logo entry as an image. A small PNG rendering would be upscaled (soft), so use its SVG."""
+    if listing.get('file_type') == '.svg' and (listing.get('width') or 0) < 800:
+        try:
+            return rasterize_svg(listing['file_path'], 1600)
+        except ValueError as e:            # a few TMDB SVGs declare no usable size: keep the PNG rendering
+            print(f"SVG not usable, PNG kept: {listing['file_path']} ({e})")
+    return art.fetch_image(listing['file_path'], 'original')
 
 
 def luminance(rgb):
@@ -150,7 +176,7 @@ def logo_source(card):
         best = next((l for l in logos if l['file_path'] == pinned), None)
         if best is None:                        # the pin must still be one of this brand's logos on TMDB
             return None, f"{src['kind']} {src['id']}: pinned logo {pinned} no longer listed"
-        img = art.fetch_image(pinned, 'original')
+        img = logo_asset(best)
         boxy = boxiness(img) > 0.8
         desc = f"{src['kind']} {src['id']} {pinned} {best.get('width')}x{best.get('height')} (PINNED)"
         return img, desc + (' BOXY' if boxy else '')
@@ -159,7 +185,7 @@ def logo_source(card):
     # retired Apple "tv+" and an older flat Starz. An outdated pick is fixed with a `logo_path` pin in art_overrides.
     scored = []
     for l in sorted(logos, key=lambda l: -(l.get('width') or 0))[:5]:
-        img = art.fetch_image(l['file_path'], 'original')
+        img = logo_asset(l)
         scored.append((boxiness(img) > 0.8, -(l.get('width') or 0), l, img))
     boxy, _, best, img = min(scored, key=lambda t: (t[0], t[1]))
     desc = f"{src['kind']} {src['id']} {best['file_path']} {best.get('width')}x{best.get('height')} ({best.get('file_type')})"
@@ -220,7 +246,7 @@ def render_logo(card):
     sub_f = art.font(76, 'ExtraBold') if sub else None
     sub_gap = 26
     if icon_tile:
-        side = min(logo.width, logo.height, 300)            # native size or smaller: never upscaled
+        side = min(logo.width, logo.height, round(min(w, h) * ICON_SIDE))   # never upscaled
         lw = lh = side
         logo = logo.resize((side, side), Image.LANCZOS)
         mask = Image.new('L', (side, side), 0)
@@ -232,7 +258,7 @@ def render_logo(card):
         box_w, box_h = (w * 0.60, h * 0.36) if card['shape'] == 'wide' else (w * 0.72, h * 0.22)
         if sub:
             box_h -= sub_f.size * 0.6
-        scale = min(box_w / logo.width, box_h / logo.height)
+        scale = fit_scale(logo.width, logo.height, box_w, box_h, LOGO_AREA[card['shape']])
         lw, lh = max(1, round(logo.width * scale)), max(1, round(logo.height * scale))
         if lw < 200 and card['shape'] == 'wide':
             fails.append(f'logo too small after fit ({lw}px wide)')
@@ -254,12 +280,13 @@ def render_logo(card):
         boxes.append(('logo sub', text_box(sdraw, sxy, sub, sub_f)))
     draw = ImageDraw.Draw(base)
     margin = 64 if card['shape'] == 'wide' else 40
-    eyebrow_f = art.font(26 if card['shape'] == 'wide' else 22, 'Bold')
     badge_f = art.font(52, 'ExtraBold')                                        # phone-legible
-    pill_h = badge_f.size + 2 * round(badge_f.size * 0.38)
-    ey = margin + (pill_h - eyebrow_f.size) // 2 - 4                           # eyebrow centred on the pill's row
-    draw.text((margin, ey), card['eyebrow'].upper(), font=eyebrow_f, fill=(255, 255, 255, 215))
-    boxes.append(('eyebrow', text_box(draw, (margin, ey), card['eyebrow'].upper(), eyebrow_f)))
+    if card.get('disambiguate'):                      # "NETWORK" vs "STREAMING": only for a name two cards share
+        label_f = art.font(44 if card['shape'] == 'wide' else 38, 'ExtraBold')
+        pill_h = badge_f.size + 2 * round(badge_f.size * 0.38)
+        ey = margin + (pill_h - label_f.size) // 2 - 4                         # centred on the pill's row
+        draw.text((margin, ey), card['eyebrow'].upper(), font=label_f, fill=(255, 255, 255))
+        boxes.append(('label', text_box(draw, (margin, ey), card['eyebrow'].upper(), label_f)))
     if card.get('badge'):
         boxes.append(('badge', pill(draw, card['badge'].upper(), (w - margin, margin), badge_f,
              fg=tuple(int(c * 0.5) for c in rgb), bg=(255, 255, 255))))
