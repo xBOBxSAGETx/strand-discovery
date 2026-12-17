@@ -615,6 +615,7 @@
     "with_watch_monetization_types": "flatrate"
    },
    "provider": "netflix-kids",
+   "kids": true,
    "parts": [
     {
      "slug": "streaming-netflix-kids",

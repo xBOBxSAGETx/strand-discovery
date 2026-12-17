@@ -295,6 +295,8 @@ def main():
                 parts[-1]['tv_air_window'] = 45
                 parts[-1]['provider'] = slugify(name)
         cats.append(union_card(parts, 'streaming'))
+        if name == 'Netflix Kids':
+            cats[-1]['kids'] = True              # build.py: only kids US ratings (issue #187)
     for name, nid in NETWORKS:
         # defining shows first: popularity put The Scandal / WWE Raw / Sesame Street on top of Network · Netflix
         cats.append(disc(f'network-{slugify(name)}', f'Network · {name}', name, 'Network', 'networks', ['series'],

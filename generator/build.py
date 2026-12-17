@@ -836,9 +836,7 @@ MDBLIST_JSON = 'https://mdblist.com/lists/{list}/json'   # public export, no key
 
 def mdblist(card, media):
     """Items of a public MDBList list as tmdb-id previews (MDBList `id` is the TMDB id); newest first if asked."""
-    with urllib.request.urlopen(urllib.request.Request(MDBLIST_JSON.format(list=card['list']),
-                                                       headers={'User-Agent': 'strand-discovery'}), timeout=60) as r:
-        items = json.load(r)
+    items = json.loads(fetch_bytes(MDBLIST_JSON.format(list=card['list']), agent='strand-discovery', timeout=60))
     want = 'movie' if media == 'movie' else 'show'
     items = [it for it in items if it.get('mediatype') == want]
     if card.get('order') == 'year_desc':
@@ -987,14 +985,14 @@ def site_url():
     return u if u.endswith('/') else u + '/'
 
 
-def fetch_bytes(url, attempts=8):
+def fetch_bytes(url, attempts=8, agent='Mozilla/5.0', timeout=30):
     """GET `url` -> bytes. 404 -> FileNotFoundError. 429 (GitHub Pages rate limit, seen at ~150 requests/s) and other
     failures back off (Retry-After when sent), then RuntimeError (class/status only)."""
     for a in range(attempts):
         wait = min(2 ** (a + 1), 30)
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache'})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            req = urllib.request.Request(url, headers={'User-Agent': agent, 'Cache-Control': 'no-cache'})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -1228,11 +1226,56 @@ def arrival_card(card, depth, dflt):
     return both_kinds_early(out), {'signals': n_sig, 'arrivals': n_arr, 'filled': len(out) - n_arr}
 
 
+# issue #187: US certifications. A Kids card (spec "kids": true) holds only KIDS_RATINGS; the other streaming cards
+# hold no preschool / young-kids TV (PRESCHOOL_RATINGS). Movies are never cut from an adult card.
+KIDS_RATINGS = {'G', 'PG', 'TV-Y', 'TV-Y7', 'TV-G', 'TV-PG'}
+PRESCHOOL_RATINGS = {'TV-Y', 'TV-Y7'}
+PRESCHOOL_GENRES = {'Kids', 'Family', 'Animation'}   # only these (or genre-less) series are looked up on adult cards
+
+
+def us_ratings(media, tid):
+    """The US certifications of one title; [] = unrated or the lookup failed. Ratings found are cached durably; an
+    empty answer only for this run (a title may get its rating later)."""
+    key = f'cert:{media}:{tid}'
+    with _cache_lock:
+        hit = _stable.get(key) or _names.get(key)
+    if hit is not None:
+        return hit
+    try:
+        if media == 'movie':
+            found = [r.get('certification') for c in tmdb(f'/movie/{tid}/release_dates').get('results', [])
+                     if c.get('iso_3166_1') == 'US' for r in c.get('release_dates', [])]
+        else:
+            found = [c.get('rating') for c in tmdb(f'/tv/{tid}/content_ratings').get('results', [])
+                     if c.get('iso_3166_1') == 'US']
+    except RuntimeError:
+        return []
+    certs = sorted({c.strip() for c in found if c and c.strip() not in ('', 'NR')})
+    with _cache_lock:
+        (_stable if certs else _names)[key] = certs
+    return certs
+
+
+def rating_allows(card, meta):
+    kids = card.get('kids')
+    if not kids:
+        genres = set(meta.get('_g') or ())
+        if 'streaming' not in card.get('folders', []) or meta['type'] != 'series' or (genres and not genres & PRESCHOOL_GENRES):
+            return True
+    certs = set(us_ratings(meta['type'], int(meta['id'].split(':', 1)[1])))
+    return bool(certs) and certs <= KIDS_RATINGS if kids else not certs & PRESCHOOL_RATINGS
+
+
 def build_one(card, dflt):
-    """Returns (metas, notes). The card is built by its kind, then OUR corrections list is applied to it (issue #129)."""
+    """Returns (metas, notes). The card is built by its kind, then OUR corrections list is applied to it (issue #129),
+    then the rating rule (issue #187), so it also covers hand additions and every part of a union card."""
     metas, notes = build_kind(card, dflt)
     depth = depth_of(card, dflt) if 'sort' in card or card.get('depth') else None    # franchise / people / id lists have none
     metas, skipped = apply_corrections(card, metas, depth, dflt)
+    n = len(metas)
+    metas = [m for m in metas if rating_allows(card, m)]
+    if len(metas) < n:
+        skipped.append(f'rating rule removed {n - len(metas)}')
     return metas, '; '.join(x for x in [notes] + skipped if x)
 
 
