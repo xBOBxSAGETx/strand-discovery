@@ -187,7 +187,19 @@
      },
      "min_age_days": 180
     }
-   ]
+   ],
+   "bundle": {
+    "provider": "15",
+    "brands": "1|2|3|420|6125",
+    "keep": [
+     {
+      "type": "series",
+      "tmdb": 456,
+      "title": "The Simpsons",
+      "year": 1989
+     }
+    ]
+   }
   },
   {
    "slug": "streaming-hbo-max",

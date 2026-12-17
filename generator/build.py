@@ -1316,6 +1316,147 @@ def hollow(meta):
     return not runtime
 
 
+def _ident(m):
+    return m['type'], int(m['id'].split(':', 1)[1])
+
+
+def bundled_ids(card, media):
+    """Issue #192: ids a card holds only because of a bundle (Disney+ lists Hulu's catalogue). = on the card's service AND
+    on the bundled one, minus those made by the card's own brand companies. Read once per run, all /discover pages."""
+    key = ('bundled', card['slug'], media)
+    if key not in _names:
+        b = card['bundle']
+        path = f"/discover/{'movie' if media == 'movie' else 'tv'}"
+        own = card[media]
+        params = {**own, 'sort_by': 'popularity.desc', 'include_adult': 'false',
+                  'with_watch_providers': f"{own['with_watch_providers']},{b['provider']}"}
+
+        def read(q):
+            raw, page = {}, 1
+            while True:
+                data = tmdb(path, page=page, **q)
+                raw.update((i['id'], i) for i in data.get('results', []))
+                if page >= min(data.get('total_pages', 0), 500):
+                    break
+                page += 1
+            if len(raw) < data.get('total_results', 0):
+                fill_reverse(path, q, raw, data['total_results'], data['total_pages'])
+            return set(raw)
+
+        ids = read(params) - read({**params, 'with_companies': b['brands']})
+        with _cache_lock:
+            _names[key] = ids
+    return _names[key]
+
+
+def from_bundle(card, meta):
+    """True = leave the title off. Kept despite being on the bundled service: the brand's own titles, G / PG / TV-PG and
+    younger (the service's own family library: Home Alone, Ice Age), and the card's hand-kept ids and hand additions."""
+    if not card.get('bundle'):
+        return False
+    media, tid = _ident(meta)
+    keep = card['bundle'].get('keep', []) + [e for e in corrections_of(card) if e.get('side') == 'add']
+    if tid not in bundled_ids(card, media) or any((e['type'], int(e['tmdb'])) == (media, tid) for e in keep):
+        return False
+    certs = set(us_ratings(media, tid))
+    return not (certs and certs <= KIDS_RATINGS)
+
+
+# issue #192: the order of a streaming card's first HEAD titles (Strand's "All 400" view). Nothing is removed: a title that
+# fails a rule moves below the head.
+HEAD = 400
+HEAD_TOP = 20              # the first titles are never taken from the arrival slots (they need the full vote floor)
+ARRIVAL_EVERY = 4          # after HEAD_TOP, every 4th head slot goes to the next recent arrival
+VOTE_FLOOR = 50            # TMDB votes: below this a popularity spike (16-vote titles) stays out of the head
+ARRIVAL_VOTE_FLOOR = 20    # arrivals are young and have fewer votes
+STUFFED_RATING, STUFFED_VOTES = 9.0, 1000      # a 9+ average from under 1,000 votes is not a real score
+LONG_SEASONS = 8           # "long-running": at least this many aired seasons
+SEASONS_MAX_AGE = 30       # days a cached season availability answer is trusted
+
+
+def season_providers(tid):
+    """-> [[US provider ids streaming season n], ...] for the aired seasons of a long-running series, [] for a shorter one,
+    None on a TMDB error (nothing cached). Source: TMDB /tv/{id}/season/{n}/watch/providers (JustWatch data)."""
+    key, cutoff = f'seasons:{tid}', (dt.date.fromisoformat(TODAY) - dt.timedelta(days=SEASONS_MAX_AGE)).isoformat()
+    hit = _stable.get(key)
+    if hit and hit['d'] > cutoff:
+        return hit['s']
+    try:
+        aired = [s['season_number'] for s in tmdb(f'/tv/{tid}').get('seasons') or []
+                 if s.get('season_number') and s.get('air_date') and s['air_date'] <= TODAY]
+        out = []
+        for n in aired if len(aired) >= LONG_SEASONS else []:
+            us = tmdb(f'/tv/{tid}/season/{n}/watch/providers').get('results', {}).get('US', {})
+            out.append(sorted({p['provider_id'] for k in ('flatrate', 'free', 'ads') for p in us.get(k, [])}))
+    except RuntimeError:
+        return None
+    with _cache_lock:
+        _stable[key] = {'d': TODAY, 's': out}
+    return out
+
+
+def mostly_missing(card, meta):
+    """A long-running series of which the card's service streams under half the seasons. No season listed at all = no
+    data for that service, not proof of absence: kept."""
+    media, tid = _ident(meta)
+    ids = {int(x) for x in str((card.get('series') or {}).get('with_watch_providers', '')).split('|') if x}
+    if media != 'series' or not ids:
+        return False
+    seasons = season_providers(tid) or []
+    have = sum(bool(ids & set(s)) for s in seasons)
+    return 0 < have < len(seasons) / 2
+
+
+def too_thin(meta, floor):
+    """Under the vote floor, or a stuffed rating. Unknown votes pass."""
+    key = _ident(meta)
+    seen = _keys.get(key) or {}
+    votes = seen.get('votes')
+    if votes is None:
+        votes = (_stable.get(f'{key[0]}:{key[1]}') or {}).get('vc')
+    if votes is None:
+        return False
+    return votes < floor or ((seen.get('vote') or 0) >= STUFFED_RATING and votes < STUFFED_VOTES)
+
+
+def head_order(card, metas, new, pinned=()):
+    """Reorder a union list: the first HEAD titles = the list's own order without thin and mostly-missing titles, with
+    every ARRIVAL_EVERY-th slot taken by the next recent arrival (the New part's order). The rest follow in list order.
+    pinned = (type, 'tmdb:N') hand additions, never demoted."""
+    ident = lambda m: (m['type'], m['id'])
+    listed = {ident(m): m for m in metas}
+    missing = {}
+
+    def ok(m, floor):
+        if ident(m) in pinned:
+            return True
+        if too_thin(m, floor):
+            return False
+        if ident(m) not in missing:
+            missing[ident(m)] = mostly_missing(card, m)
+        return not missing[ident(m)]
+
+    used, head = set(), []
+
+    def take(source, floor):
+        for m in source:
+            if ident(m) not in used and ok(m, floor):
+                return m
+        return None
+
+    base = iter(metas)
+    arrivals = iter([listed[ident(m)] for m in new if ident(m) in listed])
+    while len(head) < HEAD:
+        slot = len(head) >= HEAD_TOP and len(head) % ARRIVAL_EVERY == ARRIVAL_EVERY - 1
+        m = take(arrivals, ARRIVAL_VOTE_FLOOR) if slot else None
+        m = m or take(base, VOTE_FLOOR)
+        if m is None:
+            break
+        used.add(ident(m))
+        head.append(m)
+    return head + [m for m in metas if ident(m) not in used]
+
+
 def build_one(card, dflt):
     """Returns (metas, notes). The card is built by its kind, then OUR corrections list is applied to it (issue #129),
     then the rating rule (issue #187), so it also covers hand additions and every part of a union card. Hollow records
@@ -1328,6 +1469,10 @@ def build_one(card, dflt):
     metas = [m for m in metas if rating_allows(card, m)]
     if len(metas) < n:
         skipped.append(f'rating rule removed {n - len(metas)}')
+    n = len(metas)
+    metas = [m for m in metas if not from_bundle(card, m)]
+    if len(metas) < n:
+        skipped.append(f'bundle rule removed {n - len(metas)}')
     n = len(metas)
     metas = [m for m in metas if not clutter(card, m) and not hollow(m)]
     if len(metas) < n:
@@ -1396,6 +1541,8 @@ def build_union(card, dflt):
     metas, st = union_merge(by_sort, card.get('cap', UNION_CAP), added)
     if card.get('order') == 'newest':                       # issue #150: New Stand-up = newest release first
         metas = sorted(metas, key=lambda m: m.get('released') or m.get('releaseInfo') or '', reverse=True)
+    elif 'streaming' in card.get('folders', []):
+        metas = head_order(card, metas, by_sort.get('new', []), added)
     return metas, (f"union of {' + '.join(part_notes)} -> {st['kept']}: all {st['new_kept']} New kept "
                    f"({st['popular_and_new']} also Popular), {st['cut_by_cap']} cut by the {card.get('cap', UNION_CAP)} cap")
 
