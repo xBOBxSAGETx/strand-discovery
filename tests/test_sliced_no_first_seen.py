@@ -15,10 +15,10 @@ import build  # noqa: E402
 DFLT = {'depth': {'popular': 1000, 'new': 500, 'top': 500, 'release_asc': 1000, 'votes': 1000}}
 CARD = {'slug': 'sd-streaming-prime-video-new', 'kind': 'discover', 'provider': 'prime-video', 'media': ['movie'],
         'sort': 'new', 'movie': {}}
-SIGNALS = [{'key': f'movie:{i}', 'date': f'2026-10-0{i}', 'precision': 'day', 'popularity': 1.0} for i in range(1, 7)]
-DRIFT = [{'id': f'tmdb:{1000 + i}', 'type': 'movie', 'name': f'Drift{i}', 'first_seen': '2026-10-14', 'popularity': 1.0}
+SIGNALS = [{'key': f'movie:{i}', 'date': f'2026-10-0{i}', 'precision': 'day', 'popularity': 1.0, 'poster': 'p'} for i in range(1, 7)]
+DRIFT = [{'id': f'tmdb:{1000 + i}', 'type': 'movie', 'name': f'Drift{i}', 'first_seen': '2026-10-14', 'popularity': 1.0, 'poster': 'p'}
          for i in range(50)]
-RELEASE = [{'id': f'tmdb:{2000 + i}', 'type': 'movie', 'name': f'Rel{i}'} for i in range(3)]
+RELEASE = [{'id': f'tmdb:{2000 + i}', 'type': 'movie', 'name': f'Rel{i}', 'poster': 'p'} for i in range(3)]
 
 
 class SlicedNoFirstSeen(unittest.TestCase):
@@ -28,7 +28,7 @@ class SlicedNoFirstSeen(unittest.TestCase):
         build.FS_CANDIDATES = {'prime-video': DRIFT}
         build.SIGNALS = {'prime-video': SIGNALS}
         build.discover = lambda card, media, depth, dflt: [dict(m) for m in RELEASE]
-        build.details_preview = lambda media, tid: {'id': f'tmdb:{tid}', 'type': media, 'name': f'Sig{tid}'}
+        build.details_preview = lambda media, tid: {'id': f'tmdb:{tid}', 'type': media, 'name': f'Sig{tid}', 'poster': 'p'}
         try:
             return build.first_seen_mode(CARD), build.build_one(CARD, {'depth': {'new': 8}, **DFLT})
         finally:

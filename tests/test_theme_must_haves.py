@@ -20,7 +20,7 @@ INTERSTELLAR, GRAVITY = 157336, 49047        # both movie must-haves of theme-sp
 
 def row(i, name):
     return {'id': i, 'title': name, 'popularity': 100.0 - i % 50, 'release_date': '2014-01-01',
-            'poster_path': f'/p{i}.jpg', 'genre_ids': [878]}
+            'poster_path': f'/p{i}.jpg', 'genre_ids': [878], 'vote_count': 500}
 
 
 class Stub:

@@ -2574,6 +2574,8 @@
    "slug": "series-marvel-cinematic-universe",
    "library": "Series · Marvel Cinematic Universe",
    "title": "Marvel Cinematic Universe",
+   "release_order": true,
+   "no_extras": true,
    "eyebrow": "Movie Series",
    "folders": [
     "series"
@@ -2924,6 +2926,8 @@
    "slug": "series-star-wars",
    "library": "Series · Star Wars",
    "title": "Star Wars",
+   "release_order": true,
+   "no_extras": true,
    "eyebrow": "Movie Series",
    "folders": [
     "series"

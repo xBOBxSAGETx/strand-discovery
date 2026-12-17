@@ -314,6 +314,8 @@ def main():
         else:
             e.update(kind='franchise', media=['movie', 'series'] if any(x['type'] == 'series' for x in spec.get('ids', [])) else ['movie'],
                      collection_ids=spec['collections'], ids=spec.get('ids', []))
+        if name in ('Marvel Cinematic Universe', 'Star Wars'):      # issue #194
+            e.update(release_order=True, no_extras=True)
         cats.append(e)
     for name, kw in THEMES:
         p = {'with_keywords': kw}
