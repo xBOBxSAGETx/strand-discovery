@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / 'generator'))
 os.environ.setdefault('TMDB_API_KEY', 'unused')
 import art_plan  # noqa: E402
 
-try:                                    # the renderer needs Pillow (requirements-dev.txt); PR CI does not install it
+try:                                    # the renderer needs Pillow (requirements-dev.txt)
     import art, art_logo
     from PIL import Image, ImageDraw
 except ImportError:
