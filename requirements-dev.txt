@@ -7,3 +7,5 @@ PyYAML==6.0.2
 # DuckDB: the weekly accuracy check (generator/accuracy_check.py) reads all shelf files and compares weeks; its test needs
 # it too. accuracy.yml installs this exact pin; the daily build never imports it.
 duckdb==1.5.6
+# resvg: art_logo.py rasterizes TMDB's SVG when a brand's PNG logo is too small to stay sharp; no test imports it.
+resvg_py==0.5.0

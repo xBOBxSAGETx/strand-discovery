@@ -80,5 +80,13 @@
  "network-paramountplus": {
   "logo_colour": "#ffffff",
   "_why": "blue script on the deep-blue field was the weakest card; white like the streaming Paramount+ card (copilot review 2026-09-28)"
+ },
+ "comic-ralph-barbosa": {
+   "bg": {
+     "kind": "movie",
+     "id": 1198879
+   },
+   "portrait": false,
+   "_why": "no TMDB profile photo: keeps the special's backdrop"
  }
 }

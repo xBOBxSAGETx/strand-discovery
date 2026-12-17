@@ -12,7 +12,8 @@
     "id": 213
    },
    "icon_provider": 8,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-disneyplus",
@@ -38,7 +39,8 @@
     "id": 3186
    },
    "icon_provider": 1899,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-apple-tv",
@@ -51,7 +53,8 @@
     "id": 2552
    },
    "icon_provider": 350,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-paramountplus",
@@ -64,7 +67,8 @@
     "id": 4330
    },
    "icon_provider": 2616,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-prime-video",
@@ -78,7 +82,8 @@
    },
    "icon_provider": 9,
    "badge": null,
-   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png"
+   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png",
+   "disambiguate": true
   },
   {
    "slug": "streaming-hulu",
@@ -91,7 +96,8 @@
     "id": 453
    },
    "icon_provider": 15,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-peacock",
@@ -104,7 +110,8 @@
     "id": 3353
    },
    "icon_provider": 386,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-starz",
@@ -117,7 +124,8 @@
     "id": 318
    },
    "icon_provider": 43,
-   "badge": null
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "streaming-discoveryplus",
@@ -339,8 +347,9 @@
     "kind": "network",
     "id": 2552
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 350,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-netflix",
@@ -352,8 +361,9 @@
     "kind": "network",
     "id": 213
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 8,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-showtime",
@@ -496,8 +506,9 @@
     "kind": "network",
     "id": 453
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 15,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-prime-video",
@@ -509,9 +520,10 @@
     "kind": "network",
     "id": 1024
    },
-   "icon_provider": null,
+   "icon_provider": 9,
    "badge": null,
-   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png"
+   "logo_path": "/q1rC6f1XkJVgmFW5VjSeGHncX50.png",
+   "disambiguate": true
   },
   {
    "slug": "network-peacock",
@@ -523,8 +535,9 @@
     "kind": "network",
     "id": 3353
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 386,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-hbo-max",
@@ -536,8 +549,9 @@
     "kind": "network",
     "id": 3186
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 1899,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-paramountplus",
@@ -549,9 +563,10 @@
     "kind": "network",
     "id": 4330
    },
-   "icon_provider": null,
+   "icon_provider": 2616,
    "badge": null,
-   "logo_colour": "#ffffff"
+   "logo_colour": "#ffffff",
+   "disambiguate": true
   },
   {
    "slug": "network-pbs",
@@ -589,8 +604,9 @@
     "kind": "network",
     "id": 318
    },
-   "icon_provider": null,
-   "badge": null
+   "icon_provider": 43,
+   "badge": null,
+   "disambiguate": true
   },
   {
    "slug": "network-the-cw",
@@ -1469,8 +1485,8 @@
    "title": "Aliens",
    "bg": {
     "kind": "path",
-    "path": "/aJn9XeesqsrSLKcHfHP4u5985hn.jpg",
-    "from": "Guardians of the Galaxy Vol. 2 (tmdb:283995)"
+    "path": "/8MUZz7oPXQftFTslZpRP3CVMOoq.jpg",
+    "from": "Arrival (tmdb:329865)"
    }
   },
   {
@@ -1546,8 +1562,8 @@
    "title": "Heist",
    "bg": {
     "kind": "path",
-    "path": "/1K3JmSNUN8OpjYsCjc0Hy0SYxAb.jpg",
-    "from": "Ant-Man (tmdb:102899)"
+    "path": "/ncoqdHs1poUaBqyKic9YI8ai7MP.jpg",
+    "from": "Ocean's Eleven (tmdb:161)"
    }
   },
   {
@@ -1557,8 +1573,8 @@
    "title": "Time Travel",
    "bg": {
     "kind": "path",
-    "path": "/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
-    "from": "Avengers: Endgame (tmdb:299534)"
+    "path": "/msCHK5Kh1YbdZ0zPJ2nzPUhhSN9.jpg",
+    "from": "Donnie Darko (tmdb:141)"
    }
   },
   {
@@ -1699,10 +1715,10 @@
    "eyebrow": "Comedian",
    "title": "Dave Chappelle",
    "bg": {
-    "kind": "path",
-    "path": "/qs4YtPoCTLiv9V2w8oaAOAliF6W.jpg",
-    "from": "Dave Chappelle: Sticks & Stones (tmdb:624932)"
-   }
+    "kind": "person",
+    "id": 4169
+   },
+   "portrait": true
   },
   {
    "slug": "comic-louis-ck",
@@ -1710,10 +1726,10 @@
    "eyebrow": "Comedian",
    "title": "Louis C.K.",
    "bg": {
-    "kind": "path",
-    "path": "/pm5YOQhaNaJILOLfcEVxRBNxGVX.jpg",
-    "from": "Louis C.K.: Hilarious (tmdb:45523)"
-   }
+    "kind": "person",
+    "id": 52849
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ricky-gervais",
@@ -1721,10 +1737,10 @@
    "eyebrow": "Comedian",
    "title": "Ricky Gervais",
    "bg": {
-    "kind": "path",
-    "path": "/5afNyKD5VALvRXhO4bJPS2NY4eY.jpg",
-    "from": "Ricky Gervais: Humanity (tmdb:508933)"
-   }
+    "kind": "person",
+    "id": 17835
+   },
+   "portrait": true
   },
   {
    "slug": "comic-kevin-hart",
@@ -1732,10 +1748,10 @@
    "eyebrow": "Comedian",
    "title": "Kevin Hart",
    "bg": {
-    "kind": "path",
-    "path": "/d4pIsjOiPz8CUhkBCXFJVxSwNDY.jpg",
-    "from": "Kevin Hart: What Now? (tmdb:339927)"
-   }
+    "kind": "person",
+    "id": 55638
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bo-burnham",
@@ -1743,10 +1759,10 @@
    "eyebrow": "Comedian",
    "title": "Bo Burnham",
    "bg": {
-    "kind": "path",
-    "path": "/nicDo6SnBxK93ROGAhpKTOAhy2i.jpg",
-    "from": "Bo Burnham: Make Happy (tmdb:400608)"
-   }
+    "kind": "person",
+    "id": 115128
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bill-burr",
@@ -1754,10 +1770,10 @@
    "eyebrow": "Comedian",
    "title": "Bill Burr",
    "bg": {
-    "kind": "path",
-    "path": "/kh7DTqP9z2kZjRLLcuexY9toANH.jpg",
-    "from": "Bill Burr: Paper Tiger (tmdb:625128)"
-   }
+    "kind": "person",
+    "id": 109708
+   },
+   "portrait": true
   },
   {
    "slug": "comic-george-carlin",
@@ -1765,10 +1781,10 @@
    "eyebrow": "Comedian",
    "title": "George Carlin",
    "bg": {
-    "kind": "path",
-    "path": "/629NplPGq1rYIFu6YhR6ri9jxEr.jpg",
-    "from": "George Carlin: It's Bad for Ya! (tmdb:13643)"
-   }
+    "kind": "person",
+    "id": 15903
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jim-jefferies",
@@ -1776,10 +1792,10 @@
    "eyebrow": "Comedian",
    "title": "Jim Jefferies",
    "bg": {
-    "kind": "path",
-    "path": "/rPVBATVM1ChcIBZmGpQRq4rkEbt.jpg",
-    "from": "Jim Jefferies: Bare (tmdb:289333)"
-   }
+    "kind": "person",
+    "id": 142516
+   },
+   "portrait": true
   },
   {
    "slug": "comic-john-mulaney",
@@ -1787,10 +1803,10 @@
    "eyebrow": "Comedian",
    "title": "John Mulaney",
    "bg": {
-    "kind": "path",
-    "path": "/8iTGzNjDAFsn2zZr6sdJ79GLp5K.jpg",
-    "from": "John Mulaney: The Comeback Kid (tmdb:367735)"
-   }
+    "kind": "person",
+    "id": 933558
+   },
+   "portrait": true
   },
   {
    "slug": "comic-chris-rock",
@@ -1798,10 +1814,10 @@
    "eyebrow": "Comedian",
    "title": "Chris Rock",
    "bg": {
-    "kind": "path",
-    "path": "/5lSF2ZlhzX5LEPUvAwCe6Hbv9Nh.jpg",
-    "from": "Chris Rock: Tamborine (tmdb:505159)"
-   }
+    "kind": "person",
+    "id": 2632
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bill-maher",
@@ -1809,10 +1825,10 @@
    "eyebrow": "Comedian",
    "title": "Bill Maher",
    "bg": {
-    "kind": "path",
-    "path": "/lsTgf0YfoBUUAwm79xDVEpsq3tQ.jpg",
-    "from": "Religulous (tmdb:13007)"
-   }
+    "kind": "person",
+    "id": 74086
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jimmy-carr",
@@ -1820,10 +1836,10 @@
    "eyebrow": "Comedian",
    "title": "Jimmy Carr",
    "bg": {
-    "kind": "path",
-    "path": "/dGBeIHyKPBFucdxdOJt1kHRjfQg.jpg",
-    "from": "Jimmy Carr: His Dark Material (tmdb:904263)"
-   }
+    "kind": "person",
+    "id": 59077
+   },
+   "portrait": true
   },
   {
    "slug": "comic-eddie-murphy",
@@ -1831,10 +1847,11 @@
    "eyebrow": "Comedian",
    "title": "Eddie Murphy",
    "bg": {
-    "kind": "path",
-    "path": "/zAP5PZVtSIOZwweMaHmNKHJ3xTF.jpg",
-    "from": "Eddie Murphy Raw (tmdb:17159)"
-   }
+    "kind": "person",
+    "id": 776
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-jeff-dunham",
@@ -1842,10 +1859,10 @@
    "eyebrow": "Comedian",
    "title": "Jeff Dunham",
    "bg": {
-    "kind": "path",
-    "path": "/hfTW2KG7KVZqNdIhHLF1RvNdSyk.jpg",
-    "from": "Jeff Dunham: Arguing with Myself (tmdb:14542)"
-   }
+    "kind": "person",
+    "id": 76982
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jim-gaffigan",
@@ -1853,10 +1870,10 @@
    "eyebrow": "Comedian",
    "title": "Jim Gaffigan",
    "bg": {
-    "kind": "path",
-    "path": "/fHopIX4xn4CVRny0eZHoGJiflTY.jpg",
-    "from": "Jim Gaffigan: Beyond the Pale (tmdb:108930)"
-   }
+    "kind": "person",
+    "id": 84407
+   },
+   "portrait": true
   },
   {
    "slug": "comic-trevor-noah",
@@ -1864,10 +1881,10 @@
    "eyebrow": "Comedian",
    "title": "Trevor Noah",
    "bg": {
-    "kind": "path",
-    "path": "/vgb50CODlk4DQ6kh63H0YBAHGUp.jpg",
-    "from": "Trevor Noah: Afraid of the Dark (tmdb:440767)"
-   }
+    "kind": "person",
+    "id": 131133
+   },
+   "portrait": true
   },
   {
    "slug": "comic-gabriel-iglesias",
@@ -1875,10 +1892,10 @@
    "eyebrow": "Comedian",
    "title": "Gabriel Iglesias",
    "bg": {
-    "kind": "path",
-    "path": "/kDp6yX9gfkHCYkfxkuIvliR1FYn.jpg",
-    "from": "The Fluffy Movie (tmdb:256273)"
-   }
+    "kind": "person",
+    "id": 86498
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jerry-seinfeld",
@@ -1886,10 +1903,10 @@
    "eyebrow": "Comedian",
    "title": "Jerry Seinfeld",
    "bg": {
-    "kind": "path",
-    "path": "/gHUDHuwEOnHrMihVB0oW8TCnBGF.jpg",
-    "from": "Jerry Before Seinfeld (tmdb:473812)"
-   }
+    "kind": "person",
+    "id": 16377
+   },
+   "portrait": true
   },
   {
    "slug": "comic-aziz-ansari",
@@ -1897,10 +1914,10 @@
    "eyebrow": "Comedian",
    "title": "Aziz Ansari",
    "bg": {
-    "kind": "path",
-    "path": "/19LIk4lJUeJteYzMLbpvyWzKnF9.jpg",
-    "from": "Aziz Ansari: Buried Alive (tmdb:230158)"
-   }
+    "kind": "person",
+    "id": 86626
+   },
+   "portrait": true
   },
   {
    "slug": "comic-patton-oswalt",
@@ -1908,10 +1925,10 @@
    "eyebrow": "Comedian",
    "title": "Patton Oswalt",
    "bg": {
-    "kind": "path",
-    "path": "/kjH0Dw7vKt01Uhxthti3vlJS3oE.jpg",
-    "from": "Patton Oswalt: Annihilation (tmdb:479263)"
-   }
+    "kind": "person",
+    "id": 10872
+   },
+   "portrait": true
   },
   {
    "slug": "comic-kevin-smith",
@@ -1919,10 +1936,11 @@
    "eyebrow": "Comedian",
    "title": "Kevin Smith",
    "bg": {
-    "kind": "path",
-    "path": "/ceZvtFvuMrZaaQ7GSMO4iT1FAVM.jpg",
-    "from": "An Evening with Kevin Smith (tmdb:14348)"
-   }
+    "kind": "person",
+    "id": 19303
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-tom-segura",
@@ -1930,10 +1948,10 @@
    "eyebrow": "Comedian",
    "title": "Tom Segura",
    "bg": {
-    "kind": "path",
-    "path": "/52qdVLDc3QrxEFKi8of6wDRYY5k.jpg",
-    "from": "Tom Segura: Mostly Stories (tmdb:376482)"
-   }
+    "kind": "person",
+    "id": 1238012
+   },
+   "portrait": true
   },
   {
    "slug": "comic-richard-pryor",
@@ -1941,10 +1959,11 @@
    "eyebrow": "Comedian",
    "title": "Richard Pryor",
    "bg": {
-    "kind": "path",
-    "path": "/79tVYfh4lRHb1Ql2Tc2lslJMloa.jpg",
-    "from": "Richard Pryor: Live in Concert (tmdb:22975)"
-   }
+    "kind": "person",
+    "id": 9309
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-bill-hicks",
@@ -1952,10 +1971,10 @@
    "eyebrow": "Comedian",
    "title": "Bill Hicks",
    "bg": {
-    "kind": "path",
-    "path": "/imtyiqjJtzpp5nXz3JmBV7MOLJx.jpg",
-    "from": "American: The Bill Hicks Story (tmdb:46105)"
-   }
+    "kind": "person",
+    "id": 77193
+   },
+   "portrait": true
   },
   {
    "slug": "comic-anthony-jeselnik",
@@ -1963,10 +1982,10 @@
    "eyebrow": "Comedian",
    "title": "Anthony Jeselnik",
    "bg": {
-    "kind": "path",
-    "path": "/lryNLNqF2tSUuGf1QCaUUM0dyyV.jpg",
-    "from": "Anthony Jeselnik: Thoughts and Prayers (tmdb:364089)"
-   }
+    "kind": "person",
+    "id": 1224942
+   },
+   "portrait": true
   },
   {
    "slug": "comic-mike-birbiglia",
@@ -1974,10 +1993,10 @@
    "eyebrow": "Comedian",
    "title": "Mike Birbiglia",
    "bg": {
-    "kind": "path",
-    "path": "/zMoMgkmkLIgWIh3GklwJUo14Wae.jpg",
-    "from": "Mike Birbiglia: My Girlfriend's Boyfriend (tmdb:216652)"
-   }
+    "kind": "person",
+    "id": 113373
+   },
+   "portrait": true
   },
   {
    "slug": "comic-russell-peters",
@@ -1985,10 +2004,10 @@
    "eyebrow": "Comedian",
    "title": "Russell Peters",
    "bg": {
-    "kind": "path",
-    "path": "/hiYdaULVGCbTVO8qvdsYMVF0qyX.jpg",
-    "from": "Russell Peters: Notorious (tmdb:228009)"
-   }
+    "kind": "person",
+    "id": 82417
+   },
+   "portrait": true
   },
   {
    "slug": "comic-robin-williams",
@@ -1996,10 +2015,11 @@
    "eyebrow": "Comedian",
    "title": "Robin Williams",
    "bg": {
-    "kind": "path",
-    "path": "/mjkZdwctyi1uINESy3V5nFOIjpJ.jpg",
-    "from": "Robin Williams: Weapons of Self Destruction (tmdb:26621)"
-   }
+    "kind": "person",
+    "id": 2157
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-joe-rogan",
@@ -2007,10 +2027,10 @@
    "eyebrow": "Comedian",
    "title": "Joe Rogan",
    "bg": {
-    "kind": "path",
-    "path": "/1fdebTUzYC7Igj8ZJWqUF1LcJZR.jpg",
-    "from": "Joe Rogan: Triggered (tmdb:421854)"
-   }
+    "kind": "person",
+    "id": 91609
+   },
+   "portrait": true
   },
   {
    "slug": "comic-katt-williams",
@@ -2018,10 +2038,10 @@
    "eyebrow": "Comedian",
    "title": "Katt Williams",
    "bg": {
-    "kind": "path",
-    "path": "/vqV7XiqEd2fN5DzeO9Xf9iDlUgr.jpg",
-    "from": "Katt Williams: Great America (tmdb:497522)"
-   }
+    "kind": "person",
+    "id": 58926
+   },
+   "portrait": true
   },
   {
    "slug": "comic-hasan-minhaj",
@@ -2029,10 +2049,10 @@
    "eyebrow": "Comedian",
    "title": "Hasan Minhaj",
    "bg": {
-    "kind": "path",
-    "path": "/3de0T89Ag6JpK5FGVwn0FrOQPeS.jpg",
-    "from": "Hasan Minhaj: Homecoming King (tmdb:458310)"
-   }
+    "kind": "person",
+    "id": 552252
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jack-whitehall",
@@ -2040,10 +2060,10 @@
    "eyebrow": "Comedian",
    "title": "Jack Whitehall",
    "bg": {
-    "kind": "path",
-    "path": "/RtXjo7hZ8Jia89N1VwMXGexA0B.jpg",
-    "from": "Jack Whitehall: I'm Only Joking (tmdb:718866)"
-   }
+    "kind": "person",
+    "id": 212285
+   },
+   "portrait": true
   },
   {
    "slug": "comic-marc-maron",
@@ -2051,10 +2071,10 @@
    "eyebrow": "Comedian",
    "title": "Marc Maron",
    "bg": {
-    "kind": "path",
-    "path": "/dbtcz6YPoV96EDqy8iM3RtM4EMl.jpg",
-    "from": "Marc Maron: Too Real (tmdb:474155)"
-   }
+    "kind": "person",
+    "id": 1231717
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bert-kreischer",
@@ -2062,10 +2082,10 @@
    "eyebrow": "Comedian",
    "title": "Bert Kreischer",
    "bg": {
-    "kind": "path",
-    "path": "/mkPTyHMVSaBICc5pR2GMYEuLW0N.jpg",
-    "from": "Bert Kreischer: Hey Big Boy (tmdb:675267)"
-   }
+    "kind": "person",
+    "id": 1187274
+   },
+   "portrait": true
   },
   {
    "slug": "comic-adam-sandler",
@@ -2073,10 +2093,11 @@
    "eyebrow": "Comedian",
    "title": "Adam Sandler",
    "bg": {
-    "kind": "path",
-    "path": "/ydcQjPLBPgUr59hGU144mZwPcT1.jpg",
-    "from": "Adam Sandler: 100% Fresh (tmdb:517596)"
-   }
+    "kind": "person",
+    "id": 19292
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-pete-davidson",
@@ -2084,10 +2105,10 @@
    "eyebrow": "Comedian",
    "title": "Pete Davidson",
    "bg": {
-    "kind": "path",
-    "path": "/pz5tO9nJ4rMCfg4ePcsT3AM8EMg.jpg",
-    "from": "Pete Davidson: Alive from New York (tmdb:673768)"
-   }
+    "kind": "person",
+    "id": 1427948
+   },
+   "portrait": true
   },
   {
    "slug": "comic-norm-macdonald",
@@ -2095,10 +2116,10 @@
    "eyebrow": "Comedian",
    "title": "Norm Macdonald",
    "bg": {
-    "kind": "path",
-    "path": "/f97RKkeciQdQfwoUreC6KPFeow7.jpg",
-    "from": "Norm Macdonald: Hitler's Dog, Gossip & Trickery (tmdb:456193)"
-   }
+    "kind": "person",
+    "id": 77075
+   },
+   "portrait": true
   },
   {
    "slug": "comic-nate-bargatze",
@@ -2106,10 +2127,10 @@
    "eyebrow": "Comedian",
    "title": "Nate Bargatze",
    "bg": {
-    "kind": "path",
-    "path": "/naTD98mxfeU8piwt12huSv95koh.jpg",
-    "from": "Nate Bargatze: The Tennessee Kid (tmdb:590872)"
-   }
+    "kind": "person",
+    "id": 1337794
+   },
+   "portrait": true
   },
   {
    "slug": "comic-lewis-black",
@@ -2117,10 +2138,10 @@
    "eyebrow": "Comedian",
    "title": "Lewis Black",
    "bg": {
-    "kind": "path",
-    "path": "/tWOrBxG3uGwH70mdsA2i17zb4Qp.jpg",
-    "from": "Lewis Black: Red, White & Screwed (tmdb:37406)"
-   }
+    "kind": "person",
+    "id": 59258
+   },
+   "portrait": true
   },
   {
    "slug": "comic-demetri-martin",
@@ -2128,10 +2149,10 @@
    "eyebrow": "Comedian",
    "title": "Demetri Martin",
    "bg": {
-    "kind": "path",
-    "path": "/nuu5M3tfTdngW5t9mGJOtIU0eRL.jpg",
-    "from": "Demetri Martin: Live (At the Time) (tmdb:354544)"
-   }
+    "kind": "person",
+    "id": 84075
+   },
+   "portrait": true
   },
   {
    "slug": "comic-sebastian-maniscalco",
@@ -2139,10 +2160,10 @@
    "eyebrow": "Comedian",
    "title": "Sebastian Maniscalco",
    "bg": {
-    "kind": "path",
-    "path": "/gTD7f44rpn42qRSAoGcm8JlUATn.jpg",
-    "from": "Sebastian Maniscalco: Stay Hungry (tmdb:567525)"
-   }
+    "kind": "person",
+    "id": 299743
+   },
+   "portrait": true
   },
   {
    "slug": "comic-stewart-lee",
@@ -2150,10 +2171,10 @@
    "eyebrow": "Comedian",
    "title": "Stewart Lee",
    "bg": {
-    "kind": "path",
-    "path": "/wxgq3i1PNKskaorEcRPFZ8cHv09.jpg",
-    "from": "Stewart Lee: If You Prefer a Milder Comedian, Please Ask for One (tmdb:47330)"
-   }
+    "kind": "person",
+    "id": 94751
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jo-koy",
@@ -2161,10 +2182,10 @@
    "eyebrow": "Comedian",
    "title": "Jo Koy",
    "bg": {
-    "kind": "path",
-    "path": "/psfrTGyAFEuMQMct1m3IqECJkyk.jpg",
-    "from": "Jo Koy: Live from Seattle (tmdb:449359)"
-   }
+    "kind": "person",
+    "id": 114394
+   },
+   "portrait": true
   },
   {
    "slug": "comic-neal-brennan",
@@ -2172,10 +2193,10 @@
    "eyebrow": "Comedian",
    "title": "Neal Brennan",
    "bg": {
-    "kind": "path",
-    "path": "/rfR8SqKyJlCiZURxzAVKb7RP1wc.jpg",
-    "from": "Neal Brennan: 3 Mics (tmdb:435351)"
-   }
+    "kind": "person",
+    "id": 57692
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bill-bailey",
@@ -2183,10 +2204,10 @@
    "eyebrow": "Comedian",
    "title": "Bill Bailey",
    "bg": {
-    "kind": "path",
-    "path": "/lWQRCAIv76hQxSDcczWmRsBv1gj.jpg",
-    "from": "Bill Bailey: Part Troll (tmdb:13584)"
-   }
+    "kind": "person",
+    "id": 24265
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ronny-chieng",
@@ -2194,10 +2215,10 @@
    "eyebrow": "Comedian",
    "title": "Ronny Chieng",
    "bg": {
-    "kind": "path",
-    "path": "/bfch1WCENMQY8jdoAgXn3bu8A3Z.jpg",
-    "from": "Ronny Chieng: Asian Comedian Destroys America! (tmdb:649802)"
-   }
+    "kind": "person",
+    "id": 1319469
+   },
+   "portrait": true
   },
   {
    "slug": "comic-michael-mcintyre",
@@ -2205,10 +2226,10 @@
    "eyebrow": "Comedian",
    "title": "Michael McIntyre",
    "bg": {
-    "kind": "path",
-    "path": "/7VF9QgOSUoH3K51TTFVVz7nupTB.jpg",
-    "from": "Michael McIntyre: Hello Wembley (tmdb:25484)"
-   }
+    "kind": "person",
+    "id": 77297
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jeff-foxworthy",
@@ -2216,10 +2237,10 @@
    "eyebrow": "Comedian",
    "title": "Jeff Foxworthy",
    "bg": {
-    "kind": "path",
-    "path": "/pkFlwWtIwMkMaq9eZTZG0VeawKM.jpg",
-    "from": "Blue Collar Comedy Tour: The Movie (tmdb:23626)"
-   }
+    "kind": "person",
+    "id": 60736
+   },
+   "portrait": true
   },
   {
    "slug": "comic-david-cross",
@@ -2227,10 +2248,10 @@
    "eyebrow": "Comedian",
    "title": "David Cross",
    "bg": {
-    "kind": "path",
-    "path": "/6onwD2yJA4wSMdKxvsv9GDNcShd.jpg",
-    "from": "David Cross: Let America Laugh (tmdb:32263)"
-   }
+    "kind": "person",
+    "id": 212
+   },
+   "portrait": true
   },
   {
    "slug": "comic-russell-brand",
@@ -2238,10 +2259,10 @@
    "eyebrow": "Comedian",
    "title": "Russell Brand",
    "bg": {
-    "kind": "path",
-    "path": "/bHEtArWE6zCnlfEgXkSEWgXTm0v.jpg",
-    "from": "Russell Brand: Messiah Complex (tmdb:238185)"
-   }
+    "kind": "person",
+    "id": 59919
+   },
+   "portrait": true
   },
   {
    "slug": "comic-billy-connolly",
@@ -2249,10 +2270,10 @@
    "eyebrow": "Comedian",
    "title": "Billy Connolly",
    "bg": {
-    "kind": "path",
-    "path": "/nZjS19p6kgKqlaK8RqLn2D27tlE.jpg",
-    "from": "An Audience with Billy Connolly (tmdb:24492)"
-   }
+    "kind": "person",
+    "id": 9188
+   },
+   "portrait": true
   },
   {
    "slug": "comic-vir-das",
@@ -2260,10 +2281,10 @@
    "eyebrow": "Comedian",
    "title": "Vir Das",
    "bg": {
-    "kind": "path",
-    "path": "/oelgN0qz6OgurpKiLFn6yvmbTJI.jpg",
-    "from": "Vir Das: Abroad Understanding (tmdb:454361)"
-   }
+    "kind": "person",
+    "id": 119828
+   },
+   "portrait": true
   },
   {
    "slug": "comic-michael-che",
@@ -2271,10 +2292,10 @@
    "eyebrow": "Comedian",
    "title": "Michael Che",
    "bg": {
-    "kind": "path",
-    "path": "/fkSvOwrzsObycJ4qpa6vyfh6JSM.jpg",
-    "from": "Michael Che Matters (tmdb:425498)"
-   }
+    "kind": "person",
+    "id": 1395347
+   },
+   "portrait": true
   },
   {
    "slug": "comic-steve-martin",
@@ -2282,10 +2303,11 @@
    "eyebrow": "Comedian",
    "title": "Steve Martin",
    "bg": {
-    "kind": "path",
-    "path": "/6vQUaq3OhUq3FWojTerVrAIejfv.jpg",
-    "from": "Steve Martin and Martin Short: An Evening You Will Forget for the Rest of Your Life (tmdb:525814)"
-   }
+    "kind": "person",
+    "id": 67773
+   },
+   "portrait": true,
+   "disambiguate": true
   },
   {
    "slug": "comic-jim-norton",
@@ -2293,10 +2315,10 @@
    "eyebrow": "Comedian",
    "title": "Jim Norton",
    "bg": {
-    "kind": "path",
-    "path": "/wyQiHwOEQC2sE3d6L3kovpG7s8N.jpg",
-    "from": "Jim Norton: Mouthful of Shame (tmdb:446048)"
-   }
+    "kind": "person",
+    "id": 135855
+   },
+   "portrait": true
   },
   {
    "slug": "comic-marlon-wayans",
@@ -2304,10 +2326,10 @@
    "eyebrow": "Comedian",
    "title": "Marlon Wayans",
    "bg": {
-    "kind": "path",
-    "path": "/dTkPB8oenu0zUrcG8fUrtQLr3zB.jpg",
-    "from": "Marlon Wayans: Woke-ish (tmdb:507729)"
-   }
+    "kind": "person",
+    "id": 9562
+   },
+   "portrait": true
   },
   {
    "slug": "comic-matt-rife",
@@ -2315,10 +2337,10 @@
    "eyebrow": "Comedian",
    "title": "Matt Rife",
    "bg": {
-    "kind": "path",
-    "path": "/1lKwXYaZ9hxro6cIuuaOkqdaAdS.jpg",
-    "from": "Matt Rife: Natural Selection (tmdb:1195988)"
-   }
+    "kind": "person",
+    "id": 1946119
+   },
+   "portrait": true
   },
   {
    "slug": "comic-kevin-james",
@@ -2326,10 +2348,10 @@
    "eyebrow": "Comedian",
    "title": "Kevin James",
    "bg": {
-    "kind": "path",
-    "path": "/voqlJdFNFUD8C4qEi3NHZQIhI4S.jpg",
-    "from": "Kevin James: Never Don't Give Up (tmdb:519804)"
-   }
+    "kind": "person",
+    "id": 32895
+   },
+   "portrait": true
   },
   {
    "slug": "comic-craig-ferguson",
@@ -2337,10 +2359,10 @@
    "eyebrow": "Comedian",
    "title": "Craig Ferguson",
    "bg": {
-    "kind": "path",
-    "path": "/ghBKDYFcDOOFu63AiJgh55xCbRx.jpg",
-    "from": "Craig Ferguson: Tickle Fight (tmdb:490928)"
-   }
+    "kind": "person",
+    "id": 24264
+   },
+   "portrait": true
   },
   {
    "slug": "comic-seth-meyers",
@@ -2348,10 +2370,10 @@
    "eyebrow": "Comedian",
    "title": "Seth Meyers",
    "bg": {
-    "kind": "path",
-    "path": "/5NTE4ZyckTSKLjEMxRClKcqe2yK.jpg",
-    "from": "Seth Meyers: Lobby Baby (tmdb:642203)"
-   }
+    "kind": "person",
+    "id": 62856
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bill-cosby",
@@ -2359,10 +2381,10 @@
    "eyebrow": "Comedian",
    "title": "Bill Cosby",
    "bg": {
-    "kind": "path",
-    "path": "/92DAD8HDfsYu4mdSwkXb2rXprvs.jpg",
-    "from": "Bill Cosby: Himself (tmdb:20120)"
-   }
+    "kind": "person",
+    "id": 51962
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jeff-ross",
@@ -2370,10 +2392,10 @@
    "eyebrow": "Comedian",
    "title": "Jeff Ross",
    "bg": {
-    "kind": "path",
-    "path": "/62crxqR3QhxQlF8N6kKzdnjVPc8.jpg",
-    "from": "Jeff Ross Roasts Criminals: Live at Brazos County Jail (tmdb:343295)"
-   }
+    "kind": "person",
+    "id": 87281
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ron-white",
@@ -2381,10 +2403,10 @@
    "eyebrow": "Comedian",
    "title": "Ron White",
    "bg": {
-    "kind": "path",
-    "path": "/xOpLS2b7DKxwuZ4savEf8gl20m9.jpg",
-    "from": "Ron White: If You Quit Listening, I'll Shut Up (tmdb:550302)"
-   }
+    "kind": "person",
+    "id": 83227
+   },
+   "portrait": true
   },
   {
    "slug": "comic-denis-leary",
@@ -2392,10 +2414,10 @@
    "eyebrow": "Comedian",
    "title": "Denis Leary",
    "bg": {
-    "kind": "path",
-    "path": "/qezg8pfBIRaziQZUvjRKu8aZhb6.jpg",
-    "from": "Denis Leary: No Cure for Cancer (tmdb:26797)"
-   }
+    "kind": "person",
+    "id": 5724
+   },
+   "portrait": true
   },
   {
    "slug": "comic-dane-cook",
@@ -2403,10 +2425,10 @@
    "eyebrow": "Comedian",
    "title": "Dane Cook",
    "bg": {
-    "kind": "path",
-    "path": "/2esCR9LdsbsMQaxLts3DFrwTwd7.jpg",
-    "from": "Dane Cook: Vicious Circle (tmdb:15501)"
-   }
+    "kind": "person",
+    "id": 31837
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ken-jeong",
@@ -2414,10 +2436,10 @@
    "eyebrow": "Comedian",
    "title": "Ken Jeong",
    "bg": {
-    "kind": "path",
-    "path": "/rykdEy3pyQFpUSUU1R0o3kXKqVa.jpg",
-    "from": "Ken Jeong: You Complete Me, Ho (tmdb:573917)"
-   }
+    "kind": "person",
+    "id": 83586
+   },
+   "portrait": true
   },
   {
    "slug": "comic-peter-kay",
@@ -2425,10 +2447,10 @@
    "eyebrow": "Comedian",
    "title": "Peter Kay",
    "bg": {
-    "kind": "path",
-    "path": "/xgsRKjmhhoUjv6jSQVpn80Cugef.jpg",
-    "from": "Peter Kay: The Tour That Didn't Tour Tour (tmdb:78061)"
-   }
+    "kind": "person",
+    "id": 7318
+   },
+   "portrait": true
   },
   {
    "slug": "comic-dara-o-briain",
@@ -2436,10 +2458,10 @@
    "eyebrow": "Comedian",
    "title": "Dara Ó Briain",
    "bg": {
-    "kind": "path",
-    "path": "/s9WA5oxjDYXwVOlJkiL6QQe4C6v.jpg",
-    "from": "Dara Ó Briain: This Is the Show (tmdb:50065)"
-   }
+    "kind": "person",
+    "id": 94006
+   },
+   "portrait": true
   },
   {
    "slug": "comic-steve-harvey",
@@ -2447,10 +2469,10 @@
    "eyebrow": "Comedian",
    "title": "Steve Harvey",
    "bg": {
-    "kind": "path",
-    "path": "/7t7f7fHytr0JbjYCkMthpjBRZTv.jpg",
-    "from": "The Original Kings of Comedy (tmdb:23618)"
-   }
+    "kind": "person",
+    "id": 82587
+   },
+   "portrait": true
   },
   {
    "slug": "comic-patrice-oneal",
@@ -2458,10 +2480,10 @@
    "eyebrow": "Comedian",
    "title": "Patrice O'Neal",
    "bg": {
-    "kind": "path",
-    "path": "/ydOjxCv9rrT6vIO9YzdwMUmb3dS.jpg",
-    "from": "Patrice O'Neal: Elephant in the Room (tmdb:57469)"
-   }
+    "kind": "person",
+    "id": 543256
+   },
+   "portrait": true
   },
   {
    "slug": "comic-sam-kinison",
@@ -2469,10 +2491,10 @@
    "eyebrow": "Comedian",
    "title": "Sam Kinison",
    "bg": {
-    "kind": "path",
-    "path": "/hZ9dZF9OdR6hHItUAKKmNrnsDc3.jpg",
-    "from": "Sam Kinison: Breaking the Rules (tmdb:44123)"
-   }
+    "kind": "person",
+    "id": 130281
+   },
+   "portrait": true
   },
   {
    "slug": "comic-rodney-dangerfield",
@@ -2480,10 +2502,10 @@
    "eyebrow": "Comedian",
    "title": "Rodney Dangerfield",
    "bg": {
-    "kind": "path",
-    "path": "/ozAceVxrFQLvxpC5IpodKssDP5N.jpg",
-    "from": "Rodney Dangerfield: Nothin' Goes Right (tmdb:157579)"
-   }
+    "kind": "person",
+    "id": 3198
+   },
+   "portrait": true
   },
   {
    "slug": "comic-don-rickles",
@@ -2491,10 +2513,10 @@
    "eyebrow": "Comedian",
    "title": "Don Rickles",
    "bg": {
-    "kind": "path",
-    "path": "/xRPrWB3v3c2HUyc7f0NYV6lNtia.jpg",
-    "from": "Mr. Warmth: The Don Rickles Project (tmdb:26765)"
-   }
+    "kind": "person",
+    "id": 7167
+   },
+   "portrait": true
   },
   {
    "slug": "comic-mitch-hedberg",
@@ -2504,7 +2526,8 @@
    "bg": {
     "kind": "person",
     "id": 59255
-   }
+   },
+   "portrait": true
   },
   {
    "slug": "comic-bernie-mac",
@@ -2512,10 +2535,10 @@
    "eyebrow": "Comedian",
    "title": "Bernie Mac",
    "bg": {
-    "kind": "path",
-    "path": "/mX2L2WZbK9V7uDTUTkUbLjbLNGp.jpg",
-    "from": "Bernie Mac: Live From St. Louis (tmdb:1105103)"
-   }
+    "kind": "person",
+    "id": 1897
+   },
+   "portrait": true
   },
   {
    "slug": "comic-shane-gillis",
@@ -2523,10 +2546,10 @@
    "eyebrow": "Comedian",
    "title": "Shane Gillis",
    "bg": {
-    "kind": "path",
-    "path": "/3CWyyENjl5DqcAWTHGdJNeYBEsZ.jpg",
-    "from": "Shane Gillis: Beautiful Dogs (tmdb:1169007)"
-   }
+    "kind": "person",
+    "id": 3231008
+   },
+   "portrait": true
   },
   {
    "slug": "comic-tony-hinchcliffe",
@@ -2534,10 +2557,10 @@
    "eyebrow": "Comedian",
    "title": "Tony Hinchcliffe",
    "bg": {
-    "kind": "path",
-    "path": "/lGXtr3CirFSPzbcqQxUP2CPeTj4.jpg",
-    "from": "Kill Tony: Kill or Be Killed (tmdb:1453677)"
-   }
+    "kind": "person",
+    "id": 1448119
+   },
+   "portrait": true
   },
   {
    "slug": "comic-andrew-santino",
@@ -2545,10 +2568,10 @@
    "eyebrow": "Comedian",
    "title": "Andrew Santino",
    "bg": {
-    "kind": "path",
-    "path": "/2ENIE4lJmiE69Sd6freplKHcSkx.jpg",
-    "from": "Cheeseburger (tmdb:1066717)"
-   }
+    "kind": "person",
+    "id": 1181310
+   },
+   "portrait": true
   },
   {
    "slug": "comic-andrew-schulz",
@@ -2556,10 +2579,10 @@
    "eyebrow": "Comedian",
    "title": "Andrew Schulz",
    "bg": {
-    "kind": "path",
-    "path": "/yz5yu43vmRaROX4PdFvPFPcBx53.jpg",
-    "from": "Andrew Schulz: Infamous (tmdb:999283)"
-   }
+    "kind": "person",
+    "id": 1880755
+   },
+   "portrait": true
   },
   {
    "slug": "comic-james-acaster",
@@ -2567,10 +2590,10 @@
    "eyebrow": "Comedian",
    "title": "James Acaster",
    "bg": {
-    "kind": "path",
-    "path": "/wbB1pI8lZ8FkOeFZS0BhV2ztUmH.jpg",
-    "from": "James Acaster: Cold Lasagne Hate Myself 1999 (tmdb:763274)"
-   }
+    "kind": "person",
+    "id": 1684762
+   },
+   "portrait": true
   },
   {
    "slug": "comic-mark-normand",
@@ -2578,10 +2601,10 @@
    "eyebrow": "Comedian",
    "title": "Mark Normand",
    "bg": {
-    "kind": "path",
-    "path": "/6iWi4IEi8sF5kkKRgsmNJHUBQxD.jpg",
-    "from": "Mark Normand: Soup to Nuts (tmdb:1156017)"
-   }
+    "kind": "person",
+    "id": 1580615
+   },
+   "portrait": true
   },
   {
    "slug": "comic-kumail-nanjiani",
@@ -2589,10 +2612,10 @@
    "eyebrow": "Comedian",
    "title": "Kumail Nanjiani",
    "bg": {
-    "kind": "path",
-    "path": "/1wruGeuequY1PumBfEgCEifpGb5.jpg",
-    "from": "Kumail Nanjiani: Night Thoughts (tmdb:1529419)"
-   }
+    "kind": "person",
+    "id": 466505
+   },
+   "portrait": true
   },
   {
    "slug": "comic-stavros-halkias",
@@ -2600,10 +2623,10 @@
    "eyebrow": "Comedian",
    "title": "Stavros Halkias",
    "bg": {
-    "kind": "path",
-    "path": "/aZY17mncsi7zM8IcvucdxgnbM1C.jpg",
-    "from": "Stavros Halkias: Uncle Stav (tmdb:1664003)"
-   }
+    "kind": "person",
+    "id": 1400595
+   },
+   "portrait": true
   },
   {
    "slug": "comic-matteo-lane",
@@ -2611,10 +2634,10 @@
    "eyebrow": "Comedian",
    "title": "Matteo Lane",
    "bg": {
-    "kind": "path",
-    "path": "/KSrGQNkTZUhTYiC75hC0ANYDy3.jpg",
-    "from": "Matteo Lane: Hair Plugs & Heartache (tmdb:1139144)"
-   }
+    "kind": "person",
+    "id": 1722348
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ramy-youssef",
@@ -2622,10 +2645,10 @@
    "eyebrow": "Comedian",
    "title": "Ramy Youssef",
    "bg": {
-    "kind": "path",
-    "path": "/ikYI8Gh5E6x4T7mjnHORjyGXzIA.jpg",
-    "from": "Ramy Youssef: Feelings (tmdb:612413)"
-   }
+    "kind": "person",
+    "id": 1382987
+   },
+   "portrait": true
   },
   {
    "slug": "comic-alex-edelman",
@@ -2633,10 +2656,10 @@
    "eyebrow": "Comedian",
    "title": "Alex Edelman",
    "bg": {
-    "kind": "path",
-    "path": "/x7FvGNMA451hCIGTS23x98midnc.jpg",
-    "from": "Alex Edelman: Just for Us (tmdb:1255883)"
-   }
+    "kind": "person",
+    "id": 1748393
+   },
+   "portrait": true
   },
   {
    "slug": "comic-josh-johnson",
@@ -2644,10 +2667,10 @@
    "eyebrow": "Comedian",
    "title": "Josh Johnson",
    "bg": {
-    "kind": "path",
-    "path": "/itfBdke18CbHvz7UkQHhi2hO9Q1.jpg",
-    "from": "Josh Johnson: Symphony (tmdb:1675032)"
-   }
+    "kind": "person",
+    "id": 2600521
+   },
+   "portrait": true
   },
   {
    "slug": "comic-deon-cole",
@@ -2655,10 +2678,10 @@
    "eyebrow": "Comedian",
    "title": "Deon Cole",
    "bg": {
-    "kind": "path",
-    "path": "/njiP8iFfdawkY74XqhcaLDyiMXi.jpg",
-    "from": "Deon Cole: Cole Hearted (tmdb:638072)"
-   }
+    "kind": "person",
+    "id": 216140
+   },
+   "portrait": true
   },
   {
    "slug": "comic-aaron-chen",
@@ -2666,10 +2689,10 @@
    "eyebrow": "Comedian",
    "title": "Aaron Chen",
    "bg": {
-    "kind": "path",
-    "path": "/2GlpDWCq0iGEgbfrKv7deLAxpCa.jpg",
-    "from": "Aaron Chen: Funny Garden (tmdb:1660968)"
-   }
+    "kind": "person",
+    "id": 929121
+   },
+   "portrait": true
   },
   {
    "slug": "comic-pete-holmes",
@@ -2677,10 +2700,10 @@
    "eyebrow": "Comedian",
    "title": "Pete Holmes",
    "bg": {
-    "kind": "path",
-    "path": "/xqjEY0Os0guK68hFtaWvMJ1rFMS.jpg",
-    "from": "Pete Holmes: Faces and Sounds (tmdb:426488)"
-   }
+    "kind": "person",
+    "id": 1177838
+   },
+   "portrait": true
   },
   {
    "slug": "comic-sam-morril",
@@ -2688,10 +2711,10 @@
    "eyebrow": "Comedian",
    "title": "Sam Morril",
    "bg": {
-    "kind": "path",
-    "path": "/qAlnf6HmHXNvtivaAehMan1yujL.jpg",
-    "from": "Sam Morril: Same Time Tomorrow (tmdb:1019427)"
-   }
+    "kind": "person",
+    "id": 2128773
+   },
+   "portrait": true
   },
   {
    "slug": "comic-ralph-barbosa",
@@ -2699,10 +2722,11 @@
    "eyebrow": "Comedian",
    "title": "Ralph Barbosa",
    "bg": {
-    "kind": "path",
-    "path": "/4O8bJnKKNDrX2USoH6uqEXjqRWZ.jpg",
-    "from": "Ralph Barbosa: Cowabunga (tmdb:1198879)"
-   }
+    "kind": "movie",
+    "id": 1198879
+   },
+   "portrait": false,
+   "_why": "no TMDB profile photo: keeps the special's backdrop"
   },
   {
    "slug": "comic-sheng-wang",
@@ -2710,10 +2734,10 @@
    "eyebrow": "Comedian",
    "title": "Sheng Wang",
    "bg": {
-    "kind": "path",
-    "path": "/91GiACE7u0I0ElSCia41jv2WaeC.jpg",
-    "from": "Sheng Wang: Sweet and Juicy (tmdb:1015999)"
-   }
+    "kind": "person",
+    "id": 1785090
+   },
+   "portrait": true
   },
   {
    "slug": "comic-phil-wang",
@@ -2721,10 +2745,10 @@
    "eyebrow": "Comedian",
    "title": "Phil Wang",
    "bg": {
-    "kind": "path",
-    "path": "/wiUme298Lz3yGAmYhIxvgtj3Ue8.jpg",
-    "from": "Phil Wang: Philly Philly Wang Wang (tmdb:857563)"
-   }
+    "kind": "person",
+    "id": 2051018
+   },
+   "portrait": true
   },
   {
    "slug": "comic-chris-distefano",
@@ -2732,10 +2756,10 @@
    "eyebrow": "Comedian",
    "title": "Chris Distefano",
    "bg": {
-    "kind": "path",
-    "path": "/yzLxmHfjPrNcsiIPgsGQEgkkbCw.jpg",
-    "from": "Chris Distefano: It's Just Unfortunate (tmdb:1422308)"
-   }
+    "kind": "person",
+    "id": 2221185
+   },
+   "portrait": true
   },
   {
    "slug": "comic-chris-fleming",
@@ -2743,10 +2767,10 @@
    "eyebrow": "Comedian",
    "title": "Chris Fleming",
    "bg": {
-    "kind": "path",
-    "path": "/kRlYXEFORGxWlqfNPOrGvUqeDLw.jpg",
-    "from": "Chris Fleming: Live at The Palace (tmdb:1632879)"
-   }
+    "kind": "person",
+    "id": 2051375
+   },
+   "portrait": true
   },
   {
    "slug": "comic-nish-kumar",
@@ -2754,10 +2778,10 @@
    "eyebrow": "Comedian",
    "title": "Nish Kumar",
    "bg": {
-    "kind": "path",
-    "path": "/6yxXVV5Y7sT4ritexhiVYqkYbEL.jpg",
-    "from": "Nish Kumar: Your Power, Your Control (tmdb:1168785)"
-   }
+    "kind": "person",
+    "id": 1645393
+   },
+   "portrait": true
   },
   {
    "slug": "comic-gianmarco-soresi",
@@ -2765,10 +2789,10 @@
    "eyebrow": "Comedian",
    "title": "Gianmarco Soresi",
    "bg": {
-    "kind": "path",
-    "path": "/aO7MT32xbSxXwh2EyCWZT0U6Arh.jpg",
-    "from": "Gianmarco Soresi: Thief of Joy (tmdb:1547831)"
-   }
+    "kind": "person",
+    "id": 1928556
+   },
+   "portrait": true
   },
   {
    "slug": "comic-julio-torres",
@@ -2776,10 +2800,10 @@
    "eyebrow": "Comedian",
    "title": "Julio Torres",
    "bg": {
-    "kind": "path",
-    "path": "/dqXW5kXQeok9AOaAu6WzBW1DkB5.jpg",
-    "from": "My Favorite Shapes by Julio Torres (tmdb:612392)"
-   }
+    "kind": "person",
+    "id": 1659144
+   },
+   "portrait": true
   },
   {
    "slug": "comic-mike-vecchione",
@@ -2787,10 +2811,10 @@
    "eyebrow": "Comedian",
    "title": "Mike Vecchione",
    "bg": {
-    "kind": "path",
-    "path": "/usVLX27zYLwO8KfNQD8xkkiQ2bl.jpg",
-    "from": "Mike Vecchione: Low Income White (tmdb:1506262)"
-   }
+    "kind": "person",
+    "id": 2081963
+   },
+   "portrait": true
   },
   {
    "slug": "comic-jerrod-carmichael",
@@ -2798,10 +2822,10 @@
    "eyebrow": "Comedian",
    "title": "Jerrod Carmichael",
    "bg": {
-    "kind": "path",
-    "path": "/dSoJ8tgH83cZeX4ngxXDqXGQpUj.jpg",
-    "from": "Jerrod Carmichael: Rothaniel (tmdb:952326)"
-   }
+    "kind": "person",
+    "id": 1400880
+   },
+   "portrait": true
   },
   {
    "slug": "comic-mo-gilligan",
@@ -2809,10 +2833,10 @@
    "eyebrow": "Comedian",
    "title": "Mo Gilligan",
    "bg": {
-    "kind": "path",
-    "path": "/csxETIqD6L16azXlB2HKghcbufQ.jpg",
-    "from": "Mo Gilligan: Momentum (tmdb:635497)"
-   }
+    "kind": "person",
+    "id": 2185015
+   },
+   "portrait": true
   },
   {
    "slug": "comic-adam-pally",
@@ -2820,10 +2844,10 @@
    "eyebrow": "Comedian",
    "title": "Adam Pally",
    "bg": {
-    "kind": "path",
-    "path": "/z2gQCawVjLwilspPWF3WTNqdyJx.jpg",
-    "from": "An Intimate Evening with Adam Pally (tmdb:1552027)"
-   }
+    "kind": "person",
+    "id": 115974
+   },
+   "portrait": true
   },
   {
    "slug": "comic-brad-williams",
@@ -2831,10 +2855,10 @@
    "eyebrow": "Comedian",
    "title": "Brad Williams",
    "bg": {
-    "kind": "path",
-    "path": "/sxQnSjF7OBVkvOJE0ySXZz1XDss.jpg",
-    "from": "Brad Williams: Fun Size (tmdb:399798)"
-   }
+    "kind": "person",
+    "id": 1231673
+   },
+   "portrait": true
   },
   {
    "slug": "comic-dan-soder",
@@ -2842,10 +2866,10 @@
    "eyebrow": "Comedian",
    "title": "Dan Soder",
    "bg": {
-    "kind": "path",
-    "path": "/mSSrkDofpRLQTZb8B9yCVU19Ydx.jpg",
-    "from": "Dan Soder: Son of a Gary (tmdb:654125)"
-   }
+    "kind": "person",
+    "id": 1578815
+   },
+   "portrait": true
   },
   {
    "slug": "comic-kevin-nealon",
@@ -2853,10 +2877,10 @@
    "eyebrow": "Comedian",
    "title": "Kevin Nealon",
    "bg": {
-    "kind": "path",
-    "path": "/m0JbxurTTKii2zj9j66jUDgatf.jpg",
-    "from": "Kevin Nealon: Loose in the Crotch (tmdb:1624209)"
-   }
+    "kind": "person",
+    "id": 58478
+   },
+   "portrait": true
   },
   {
    "slug": "dir-alfred-hitchcock",
@@ -3066,7 +3090,8 @@
    "bg": {
     "kind": "person",
     "id": 190
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "dir-brian-de-palma",
@@ -4608,7 +4633,8 @@
    "bg": {
     "kind": "person",
     "id": 19303
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "dir-chris-columbus",
@@ -5348,7 +5374,8 @@
    "bg": {
     "kind": "person",
     "id": 190
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-sophia-loren",
@@ -5628,7 +5655,8 @@
    "bg": {
     "kind": "person",
     "id": 19292
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-will-ferrell",
@@ -5648,7 +5676,8 @@
    "bg": {
     "kind": "person",
     "id": 776
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-robin-williams",
@@ -5658,7 +5687,8 @@
    "bg": {
     "kind": "person",
     "id": 2157
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-jim-carrey",
@@ -5678,7 +5708,8 @@
    "bg": {
     "kind": "person",
     "id": 67773
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-bill-murray",
@@ -5768,7 +5799,8 @@
    "bg": {
     "kind": "person",
     "id": 9309
-   }
+   },
+   "disambiguate": true
   },
   {
    "slug": "actor-peter-sellers",
