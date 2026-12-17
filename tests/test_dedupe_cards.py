@@ -17,7 +17,6 @@ BY = {c['slug']: c for c in SPEC['catalogs']}
 ART = {c['slug']: c for c in json.loads((GEN / 'art.json').read_text(encoding='utf-8'))['cards']}
 BRANDS = {'netflix': 'Netflix', 'hbo-max': 'HBO Max', 'apple-tv': 'Apple TV', 'paramountplus': 'Paramount+',
           'prime-video': 'Prime Video', 'hulu': 'Hulu', 'peacock': 'Peacock', 'starz': 'Starz'}
-SPLIT = ('Adam Sandler', 'Eddie Murphy', 'Richard Pryor', 'Robin Williams', 'Steve Martin')
 GONE = [f'network-{b}' for b in BRANDS] + [f'acclaimed-{x}' for x in
                                             ('acclaimed-movies', 'acclaimed-tv', 'hidden-gem-movies', 'hidden-gem-tv')]
 
@@ -37,35 +36,6 @@ class NoDuplicateCards(unittest.TestCase):
             self.assertNotIn(slug, ART)
             self.assertFalse((ROOT / 'art' / 'cards' / f'{slug}.jpg').exists(), slug)
         self.assertEqual(set(ART), set(BY))
-
-    def test_acclaimed_is_one_card_each_for_movies_and_tv(self):
-        cards = [c for c in SPEC['catalogs'] if c['folders'] == ['acclaimed']]
-        self.assertEqual([(c['slug'], c['media']) for c in cards],
-                         [('acclaimed-acclaimed', ['movie', 'series']), ('acclaimed-hidden-gems', ['movie', 'series'])])
-        self.assertEqual(build.min_age_of(cards[1], 'movie'), 730)
-        self.assertEqual(build.min_age_of(cards[1], 'series'), 365)
-        self.assertTrue((ROOT / 'art' / 'cards' / 'acclaimed-hidden-gems.jpg').exists())
-
-    def test_the_five_have_movie_only_actor_and_comedian_cards(self):
-        for name in SPLIT:
-            got = {c['kind']: c['media'] for c in SPEC['catalogs'] if c['title'] == name and c['kind'] in ('actor', 'comedian')}
-            self.assertEqual(got, {'actor': ['movie'], 'comedian': ['movie']}, name)
-
-    def test_actor_is_the_movies_and_comedian_the_specials_with_no_overlap(self):
-        def credit(i, title, character, media='movie', **kw):
-            return {'id': i, 'title': title, 'name': title, 'release_date': '1990-01-01', 'first_air_date': '1990-01-01',
-                    'character': character, 'order': 0, 'genre_ids': [35], 'original_language': 'en', 'media_type': media,
-                    'vote_count': 100, 'popularity': 1, 'episode_count': 20, **kw}
-        cast = [credit(1, 'Steve Martin: Live', 'Himself'), credit(2, 'Steve Martin: Blank', ''),
-                credit(3, 'Roxanne', 'C.D. Bales'), credit(4, 'A Sitcom', 'Bob', media='tv')]
-        with mock.patch.object(build, 'tmdb', return_value={'cast': cast}):
-            def built(kind, media):
-                card = {'slug': 'x', 'title': 'Steve Martin', 'kind': kind, 'person_id': 1, 'media': media}
-                return sorted(m['name'] for m in build.build_kind(card, {})[0])
-            self.assertEqual(built('actor', ['movie']), ['Roxanne'])
-            self.assertEqual(built('comedian', ['movie']), ['Steve Martin: Blank', 'Steve Martin: Live'])
-            self.assertIn('Roxanne', built('comedian', ['movie', 'series']))       # control: everyone else is unchanged
-
 
 class OverridesFailLoud(unittest.TestCase):
     FILES = {'corrections': {'dead-card': [{'side': 'remove', 'type': 'movie', 'tmdb': 1, 'title': 't', 'why': 'w'}]},
@@ -97,18 +67,6 @@ class OverridesFailLoud(unittest.TestCase):
             build._missed.clear()
             build.apply_corrections(card, [], 10, {})
         self.assertEqual(build._missed, ['theme-x movie:7 Too Small (under the vote floor)'])
-        build._missed.clear()
-
-    def test_a_must_have_tmdb_does_not_know_is_recorded_but_an_outage_is_not(self):
-        card = {'slug': 'theme-x'}
-        with mock.patch.object(build, 'must_haves', return_value=[7]), mock.patch.dict(build._stable, {}, clear=True):
-            build._missed.clear()
-            with mock.patch.object(build, 'tmdb', side_effect=RuntimeError('down')):
-                build.add_must_haves(card, 'movie', [])
-            self.assertEqual(build._missed, [])
-            with mock.patch.object(build, 'tmdb', return_value={}):
-                build.add_must_haves(card, 'movie', [])
-        self.assertEqual(build._missed, ['theme-x movie:7 (must-have unknown to TMDB or not released)'])
         build._missed.clear()
 
 

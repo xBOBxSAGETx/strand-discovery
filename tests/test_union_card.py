@@ -7,7 +7,7 @@ Controls: NAIVE below is the obvious wrong merge (Popular, then New, cut at the 
 cap test fails on it and passes on build.union_merge. The spec test fails on the 518-card spec of the issue-142 build
 (tests/fixtures/spec_before_cut.json has the older 606-card one, which has the -new slugs too).
 """
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
 
 os.environ.setdefault('TMDB_API_KEY', 'unused-in-tests')
@@ -77,12 +77,12 @@ class UnionMerge(unittest.TestCase):
 
 
 class SpecShape(unittest.TestCase):
-    def test_496_catalogs_one_streaming_folder_no_retired_slugs(self):
+    def test_one_streaming_folder_no_retired_slugs(self):
         slugs = [c['slug'] for c in SPEC['catalogs']]
         self.assertEqual(len(slugs), len(set(slugs)))
-        self.assertEqual([f['key'] for f in SPEC['folders']][:2], ['streaming', 'networks'])
+        self.assertEqual([f['key'] for f in SPEC['folders']][:2], ['whatsnew', 'streaming'])
         streaming = [c for c in SPEC['catalogs'] if 'streaming' in c['folders']]
-        self.assertEqual(len(streaming), 21)
+        self.assertEqual(len(streaming), 11)
         self.assertEqual([f for f in SPEC['folders'] if f['key'] == 'streaming'][0]['title'], 'Streaming')
         self.assertFalse([s for s in slugs if s.startswith('streaming-') and s.endswith(('-new', '-top'))])
         self.assertNotIn('standup-new', slugs)
@@ -100,7 +100,7 @@ class SpecShape(unittest.TestCase):
                 self.assertTrue(part.get('slug') and part.get('sort') in ('popular', 'new', 'top'), part)
                 self.assertTrue(part.get('media'), part)
                 n += 1
-        self.assertGreaterEqual(n, 21 * 2 + 2)
+        self.assertGreaterEqual(n, 11 * 2 + 2)
 
     def test_no_union_card_title_names_a_variant(self):
         """#147: the one Stand-up card read "Stand-up · Popular" (the Popular part's title); a union card and its art
@@ -111,14 +111,6 @@ class SpecShape(unittest.TestCase):
                 self.assertNotIn('·', c['title'], c['slug'])
                 self.assertEqual(art[c['slug']]['title'], c['title'], c['slug'])
         self.assertEqual(next(c for c in SPEC['catalogs'] if c['slug'] == 'standup')['title'], 'New Stand-up')   # #150
-
-
-class MakeSpecNeedsOrderFiles(unittest.TestCase):
-    def test_refuses_with_only_the_csv(self):
-        r = subprocess.run([sys.executable, str(ROOT / 'generator' / 'make_spec.py'), 'whatever.csv'],
-                           capture_output=True, text=True, cwd=tempfile.mkdtemp())
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn('order files', r.stderr)
 
 
 if __name__ == '__main__':

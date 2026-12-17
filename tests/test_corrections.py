@@ -15,10 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'generator'))
 import build  # noqa: E402
 
 HERE = Path(build.HERE)
-FIXED = {'movie': 3933, 'series': 50241}      # Corpse Bride (zombies card), Lorong Waktu (time-travel card): corrections, not must-haves
 DFLT = {'depth': {'popular': 1000, 'new': 500, 'top': 500, 'release_asc': 1000, 'votes': 1000}}
-CARD = {'slug': 'theme-zombies', 'kind': 'discover', 'media': ['movie'], 'sort': 'popular', 'movie': {'with_keywords': '12377'}}
-CORR_MOVIES = [e['tmdb'] for e in json.loads((HERE / 'corrections.json').read_text(encoding='utf-8'))['theme-zombies']
+CARD = {'slug': 'streaming-disneyplus', 'kind': 'discover', 'media': ['movie'], 'sort': 'popular', 'movie': {'with_keywords': '12377'}}
+CORR_MOVIES = [e['tmdb'] for e in json.loads((HERE / 'corrections.json').read_text(encoding='utf-8'))['streaming-disneyplus']
                if e['type'] == 'movie']
 POOL_SIZE = 4
 
@@ -79,12 +78,11 @@ class Corrections(unittest.TestCase):
 
     def test_cap_holds(self):
         stub = Stub(self.pool())
-        must = build.must_haves(CARD, 'movie')
-        dflt = {'depth': {'popular': len(must) + len(CORR_MOVIES) + 2}}  # room for the must-haves, the corrections and 2 of the 4 sorted titles
+        dflt = {'depth': {'popular': len(CORR_MOVIES) + 2}}              # room for the corrections and 2 of the 4 sorted titles
         ids = ids_of(build_card(stub, dflt))
-        self.assertEqual(len(ids), len(must) + len(CORR_MOVIES) + 2)     # the cap holds
+        self.assertEqual(len(ids), len(CORR_MOVIES) + 2)     # the cap holds
         self.assertEqual([i for i in ids if i.startswith('tmdb:90')], ['tmdb:9000', 'tmdb:9001'])   # the sorted tail made room
-        self.assertTrue(all(f'tmdb:{i}' in ids for i in must) and all(f'tmdb:{c}' in ids for c in CORR_MOVIES))
+        self.assertTrue(all(f'tmdb:{c}' in ids for c in CORR_MOVIES))
 
     def test_other_cards_untouched(self):
         ids = ids_of(build_card(Stub(self.pool()), card={**CARD, 'slug': 'studio-test'}))
@@ -93,7 +91,7 @@ class Corrections(unittest.TestCase):
     def test_only_side_add_is_built(self):
         real = build.load_hand_list
         e = build.hand_entry('movie', 777, 'X', 2000, 's')
-        build.load_hand_list = lambda name, *a, **k: {'theme-zombies': [{**e, 'side': 'add'}, {**e, 'tmdb': 778, 'side': 'remove'},
+        build.load_hand_list = lambda name, *a, **k: {CARD['slug']: [{**e, 'side': 'add'}, {**e, 'tmdb': 778, 'side': 'remove'},
                                                                        {**e, 'tmdb': 779, 'side': 'keep'}]}
         try:
             self.assertEqual(build.corrections(CARD, 'movie'), [777])
@@ -180,20 +178,6 @@ class EveryKind(unittest.TestCase):
         card = {'slug': 'series-f', 'kind': 'franchise', 'media': ['movie'], 'collection_ids': [9], 'ids': []}
         self.assertEqual(build_with(w, card, [add(2)])[0], ['tmdb:1', 'tmdb:2', 'tmdb:3'])
 
-    def test_remove_on_an_actor_card(self):
-        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0, 'poster_path': '/p.jpg',
-                 'character': 'X', 'genre_ids': [18], 'popularity': 1} for i, v in ((1, 900), (2, 500), (3, 100))]
-        w = World(paths={'/person/5/combined_credits': {'cast': cast}})
-        card = {'slug': 'actor-a', 'kind': 'actor', 'person_id': 5}
-        self.assertEqual(build_with(w, card, [remove(1)])[0], ['tmdb:2', 'tmdb:3'])            # old code: 1 stays
-
-    def test_add_on_an_actor_card_goes_by_vote_count(self):
-        cast = [{'media_type': 'movie', 'id': i, 'title': f'T{i}', 'release_date': '2010-01-01', 'vote_count': v, 'order': 0, 'poster_path': '/p.jpg',
-                 'character': 'X', 'genre_ids': [18], 'popularity': 1} for i, v in ((1, 900), (3, 100))]
-        w = World(rows={2: mk(2, votes=500)}, paths={'/person/5/combined_credits': {'cast': cast}})
-        card = {'slug': 'actor-a', 'kind': 'actor', 'person_id': 5}
-        self.assertEqual(build_with(w, card, [add(2)])[0], ['tmdb:1', 'tmdb:2', 'tmdb:3'])
-
     def test_add_on_a_popularity_card_lands_at_its_popularity_rank(self):
         pool = [mk(1, pop=90), mk(2, pop=80), mk(3, pop=70), mk(4, pop=60)]
         w = World(pool, rows={9: mk(9, pop=75)})
@@ -229,15 +213,13 @@ class EveryKind(unittest.TestCase):
         self.assertEqual(ids, ['tmdb:1', 'tmdb:2', 'tmdb:3'])
         self.assertIn('correction skipped: T9 (no date for a New card)', notes)
 
-    def test_cap_holds_and_additions_and_must_haves_are_never_cut(self):
+    def test_cap_holds_and_additions_are_never_cut(self):
         pool = [mk(i, pop=100 - i) for i in range(1, 7)]
-        must = build.must_haves({**POP, 'slug': 'theme-zombies'}, 'movie')
-        card = {**POP, 'slug': 'theme-zombies'}
-        rows = {9: mk(9, pop=0.5), **{i: mk(i, pop=0.1) for i in must}}                   # the addition ranks LAST by popularity
-        ids, _ = build_with(World(pool, rows=rows), card, [add(9)], dflt={'depth': {'popular': len(must) + 4}})
-        self.assertEqual(len(ids), len(must) + 4)
+        card = POP
+        rows = {9: mk(9, pop=0.5)}                                                        # the addition ranks LAST by popularity
+        ids, _ = build_with(World(pool, rows=rows), card, [add(9)], dflt={'depth': {'popular': 4}})
+        self.assertEqual(len(ids), 4)
         self.assertIn('tmdb:9', ids)                                                       # not cut, though it ranks last
-        self.assertTrue(all(f'tmdb:{i}' in ids for i in must))
         self.assertEqual([i for i in ids if i in {f'tmdb:{n}' for n in range(1, 7)}], [f'tmdb:{n}' for n in range(1, 4)])   # the tail made room
 
     def test_an_add_must_still_pass_the_cards_other_rules(self):
@@ -376,19 +358,15 @@ class CorrectionData(unittest.TestCase):
 
     def test_file_is_well_formed(self):
         lists = build.load_hand_list('corrections')
-        must = build.load_hand_list('theme_must_haves')
         spec = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
         slugs = {c['slug'] for c in spec['catalogs']}
         self.assertTrue(set(lists) <= slugs)
-        self.assertIn(FIXED['movie'], [e['tmdb'] for e in lists['theme-zombies']])
         for slug, entries in lists.items():
             for e in entries:
                 self.assertTrue(e['title'] and e['added'], f"{slug}: {e['title']}")
                 self.assertTrue(e['source'].startswith('https://') and e['why'], f"{slug}: {e['title']}")      # evidence URL + the reason
                 if e['side'] != 'keep':
                     self.assertTrue(isinstance(e['year'], int), f"{slug}: {e['title']}")   # an add/remove carries a year (its second source is the evidence URL: Wikidata, Wikipedia or the service's own page)
-            held = {(m['type'], m['tmdb']) for m in must.get(slug, [])}
-            self.assertFalse(held & {(e['type'], e['tmdb']) for e in entries if e['side'] == 'add'}, f'{slug}: a correction repeats a must-have')
 
 
 if __name__ == '__main__':

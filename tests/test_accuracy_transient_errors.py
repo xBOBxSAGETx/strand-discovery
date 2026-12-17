@@ -14,8 +14,8 @@ import accuracy_works as aw  # noqa: E402
 
 TODAY = '2026-10-15'
 SPEC = {'defaults': {'depth': {'popular': 3, 'release_asc': 3}, 'without_keywords': '111', 'deny': []}, 'catalogs': []}
-CARD = {'slug': 'studio-x', 'kind': 'discover', 'folders': ['studios'], 'media': ['movie'], 'sort': 'popular',
-        'min_votes': 10, 'movie': {'with_companies': '7'}}
+CARD = {'slug': 'series-x', 'kind': 'franchise', 'folders': ['franchises'], 'media': ['movie'], 'collection_ids': [55], 'ids': [],
+        'min_votes': 10, 'movie': {}}
 TRUTH = {'movie:2': {'name': 'Missing', 'date': '2015-01-01', 'links': 1, 'qid': 'Q2', 'alts': []}}
 
 
@@ -24,12 +24,11 @@ def http(code):
 
 
 def run(error, order):
-    """measure() one studio card while every TMDB request fails with `error`. order = [] -> the recall side asks TMDB for
+    """measure() one series card while every TMDB request fails with `error`. order = [] -> the recall side asks TMDB for
     movie:2; TRUTH empty and order = ['movie:2'] -> the precision side does."""
     with mock.patch('urllib.request.urlopen', side_effect=error), mock.patch('time.sleep'):
-        return aw.measure('studio', [CARD], SPEC, lambda slug: order, ac.tmdb, TODAY, 20, 'seed',
-                          truth_for=lambda c: {} if order else TRUTH, lookup=lambda m, ids: {}, excluded={},
-                          hand_for=lambda s: set())
+        return aw.measure('series', [CARD], SPEC, lambda slug: order, ac.tmdb, TODAY, 20, 'seed',
+                          truth_for=lambda c: {} if order else TRUTH, lookup=lambda m, ids: {})
 
 
 class TransientErrors(unittest.TestCase):

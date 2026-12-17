@@ -69,9 +69,7 @@ class RentalIsNotSubscription(unittest.TestCase):
     def test_kinds_follow_the_card(self):
         for svc, pid, kind, want in (('prime-video', '9', 'flatrate', True), ('prime-video', '9', 'rent', False),
                                      ('prime-video', '9', 'buy', False), ('apple-tv', '350', 'free', False),
-                                     ('tubi', '73', 'ads', True), ('tubi', '73', 'free', True),
-                                     ('tubi', '73', 'rent', False), ('plex', '538', 'rent', True),
-                                     ('plex', '538', 'buy', False)):
+                                     ('netflix', '8', 'flatrate', True), ('netflix', '8', 'ads', False)):
             with self.subTest(svc=svc, kind=kind):
                 self.assertIs(self.on(svc, pid, kind), want)
 

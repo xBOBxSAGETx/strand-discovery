@@ -15,25 +15,6 @@ except ImportError:
     art = None
 
 
-@unittest.skipIf(art is None, 'Pillow not installed')
-class PosterSafeArea(unittest.TestCase):
-    def test_every_people_poster_title_is_inside_the_safe_area(self):
-        cards = [c for c in json.loads((ROOT / 'generator' / 'art.json').read_text(encoding='utf-8'))['cards']
-                 if c['shape'] == 'poster']
-        self.assertEqual(len(cards), 350)
-        self.assertIn('dir-christopher-mcquarrie', {c['slug'] for c in cards})
-        size = art.SIZES['poster']
-        draw = ImageDraw.Draw(Image.new('RGBA', size))
-        bad = []
-        for card in cards:
-            fails = []
-            _, boxes = art.draw_text(draw, card, size, fails, {})
-            art_logo.check_bounds(boxes, size, fails, {})
-            if fails:
-                bad.append((card['slug'], fails))
-        self.assertEqual(bad, [])
-
-
 def meta(tid, name):
     return {'id': f'tmdb:{tid}', 'type': 'movie', 'name': name}
 

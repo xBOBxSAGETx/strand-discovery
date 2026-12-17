@@ -47,41 +47,41 @@ class PartialLogger(unittest.TestCase):
     def enumerate(self, p, media, dflt):
         if media == 'series':
             return {}, False
-        # mubi today: the two titles it had last night plus one that just landed (id 3)
+        # starz today: the two titles it had last night plus one that just landed (id 3)
         return {1: row(1, 'Old One', 10), 2: row(2, 'Old Two', 20), 3: row(3, 'Just Landed', 5)}, False
 
     def state(self):
-        os.environ['SD_FS_ONLY'] = 'mubi'
+        os.environ['SD_FS_ONLY'] = 'starz'
         sig = first_seen.query_signature(first_seen.providers()[0])
         old = (TODAY - dt.timedelta(days=40)).isoformat()
         mk = lambda items: {'baseline': old, 'last_add': None, 'last_run': YDAY, 'prev_run': YDAY, 'ids': sig, 'items': items}
-        st = {'providers': {'mubi': mk({'m:1': ['baseline', YDAY], 'm:2': ['baseline', YDAY]}),
+        st = {'providers': {'starz': mk({'m:1': ['baseline', YDAY], 'm:2': ['baseline', YDAY]}),
                             'netflix': mk({'m:9': ['baseline', YDAY]})}, 'runs': [YDAY]}
         with gzip.open(self.dir / 'first_seen.json.gz', 'wt', encoding='utf-8') as fh:
             json.dump(st, fh)
         (self.dir / 'new_candidates.json').write_text(json.dumps({
             'netflix': [{'id': 'tmdb:9', 'type': 'movie', 'name': 'Netflix Arrival', 'first_seen': YDAY, 'popularity': 7}],
-            'mubi': []}), encoding='utf-8')
+            'starz': []}), encoding='utf-8')
         (self.dir / 'fs_summary.json').write_text(json.dumps({'providers': {
-            'netflix': {'size': 1, 'mode': 'first_seen'}, 'mubi': {'size': 2, 'mode': 'first_seen'}}, 'warnings': []}), encoding='utf-8')
+            'netflix': {'size': 1, 'mode': 'first_seen'}, 'starz': {'size': 2, 'mode': 'first_seen'}}, 'warnings': []}), encoding='utf-8')
 
     def test_new_title_reaches_the_new_card_and_other_services_keep_theirs(self):
         self.state()
         sys.argv[:] = ['first_seen.py', str(self.dir)]
-        os.environ['SD_FS_ONLY'] = 'mubi'
+        os.environ['SD_FS_ONLY'] = 'starz'
         first_seen.main()
         cands = json.loads((self.dir / 'new_candidates.json').read_text(encoding='utf-8'))
         summary = json.loads((self.dir / 'fs_summary.json').read_text(encoding='utf-8'))
-        self.assertEqual([c['id'] for c in cands['mubi']], ['tmdb:3'])
-        self.assertEqual(cands['mubi'][0]['first_seen'], TODAY.isoformat())
+        self.assertEqual([c['id'] for c in cands['starz']], ['tmdb:3'])
+        self.assertEqual(cands['starz'][0]['first_seen'], TODAY.isoformat())
         self.assertEqual([c['id'] for c in cands['netflix']], ['tmdb:9'])        # the other service keeps its candidates
         self.assertEqual(summary['providers']['netflix'], {'size': 1, 'mode': 'first_seen'})   # ...and its summary entry
-        self.assertEqual(summary['providers']['mubi']['adds'], 1)
+        self.assertEqual(summary['providers']['starz']['adds'], 1)
         # and that is what the New card is built from
         saved = build.FS_SUMMARY, build.FS_CANDIDATES, build.SIGNALS
         build.FS_SUMMARY, build.FS_CANDIDATES, build.SIGNALS = summary, cands, {}
         try:
-            card = {'slug': 'streaming-mubi-new', 'provider': 'mubi'}
+            card = {'slug': 'streaming-starz-new', 'provider': 'starz'}
             self.assertTrue(build.first_seen_mode(card))
             ids = [m['id'] for m in build.first_seen_card(card, 50)]
             netflix = [m['id'] for m in build.first_seen_card({'slug': 'streaming-netflix-new', 'provider': 'netflix'}, 50)]
@@ -95,15 +95,15 @@ class PartialLogger(unittest.TestCase):
         self.state()
         f = self.dir / 'first_seen.json.gz'
         st = json.load(gzip.open(f, 'rt', encoding='utf-8'))
-        st['providers']['mubi']['last_run'] = TODAY.isoformat()
-        st['providers']['mubi']['items'] = {'m:1': ['baseline', TODAY.isoformat()], 'm:2': ['baseline', TODAY.isoformat()]}
+        st['providers']['starz']['last_run'] = TODAY.isoformat()
+        st['providers']['starz']['items'] = {'m:1': ['baseline', TODAY.isoformat()], 'm:2': ['baseline', TODAY.isoformat()]}
         with gzip.open(f, 'wt', encoding='utf-8') as fh:
             json.dump(st, fh)
         sys.argv[:] = ['first_seen.py', str(self.dir)]
-        os.environ['SD_FS_ONLY'] = 'mubi'
+        os.environ['SD_FS_ONLY'] = 'starz'
         first_seen.main()
         cands = json.loads((self.dir / 'new_candidates.json').read_text(encoding='utf-8'))
-        self.assertEqual([c['id'] for c in cands['mubi']], ['tmdb:3'])
+        self.assertEqual([c['id'] for c in cands['starz']], ['tmdb:3'])
 
 
 class WorkflowSteps(unittest.TestCase):
@@ -140,15 +140,15 @@ class WorkflowSteps(unittest.TestCase):
             return gh_out.read_text(encoding='utf-8').strip().replace('providers=', '')
         # #143: a service's one union card (streaming-<svc>) holds its New part; the old -new slug still maps to the service
         self.assertEqual(out('streaming-netflix'), 'netflix')
-        self.assertEqual(out('streaming-prime-video-new, sd-streaming-mubi-new,streaming-netflix,streaming-netflix-top,genre-horror-new'),
-                         'mubi,netflix,prime-video')
+        self.assertEqual(out('streaming-prime-video-new, sd-streaming-starz-new,streaming-netflix,streaming-netflix-top,genre-horror-new'),
+                         'netflix,prime-video,starz')
         self.assertEqual(out('streaming-netflix-top'), '')
-        self.assertEqual(out('genre-horror-new,studio-a24,standup'), '')
+        self.assertEqual(out('genre-horror-new,network-hbo,standup'), '')
 
     def test_every_union_card_of_the_spec_names_its_service_by_its_slug(self):
         spec = json.loads((Path(__file__).resolve().parents[1] / 'generator' / 'spec.json').read_text(encoding='utf-8'))
         union = [c for c in spec['catalogs'] if c.get('kind') == 'union' and c.get('provider')]
-        self.assertEqual(len(union), 21)
+        self.assertEqual(len(union), 11)
         for c in union:
             self.assertEqual(c['slug'], 'streaming-' + c['provider'])
 

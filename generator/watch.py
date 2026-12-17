@@ -4,8 +4,7 @@
 
 Sources and what a change maps to:
   news feeds (5)        conditional GET (ETag / Last-Modified); 304 = nothing. 200 with a new body = the arrival
-                        ("New") cards of the services that feed covers (arrivals.py's own service tables).
-  MDBList exports (3)   same conditional GET; 200 with a new body = the card(s) built from that list.
+                        ("New") cards of the services that feed covers (arrivals.py's own service tables), plus New on Streaming.
   streaming catalogs    per provider x medium ONE discover call (page 1, newest first, the New card's filters): the
                         fingerprint is total_results + the SORTED ids of page 1. A change = every card whose spec uses
                         that provider (New, Popular, Top, ...). A changed reading counts only when the NEXT run reads the
@@ -42,7 +41,7 @@ import build  # noqa: E402  (throttled, key-safe tmdb())
 UA = arrivals.UA
 MAX_CARDS = int(os.environ.get('SD_WATCH_MAX_CARDS') or 150)
 
-# The URLs arrivals.py and build.py fetch (tests/test_watch.py checks each one is still in their source).
+# The URLs arrivals.py fetches (tests/test_watch.py checks each one is still in its source).
 FEED_URLS = {
     'won': 'https://www.whats-on-netflix.com/whats-new/feed/',
     'vt': 'https://www.vitalthrills.com/tag/streaming-schedule/feed/',
@@ -50,7 +49,6 @@ FEED_URLS = {
     'fb': 'https://film-book.com/category/streaming-schedule/feed/',
     'plex': 'https://www.plex.tv/blog/feed/',
 }
-MDBLIST_JSON = build.MDBLIST_JSON
 
 
 def feed_services():
@@ -151,12 +149,13 @@ class Watch:
     # ---- source -> cards
     def new_cards(self, services):
         # issue #143: the New list is a part of the service's union card; the card is what gets rebuilt
-        return [c['slug'] for c in self.cards if c.get('provider') in services and (c.get('sort') == 'new' or c.get('kind') == 'union')]
+        return [c['slug'] for c in self.cards if set(c.get('services', [])) & services
+                or (c.get('provider') in services and (c.get('sort') == 'new' or c.get('kind') == 'union'))]
 
     def provider_cards(self, ids):
         return [c['slug'] for c in self.cards if prov_ids(c) & ids]
 
-    # ---- 1. feeds and MDBList: conditional GET
+    # ---- 1. feeds: conditional GET
     def conditional(self, url):
         """'changed' | 'same' | 'baseline' | 'error'. Records validators + a body hash (a server that ignores the
         conditional headers and answers 200 with the same body is still 'same')."""
@@ -186,16 +185,6 @@ class Watch:
             if r == 'changed':
                 self.why(self.new_cards(svc[name]), f'feed {name} changed')
         self.log['feeds'] = out
-        lists = {}
-        for c in self.cards:
-            if c.get('kind') == 'mdblist':
-                lists.setdefault(c['list'], []).append(c['slug'])
-        out = {}
-        for lst, slugs in lists.items():
-            out[lst] = r = self.conditional(MDBLIST_JSON.format(list=lst))
-            if r == 'changed':
-                self.why(slugs, f'mdblist {lst} changed')
-        self.log['mdblist'] = out
 
     # ---- 2. streaming catalogs: one discover call per provider x medium
     def judge(self, key, fp):
