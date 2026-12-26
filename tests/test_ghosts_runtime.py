@@ -1,7 +1,7 @@
 """Issue #118: a Top Rated / Most Voted movie card promises a 40-minute floor (no shorts). The build asks TMDB's
 /discover for that (with_runtime.gte=40), but TMDB's discover let Ghosts (Michael Jackson, 1997) through while its own
 /movie/37793 says runtime 39 (run 38872930504: discover found it at gte 40, 39 and 38 alike). The build now checks the
-runtime of each title from /movie/{id} too (durable cache key runtime:{id}, shared with the director and awards cards).
+runtime of each title from /movie/{id} too (durable cache key runtime:{id}, shared with arrivals.py).
 Stubbed TMDB (no network).
 
     python -m unittest tests.test_ghosts_runtime

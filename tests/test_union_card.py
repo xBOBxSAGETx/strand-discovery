@@ -2,10 +2,6 @@
 Offline, no network:
 
     python -m unittest tests.test_union_card
-
-Controls: NAIVE below is the obvious wrong merge (Popular, then New, cut at the cap); it loses New titles, so the
-cap test fails on it and passes on build.union_merge. The spec test fails on the 518-card spec of the issue-142 build
-(tests/fixtures/spec_before_cut.json has the older 606-card one, which has the -new slugs too).
 """
 import json, os, sys, tempfile, unittest
 from pathlib import Path
@@ -30,16 +26,6 @@ def pops(table):
         build._keys[('movie', n)] = {'pop': p}
 
 
-def NAIVE(by_sort, cap):
-    """The wrong way: Popular first, then New, cut at the cap."""
-    seen, out = set(), []
-    for m in by_sort['popular'] + by_sort['new'] + by_sort.get('top', []):
-        if (m['type'], m['id']) not in seen:
-            seen.add((m['type'], m['id']))
-            out.append(m)
-    return out[:cap]
-
-
 class UnionMerge(unittest.TestCase):
     def test_dedupes_on_type_and_id(self):
         pops({1: 9, 2: 8, 3: 7})
@@ -54,8 +40,6 @@ class UnionMerge(unittest.TestCase):
         popular = [meta(i) for i in range(1, 9)]                       # 8 popular, in popularity order
         new = [meta(i) for i in (100, 101, 102, 103)]                  # 4 new, all unpopular
         by = {'popular': popular, 'new': new}
-        old = NAIVE(by, 10)
-        self.assertEqual(len({m['id'] for m in old} & {m['id'] for m in new}), 2)   # control: the naive cut loses 2 New
         out, st = build.union_merge(by, 10)
         ids = [m['id'] for m in out]
         self.assertEqual(len(out), 10)

@@ -109,8 +109,8 @@ class BuildYmlSkipCondition(unittest.TestCase):
         hit = lambda f: bool(re.fullmatch(pattern, f))
         for f in ('generator/first_seen.py', 'generator/arrivals.py', '.github/workflows/build.yml'):
             self.assertTrue(hit(f), f)
-        # shared build.py / spec.json / awards.json changes must NOT block the skip (they show in Generate catalogs)
-        for f in ('generator/build.py', 'generator/spec.json', 'generator/awards.json', 'README.md'):
+        # shared build.py / spec.json / corrections.json changes must NOT block the skip (they show in Generate catalogs)
+        for f in ('generator/build.py', 'generator/spec.json', 'generator/corrections.json', 'README.md'):
             self.assertFalse(hit(f), f)
 
     def test_full_logger_input_exists(self):

@@ -86,17 +86,9 @@ SERIES_CARD = {'slug': 'series-x', 'kind': 'franchise', 'folders': ['franchises'
                'ids': [], 'min_votes': 10, 'movie': {}}
 
 
-class Stub:
-    def __init__(self, details):
-        self.details = details
-
-    def tmdb(self, path, **params):
-        return self.details[int(path.rsplit('/', 1)[1])]
-
-
 def run(order, truth, details, wd=None, card=None, kind='series', n=20):
-    s = Stub(details)
-    return aw.measure(kind, [card or SERIES_CARD], SPEC, lambda slug: order, s.tmdb, TODAY, n, 'seed',
+    tmdb = lambda path, **params: details[int(path.rsplit('/', 1)[1])]
+    return aw.measure(kind, [card or SERIES_CARD], SPEC, lambda slug: order, tmdb, TODAY, n, 'seed',
                       truth_for=lambda c: truth, lookup=lambda media, ids: {i: (wd or {})[i] for i in ids if i in (wd or {})})
 
 

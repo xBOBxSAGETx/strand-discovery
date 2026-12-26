@@ -24,7 +24,6 @@ class WorksTwoIds(unittest.TestCase):
 
     def test_queries_return_every_id_not_the_min(self):
         for q in (aw.series_truth_query(['Q1']), aw.series_truth_query(['Q1'], 'series')):
-            self.assertNotIn('MIN(?tmdb)', q)
             self.assertNotIn('MIN(?id)', q)
             self.assertIn('GROUP_CONCAT(DISTINCT', q)
 

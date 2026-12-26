@@ -1,5 +1,5 @@
 """Issue #187: Kids cards admit only kids US ratings, adult streaming cards carry no preschool TV, MDBList retries."""
-import io, json, os, sys, unittest, urllib.error
+import os, sys, unittest
 from pathlib import Path
 from unittest import mock
 

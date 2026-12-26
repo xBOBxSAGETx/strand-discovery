@@ -3,7 +3,7 @@ so the fork's rating sort is not led by low-vote titles. Standard library only, 
 
     python -m unittest tests.test_rating_vote_floor
 """
-import datetime as dt, os, sys, unittest
+import os, sys, unittest
 from pathlib import Path
 
 os.environ.setdefault('TMDB_API_KEY', 'unused-in-tests')

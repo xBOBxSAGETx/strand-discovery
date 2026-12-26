@@ -104,7 +104,6 @@ check(s3['providers']['x']['history_days'] == 2 and s3['providers']['y']['histor
       'day 3: both histories kept (2 days since baseline)')
 
 # legacy state: drop the ids field, change nothing else -> counts as changed once, no flood
-import gzip
 st = json.loads(gzip.decompress((state / 'first_seen.json.gz').read_bytes()))
 for p in st['providers'].values():
     p.pop('ids', None)
