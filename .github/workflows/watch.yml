@@ -1,7 +1,7 @@
 name: watch
 
-# #79: every 5 minutes, ask the sources "anything new?" (generator/watch.py: 5 news feeds, 3 MDBList exports, 42 TMDB
-# discover page-1 fingerprints = about 50 requests when nothing moved). If something moved, start build.yml on main with
+# #79: every 5 minutes, ask the sources "anything new?" (generator/watch.py: 4 news feeds and 22 TMDB discover page-1
+# fingerprints = 26 requests when nothing moved). If something moved, start build.yml on main with
 # the shelves it touches (cards=<list>), or a full build when more than 150 shelves would rebuild. The nightly full build
 # in build.yml stays as the safety net (it also picks up TMDB's own edits to titles, which the watcher does not follow).
 #

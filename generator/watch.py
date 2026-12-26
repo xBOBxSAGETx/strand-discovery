@@ -3,7 +3,7 @@
   python watch.py [--out changes.json] [--cache DIR] [--no-tmdb] [--dry] [--dispatch]
 
 Sources and what a change maps to:
-  news feeds (5)        conditional GET (ETag / Last-Modified); 304 = nothing. 200 with a new body = the arrival
+  news feeds (4)        conditional GET (ETag / Last-Modified); 304 = nothing. 200 with a new body = the arrival
                         ("New") cards of the services that feed covers (arrivals.py's own service tables), plus New on Streaming.
   streaming catalogs    per provider x medium ONE discover call (page 1, newest first, the New card's filters): the
                         fingerprint is total_results + the SORTED ids of page 1. A change = every card whose spec uses
@@ -47,7 +47,6 @@ FEED_URLS = {
     'vt': 'https://www.vitalthrills.com/tag/streaming-schedule/feed/',
     'wodp': 'https://whatsondisneyplus.com/feed/',
     'fb': 'https://film-book.com/category/streaming-schedule/feed/',
-    'plex': 'https://www.plex.tv/blog/feed/',
 }
 
 
@@ -57,7 +56,7 @@ def feed_services():
     for s in arrivals.VT_SERVICES.values():
         vt |= {'disneyplus', 'hulu'} if s == 'disney+hulu' else {s}
     out = {'won': {'netflix'}, 'vt': vt, 'wodp': set(arrivals.WODP.values()),
-           'fb': set(arrivals.FB_SERVICES.values()), 'plex': {'plex'}}
+           'fb': set(arrivals.FB_SERVICES.values())}
     return {k: v - arrivals.DROPPED for k, v in out.items()}
 
 
@@ -211,9 +210,8 @@ class Watch:
         for pop in self.cards:
             if pop['slug'].startswith('streaming-') and pop.get('sort') == 'popular':
                 slug = pop['slug'][len('streaming-'):]
-                # issue #143: a union card holds its New list as a part (the discover card it was); older specs have the -new card
-                new = (next((p for p in build.union_parts(pop) if p['sort'] == 'new'), pop)
-                if pop.get('kind') == 'union' else self.by_slug.get(f'streaming-{slug}-new', pop))
+                # issue #143: a union card holds its New list as a part (the discover card it was)
+                new = next((p for p in build.union_parts(pop) if p['sort'] == 'new'), pop) if pop.get('kind') == 'union' else pop
                 for media in ('movie', 'series'):
                     if media in new.get('media', []) and new.get(media):
                         jobs.append((slug, media, pop, new))

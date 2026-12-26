@@ -4,7 +4,7 @@ rules the labels use are checked against the real spec.json cards.
 
     python -m unittest tests.test_accuracy_rules
 """
-import json, os, re, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
 
 _tmp = tempfile.mkdtemp(prefix='sd-tests-')
@@ -20,7 +20,6 @@ CARDS = {c['slug']: c for c in SPEC['catalogs']}
 CARDS.update({
     'network-hbo-max': {'slug': 'network-hbo-max', 'library': 'Network · HBO Max', 'title': 'HBO Max', 'eyebrow': 'Network', 'folders': ['networks'], 'kind': 'discover', 'media': ['series'], 'sort': 'votes', 'min_votes': 10, 'series': {'with_networks': '3186|8304|6783'}, 'network_id': 3186},
     'network-peacock': {'slug': 'network-peacock', 'library': 'Network · Peacock', 'title': 'Peacock', 'eyebrow': 'Network', 'folders': ['networks'], 'kind': 'discover', 'media': ['series'], 'sort': 'votes', 'min_votes': 10, 'series': {'with_networks': '3353'}, 'network_id': 3353},
-    'standup-new': {'slug': 'standup-new', 'library': 'Stand-up · New', 'title': 'Stand-up · New', 'eyebrow': 'New · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'new', 'min_votes': 3, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}},
     'standup-top': {'slug': 'standup-top', 'library': 'Stand-up · Top Rated', 'title': 'Stand-up · Top Rated', 'eyebrow': 'Top Rated · Stand-up', 'folders': ['standup'], 'kind': 'discover', 'media': ['movie', 'series'], 'sort': 'top', 'min_votes': {'movie': 50, 'series': 20}, 'movie': {'with_keywords': '9716', 'with_runtime.gte': 20}, 'series': {'with_keywords': '9716', 'without_genres': '10767|10763|10764'}, 'min_age_days': 180},
 })
 
@@ -51,7 +50,6 @@ class Mapping(unittest.TestCase):
     def test_pick_cards_kinds_and_counts(self):
         got = {k: len(ar.pick_cards(SPEC, k, 99, 's')) for k in ar.KINDS}
         self.assertEqual(got, {'network': 17, 'standup': 1})
-        self.assertEqual(sum(got.values()) - got['network'], 1)
         a = ar.pick_cards(SPEC, 'network', 12, 'audit-96')
         self.assertEqual(len(a), 12)
         self.assertEqual(a, ar.pick_cards(SPEC, 'network', 12, 'audit-96'))         # stable
@@ -66,7 +64,7 @@ class Mapping(unittest.TestCase):
 
 class Standup(unittest.TestCase):
     def test_no_query_mixes_a_path_with_a_class_union(self):
-        for q in (ar.standup_truth_query('movie', ['Q1', 'Q2'], 'P31'), ar.judge_query('standup', 'movie', ['1'], ar.STANDUP_CLASSES)):
+        for q in (ar.standup_truth_query('movie', ['Q1', 'Q2'], 'P31'), ar.judge_query('standup', 'movie', ['1'])):
             self.assertNotIn('P279', q)                       # WDQS drops rows when a path meets a class union
         self.assertIn('P279*', ar.class_closure_query(ar.STANDUP_CLASSES))
 

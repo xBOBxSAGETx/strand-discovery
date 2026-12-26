@@ -16,10 +16,7 @@ cache is missing, from the previous run's artifact):
 Outputs next to the state: new_candidates.json (per provider: previews of titles first seen within NEW_WINDOW days,
 with popularity, for build.py) and fs_summary.json (per-provider size / adds / removals / churn + warnings).
 
-Budget (copilot ruling): subscription services first, free services last; the free-service enumeration is skipped
-(and reported) if the logger would push the whole run past MAX_REQUESTS or MAX_MINUTES.
-Env: TMDB_API_KEY (never printed), SD_WORKERS, SD_FS_ONLY (comma list of slugs; the other services' new_candidates / fs_summary entries are kept, #79), SD_TODAY / SD_FS_CAP (tests only),
-     SD_BUILD_REQUESTS_EST (requests the build step will need; default from the previous summary, else 14000).
+Env: TMDB_API_KEY (never printed), SD_WORKERS, SD_FS_ONLY (comma list of slugs; the other services' new_candidates / fs_summary entries are kept, #79), SD_TODAY / SD_FS_CAP (tests only).
 """
 import datetime as dt, gzip, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -35,11 +32,8 @@ NEW_WINDOW = 45
 REARRIVAL_GAP = 7
 PRUNE_DAYS = 180
 CAP = int(os.environ.get('SD_FS_CAP') or 10000)   # TMDB discover returns at most 500 pages x 20 (env: tests only)
-MAX_REQUESTS = 35000            # whole run (logger + build)
-MAX_MINUTES = 30
 PAGE_POOL = ThreadPoolExecutor(int(os.environ.get('SD_WORKERS') or 8))   # page fetches; the 20 req/s throttle is shared
 _fill = [0, 0]        # reverse-order fill (issue #25): pages read, ids recovered
-FREE = {'tubi', 'pluto-tv', 'plex'}   # ad-supported services
 MAX_DROP = 5          # at most this many services leave the state in one run (the 2026-09-28 drop was 5)
 
 
@@ -49,11 +43,10 @@ def providers():
     for c in spec['catalogs']:
         if c['slug'].startswith('streaming-') and c['sort'] == 'popular':
             slug = c['slug'][len('streaming-'):]
-            out.append({'slug': slug, 'title': c['title'], 'movie': c['movie'], 'series': c['series'],
-                        'free': slug in FREE})
+            out.append({'slug': slug, 'title': c['title'], 'movie': c['movie'], 'series': c['series']})
     only = {s for s in os.environ.get('SD_FS_ONLY', '').split(',') if s}
     out = [p for p in out if not only or p['slug'] in only]
-    return sorted(out, key=lambda p: p['free'])            # subscription services first
+    return out
 
 
 def query_signature(p):
@@ -64,7 +57,7 @@ def query_signature(p):
 
 def base_params(p, media, dflt):
     q = dict(p[media])                  # monetization comes from the spec card (make_spec: MONETIZATION / FREE_SERVICES)
-    q.setdefault('with_watch_monetization_types', 'free|ads' if p['free'] else 'flatrate')
+    q.setdefault('with_watch_monetization_types', 'flatrate')
     q.update({'include_adult': 'false', 'vote_count.gte': 0,
               'sort_by': 'primary_release_date.asc' if media == 'movie' else 'first_air_date.asc'})
     excl = dflt.get('without_keywords', '')
@@ -142,9 +135,8 @@ def main():
     dflt = json.loads((HERE / 'spec.json').read_text(encoding='utf-8'))['defaults']
     state = load_state(state_dir)
     today = TODAY.isoformat()
-    build_est = int(os.environ.get('SD_BUILD_REQUESTS_EST') or 14000)
     summary = {'date': today, 'state_source': os.environ.get('SD_STATE_SOURCE', 'unknown'), 'providers': {},
-               'warnings': [], 'skipped': []}
+               'warnings': []}
     candidates = {}
     wanted = providers()
     gone = sorted(set(state['providers']) - {p['slug'] for p in wanted})
@@ -157,11 +149,6 @@ def main():
             summary['warnings'].append(f"{len(gone)} services missing from the spec were KEPT in the state "
                                        f"(more than {MAX_DROP} or 30%): {gone[:8]}")
     for p in wanted:
-        elapsed = (time.monotonic() - t0) / 60
-        if p['free'] and (build._calls[0] + build_est > MAX_REQUESTS * 0.8 or elapsed > MAX_MINUTES * 0.5):
-            summary['skipped'].append(f"{p['slug']}: budget (requests so far {build._calls[0]}, build est {build_est}, "
-                                      f"{elapsed:.1f} min)")
-            continue
         calls_before, fill_before = build._calls[0], list(_fill)
         with ThreadPoolExecutor(2) as pool:                  # movie + tv in parallel; the throttle is shared
             (movies, sliced_m), (shows, sliced_t) = pool.map(lambda m: enumerate_catalogue(p, m, dflt), ('movie', 'series'))
@@ -253,7 +240,7 @@ def main():
     summary['discover_fill'] = {'pages': _fill[0], 'recovered': _fill[1]}
     summary['seconds'] = round(time.monotonic() - t0)
     if os.environ.get('SD_FS_ONLY'):          # #79: a run for a few services refreshes only those; the rest stay as saved
-        for name, fresh_part in (('new_candidates.json', candidates), ('fs_summary.json', summary['providers'])):
+        for name in ('new_candidates.json', 'fs_summary.json'):
             try:
                 kept = json.loads((state_dir / name).read_text(encoding='utf-8'))
             except (OSError, ValueError):

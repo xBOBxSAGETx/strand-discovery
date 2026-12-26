@@ -140,17 +140,10 @@ def pill(draw, text, xy_right, font, fg, bg):
     return (x0, y0, x1, y0 + font.size + 2 * pad_y)
 
 
-SAFE = art.SAFE
-
-
-def text_box(draw, xy, text, font):
-    return draw.textbbox(xy, text, font=font)
-
-
 def check_bounds(boxes, size, fails, log):
     """Fail the card if any element's rendered box crosses the 4% safe margin (or leaves the canvas)."""
     w, h = size
-    lo_x, lo_y, hi_x, hi_y = w * SAFE, h * SAFE, w * (1 - SAFE), h * (1 - SAFE)
+    lo_x, lo_y, hi_x, hi_y = w * art.SAFE, h * art.SAFE, w * (1 - art.SAFE), h * (1 - art.SAFE)
     worst = []
     for name, (x0, y0, x1, y1) in boxes:
         if x0 < lo_x or y0 < lo_y or x1 > hi_x or y1 > hi_y:
@@ -277,7 +270,7 @@ def render_logo(card):
         stw = sdraw.textlength(sub, font=sub_f)
         sxy = ((w - stw) // 2, ly + lh + sub_gap)
         sdraw.text(sxy, sub, font=sub_f, fill=(255, 255, 255))
-        boxes.append(('logo sub', text_box(sdraw, sxy, sub, sub_f)))
+        boxes.append(('logo sub', sdraw.textbbox(sxy, sub, font=sub_f)))
     draw = ImageDraw.Draw(base)
     margin = 64 if card['shape'] == 'wide' else 40
     badge_f = art.font(52, 'ExtraBold')                                        # phone-legible

@@ -28,6 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build                    # the one loader of the hand lists (build.load_hand_list); no network at import
+import arrivals                 # ORPHAN_NETWORKS; recompute what the build saw from the stored signals
 import accuracy_frame           # the shared frame for the Popular / Top cards (issue #92)
 import accuracy_works           # Movie series, truth = Wikidata (issue #94)
 import accuracy_rules           # Network + rule-based cards: New Stand-up (issue #96)
@@ -35,12 +36,11 @@ import accuracy_corrections     # our corrections list: keep / add / remove sett
 import accuracy_new             # every service's New card + the label of the dated precision errors (issue #97)
 
 SCHEDULES = {'vt', 'fb', 'wodp'}
-ORPHAN_NETWORKS = {'netflix': {213}, 'hbo-max': {49, 3186, 8304}}      # the sets arrivals.py uses (F2 / F3)
 LAG_DAYS = 14
 WINDOW = 45                     # the New card's arrival window (arrivals.WINDOW)
 MIN_OFFICIAL = 10               # fewer official arrivals of the measured month in the window: not measured (a note)
 MAX_DROP = 3.0                  # recall points below the baseline that open the issue
-UA = 'strand-discovery/1.0 (accuracy check; +https://github.com/xBOBxSAGETx/strand-discovery)'
+UA = accuracy_rules.UA
 TITLE = 'Weekly accuracy check'
 FRAME_CARDS = 12                # Popular / Top frame (accuracy_frame.py): seeded cards per kind
 FRAME_SAMPLE = 20               # card titles checked per card (precision)
@@ -116,7 +116,6 @@ def load_candidates(state_dir, today):
     f = state_dir / 'signal_candidates.json'
     if f.exists():
         return json.loads(f.read_text(encoding='utf-8'))
-    import arrivals                              # recompute what the build saw from the stored signals
     state = json.loads(gzip.decompress((state_dir / 'first_seen.json.gz').read_bytes()))
     return {'date': today, 'providers': arrivals.refresh(state, today)}
 
@@ -148,8 +147,8 @@ def precision(pages, state_dir, spec, summary, cands, n, seed, official, unknown
             kinds = str(params['with_watch_monetization_types']).split('|')
             wp = tmdb(f"/{'movie' if media == 'movie' else 'tv'}/{tid}/watch/providers").get('results', {}).get('US', {})
             on = bool({p['provider_id'] for kd in kinds for p in wp.get(kd, [])} & ids)
-            if not on and svc in ORPHAN_NETWORKS and media == 'series' and not wp:
-                on = bool(ORPHAN_NETWORKS[svc] & {x['id'] for x in tmdb(f'/tv/{tid}').get('networks', [])})
+            if not on and svc in arrivals.ORPHAN_NETWORKS and media == 'series' and not wp:
+                on = bool(arrivals.ORPHAN_NETWORKS[svc] & {x['id'] for x in tmdb(f'/tv/{tid}').get('networks', [])})
             age = (today - dt.date.fromisoformat(c['date'])).days
             urls = sorted({o[6] for o in sig.get(k, {}).get('o', []) if len(o) >= 7 and o[0] == c['date'] and o[6]})
             if on:

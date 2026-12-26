@@ -440,12 +440,6 @@ def corrections_of(card):
         return []
 
 
-def corrections(card, media):
-    """Issue #117: the tmdb ids the list adds to this card for one medium (side add): titles TMDB lacks the keyword,
-    credit or grouping for but two sources (Wikidata and the English Wikipedia) file under it."""
-    return [int(e['tmdb']) for e in corrections_of(card) if e['type'] == media and e.get('side') == 'add']
-
-
 def _split(rule):
     return [x for x in re.split(r'[|,]', str(rule or '')) if x.strip()]
 
@@ -739,9 +733,6 @@ def source_of(card):
         elif 'with_networks' in p:
             ids.append(p['with_networks'])
             parts.append(f"{tag}: network " + ' | '.join(named(f'/network/{n}') for n in p['with_networks'].split('|')))
-        elif 'with_companies' in p:
-            ids.append(p['with_companies'])
-            parts.append(f"{tag}: " + ' | '.join(named(f'/company/{c}') for c in p['with_companies'].split('|')))
         elif 'with_keywords' in p:
             ids.append(p['with_keywords'])
             parts.append(f"{tag}: kw " + ' | '.join(named(f'/keyword/{kw}') for kw in p['with_keywords'].split('|')))
@@ -1124,13 +1115,11 @@ GHOST_DAYS = 90       # a newer title may simply not have its runtime and votes 
 
 
 def clutter(card, meta):
-    """Person cards and no_extras cards (MCU, Star Wars) hold no LEGO specials or making-of pieces; a no_extras card
-    holds no documentary at all (Assembled, Legends, fan guides and other promos are all filed as one)."""
-    extras = card.get('no_extras')
-    if not extras:
+    """no_extras cards (MCU, Star Wars) hold no LEGO specials or making-of pieces, and no documentary at all (Assembled, Legends, fan guides and other promos are all filed as one)."""
+    if not card.get('no_extras'):
         return False
     name, genres = meta.get('name') or '', meta.get('_g')
-    if LEGO_SPECIAL.search(name) or (extras and 'Documentary' in (genres or [])):
+    if LEGO_SPECIAL.search(name) or 'Documentary' in (genres or []):
         return True
     return bool(MAKING_OF.search(name)) and (not genres or 'Documentary' in genres)
 
@@ -1573,7 +1562,7 @@ def main():
     # Partial rebuild (issue #77): only the listed cards are built; the rest of the site is copied from the live one.
     selected = parse_cards(os.environ.get('SD_CARDS'), spec['catalogs'])
     todo = spec['catalogs'] if selected is None else [c for c in spec['catalogs'] if c['slug'] in selected]
-    entries, row_of, restore = {}, {}, None
+    entries, restore = {}, None
     base_manifest = base_summary = None
     if selected is not None:
         # arrival (New) cards read the first_seen state restored by the workflow (cache / artifact); no state = they would

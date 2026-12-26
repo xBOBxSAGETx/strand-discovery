@@ -212,8 +212,8 @@ def per_counts(**src):
     return {s: {'rows': src.get(s, (0, 0))[0], 'accepted': src.get(s, (0, 0))[1]} for s in a.SOURCES}
 
 
-# real daily counts of run 36443937197 (2026-09-28): won 351/382, vt 349/554, wodp 64/101, fb 1483/1978, plex 108/148
-NORMAL = dict(won=(382, 351), vt=(554, 349), wodp=(101, 64), fb=(1978, 1483), plex=(148, 108))
+# real daily counts of run 36443937197 (2026-09-28): won 351/382, vt 349/554, wodp 64/101, fb 1483/1978
+NORMAL = dict(won=(382, 351), vt=(554, 349), wodp=(101, 64), fb=(1978, 1483))
 
 
 class ResolveRateAlert(unittest.TestCase):
@@ -249,9 +249,9 @@ class ResolveRateAlert(unittest.TestCase):
 
     def test_too_few_rows_no_warning(self):
         state = self.seeded()
-        warns, info = a.resolve_rate_check(state, per_counts(**{**NORMAL, 'plex': (30, 2)}), '2026-09-28')
+        warns, info = a.resolve_rate_check(state, per_counts(**{**NORMAL, 'wodp': (30, 2)}), '2026-09-28')
         self.assertEqual(warns, [])                                    # 7% of 30 rows: too few to judge
-        self.assertEqual(state['resolve_rates']['plex'][-1][0], '2026-09-27')
+        self.assertEqual(state['resolve_rates']['wodp'][-1][0], '2026-09-27')
 
     def test_parser_version_bump_restarts_baseline(self):
         state = self.seeded()
