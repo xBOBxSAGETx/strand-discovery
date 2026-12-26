@@ -60,7 +60,7 @@ class HandListData(unittest.TestCase):
         for name in build.HAND_LISTS:
             with self.subTest(list=name):
                 groups = build.load_hand_list(name)
-                if name != 'exclude':           # per-card exclusions: only the removed awards cards had any
+                if name != 'exclude':           # per-card exclusions are optional: may be empty
                     self.assertTrue(groups, f'{name}: loaded nothing')
                 self.assertEqual(validate(name, groups), [])
 

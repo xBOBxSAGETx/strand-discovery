@@ -10,7 +10,7 @@ Host A always answers 429 with Retry-After: 2; host B answers 200. Expected:
   - one stop reason recorded for A (-> ONE warning per host in arrivals_summary.json)
   - a stopped host with stored parsed data serves that data (stale fallback), like a network error
 """
-import http.server, json, os, sys, tempfile, threading, time
+import http.server, os, sys, tempfile, threading, time
 from pathlib import Path
 
 REPO = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]).resolve()

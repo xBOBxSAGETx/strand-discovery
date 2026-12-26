@@ -39,7 +39,6 @@ class PartialLogger(unittest.TestCase):
 
     def tearDown(self):
         first_seen.enumerate_catalogue, first_seen.TODAY, sys.argv[:], old = self.saved
-        sys.argv[:] = self.saved[2]
         os.environ.pop('SD_FS_ONLY', None)
         if old is not None:
             os.environ['SD_FS_ONLY'] = old

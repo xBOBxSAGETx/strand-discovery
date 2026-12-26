@@ -3,8 +3,6 @@ total-items check still counted the removed shelves, so a cut of ~50% of the ite
 catalogs that remain are compared. No network:
 
     python -m unittest tests.test_removal_guard
-
-OLD below is the control: the check as it was before #139. It refuses the cut that the new logic passes.
 """
 import os, sys, tempfile, unittest
 from pathlib import Path
@@ -15,20 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'generator'))
 import build  # noqa: E402
 
 
-def OLD(prev, counts, total, allow_removal):
-    """The check before #139, verbatim: the allow flag never reached it."""
-    if prev.get('total_items') and total < prev['total_items'] * (1 - build.DROP_LIMIT):
-        return f"GUARD: total items dropped {prev['total_items']} -> {total} (>30%)"
-    return None
-
-
 PREV = {'total_items': 1000, 'catalogs': {'keep-a': 200, 'keep-b': 200, 'cut-a': 300, 'cut-b': 300}}
 
 
 class RemovalGuard(unittest.TestCase):
-    def test_cut_over_30_percent_with_allow_is_accepted_now_and_was_refused_before(self):
+    def test_cut_over_30_percent_with_allow_is_accepted(self):
         counts = {'keep-a': 200, 'keep-b': 190}                        # total 1000 -> 390, a 61% drop that comes from the cut
-        self.assertIn('GUARD', OLD(PREV, counts, sum(counts.values()), True))        # control: old logic refuses
         self.assertIsNone(build.total_drop_problem(PREV, counts, sum(counts.values()), True))
 
     def test_same_cut_without_allow_is_still_refused(self):
