@@ -70,11 +70,8 @@ check(s2 == a.BLOCKED and hits['A'] == 2, f'A url2: BLOCKED without another requ
 s3, d3, _ = a.get_parsed(B + '/ok', 't', parse)
 check(s3 == 200 and d3 == {'len': 5} and hits['B'] == 1, f'B keeps going: {s3} {d3}')
 stopped = dict(a._stopped)
-check(list(stopped) == [A.split('//')[1]], f'one stop reason, for A only: {stopped}')
-stats = {'vt': {'posts': 0, 'errors': [f'{A}/one: HTTP {a.BLOCKED}', f'{A}/two: HTTP {a.BLOCKED}']}}
-warnings = [f'{s}: {e}' for s, st in stats.items() for e in st.get('errors', []) if f'HTTP {a.BLOCKED}' not in e]
-warnings += [f'{h}: {why}' for h, why in a._stopped.items()]
-check(len(warnings) == 1 and '429 twice' in warnings[0], f'ONE warning for the stopped host: {warnings}')
+host_a = A.split('//')[1]
+check(list(stopped) == [host_a] and '429 twice' in stopped[host_a], f'one stop reason, for A only: {stopped}')
 # a stopped host with stored parsed data: serve the stored data
 rec_p = a._record_path(A + '/three', 't')
 a._write(rec_p, {'url': A + '/three', 'parser': 't', 'v': a.PARSER_VERSION, 'status': 200, 'etag': None,
