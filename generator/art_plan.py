@@ -27,8 +27,7 @@ DOCUMENTARY = 99
 # TMDB /search/keyword ids (2026-09-28): true crime, murder, scandal, sex scandal, serial killer, sexual abuse,
 # rape, sex crime, sexual assault
 TASTE_KEYWORDS = {33722, 9826, 3692, 2943, 10714, 739, 570, 189409, 190327}
-DOC_CARDS = {'streaming-discoveryplus', 'streaming-discoveryplus-new', 'streaming-discoveryplus-top',
-             'docs-true-crime', 'docs-sports-docs', 'docs-nature-and-science', 'docs-music-and-pop-culture',
+DOC_CARDS = {'streaming-discoveryplus', 'docs-true-crime', 'docs-sports-docs', 'docs-nature-and-science', 'docs-music-and-pop-culture',
              'network-history', 'network-discovery', 'network-national-geographic', 'network-pbs', 'network-aande'}
 
 
@@ -125,7 +124,7 @@ def main():
             shape = shape.pop()
             card = {'slug': c['slug'], 'shape': shape, 'eyebrow': c['eyebrow'], 'title': c.get('art_title', c['title'])}
             logo_key = (f"streaming:{c['provider']}" if c.get('provider') else
-                        f"streaming:{c['slug'][len('streaming-'):].rsplit('-top', 1)[0]}" if c['slug'].startswith('streaming-')
+                        f"streaming:{c['slug'][len('streaming-'):]}" if c['slug'].startswith('streaming-')
                         else c['slug'] if c['slug'].startswith('network-') else None)
             if logo_key and logo_key in LOGO_SOURCES:
                 # service / network cards: the brand's own logo, never a movie still (static art can't go stale)
@@ -134,8 +133,7 @@ def main():
                             icon_provider=src.get('icon_provider'),
                             badge={'new': 'New', 'top': 'Top Rated'}.get(c.get('sort')),
                             eyebrow='Streaming' if logo_key.startswith('streaming:') else 'Network')
-                base = re.sub(r'-(new|top)$', '', c['slug'])
-                card.update({k: v for k, v in overrides.get(base, {}).items() if not k.startswith('_')})
+                card.update({k: v for k, v in overrides.get(c['slug'], {}).items() if not k.startswith('_')})
                 cards.append(card)
                 continue
             pin = pinned.get(c['slug'])
@@ -184,10 +182,6 @@ def main():
                 card['logo'] = {'kind': 'provider', 'id': int(p['with_watch_providers'].split('|')[0])}
             elif 'with_networks' in q:
                 card['logo'] = {'kind': 'network', 'id': int(q['with_networks'].split('|')[0])}
-            elif 'with_companies' in p:
-                card['logo'] = {'kind': 'company', 'id': int(p['with_companies'].split('|')[0])}
-            base = re.sub(r'-(new|top)$', '', c['slug'])   # one override covers all three variants
-            card.update(overrides.get(base, {}))
             card.update(overrides.get(c['slug'], {}))
             cards.append(card)
     finally:

@@ -94,7 +94,9 @@ class Corrections(unittest.TestCase):
         build.load_hand_list = lambda name, *a, **k: {CARD['slug']: [{**e, 'side': 'add'}, {**e, 'tmdb': 778, 'side': 'remove'},
                                                                        {**e, 'tmdb': 779, 'side': 'keep'}]}
         try:
-            self.assertEqual(build.corrections(CARD, 'movie'), [777])
+            self.assertEqual([x['tmdb'] for x in build.corrections_of(CARD)], [777, 778, 779])
+            ids = ids_of(build_card(Stub(self.pool())))
+            self.assertEqual([i for i in ids if i in ('tmdb:777', 'tmdb:778', 'tmdb:779')], ['tmdb:777'])
         finally:
             build.load_hand_list = real
 

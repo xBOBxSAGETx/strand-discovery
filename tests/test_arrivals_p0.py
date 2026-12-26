@@ -110,8 +110,6 @@ class NewYear(unittest.TestCase):
         self.assertEqual(self.dates(['January 4, 2027 - Second Tide'], 2026, 12), [('Second Tide', '2027-01-04')])
 
     def test_feed_posts_published_across_new_year(self):
-        self.assertEqual(a._plex_month({'title': 'New on Plex in December', 'pub': dt.date(2027, 1, 2)}), (2026, 12))
-        self.assertEqual(a._plex_month({'title': 'New on Plex in January', 'pub': dt.date(2026, 12, 29)}), (2027, 1))
         rows = a._won_item_rows({'title': 'What Netflix adds for January 1st', 'pub': dt.date(2026, 12, 30),
                                  'link': 'u', 'content': '<p>Full list of new releases</p><ul><li>New Harbor</li></ul>'})
         self.assertEqual([r['date'] for r in rows], ['2027-01-01'])

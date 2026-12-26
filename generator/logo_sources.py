@@ -16,9 +16,7 @@ import art, art_logo, build  # noqa: E402
 HERE = Path(__file__).resolve().parent
 MIN_WIDTH = 500           # below this a logo is flagged as low-res (it is drawn ~770 px wide on the card)
 ALIASES = {'Apple TV': ['Apple TV+', 'Apple TV'], 'HBO Max': ['HBO Max', 'Max'], 'Prime Video': ['Prime Video', 'Amazon Prime Video'],
-           'Starz': ['STARZ', 'Starz'], 'Discovery+': ['discovery+', 'Discovery+'], 'Rakuten Viki': ['Viki', 'Rakuten Viki'],
-           'The Roku Channel': ['The Roku Channel', 'Roku Channel'], 'Criterion Channel': ['The Criterion Channel', 'Criterion Channel'],
-           'AMC+': ['AMC+'], 'Netflix Kids': ['Netflix Kids'], 'Pluto TV': ['Pluto TV'], 'Acorn TV': ['Acorn TV']}
+           'Starz': ['STARZ', 'Starz'], 'Discovery+': ['discovery+', 'Discovery+'], 'AMC+': ['AMC+']}
 
 
 def norm(s):

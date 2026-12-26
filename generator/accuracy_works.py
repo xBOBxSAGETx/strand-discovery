@@ -176,10 +176,6 @@ def parse_lookup(rows, props):
     return out
 
 
-def company_ids(card):
-    return {int(x) for x in str(card['movie']['with_companies']).split('|') if x}
-
-
 def keyword_ids(card, media):
     return {int(x) for x in str(card.get(media, {}).get('with_keywords', '')).split('|') if x}
 

@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT / 'generator'))
 import build, watch  # noqa: E402
 
 SPEC = watch.load_spec()
-SLUGS = [c['slug'] for c in SPEC['catalogs']]
 
 
 class Net:
@@ -155,7 +154,7 @@ class WatchTests(unittest.TestCase):
 
     def test_a_failed_source_changes_nothing_and_is_reported(self):
         state = baseline(self.net, self.tmdb)
-        self.net.force[watch.FEED_URLS['plex']] = (503, {}, b'')
+        self.net.force[watch.FEED_URLS['vt']] = (503, {}, b'')
         res = self.run_again(state)
         self.assertEqual(res['cards'], [])
         self.assertEqual(len(res['errors']), 1)

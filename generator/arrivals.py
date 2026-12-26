@@ -12,7 +12,6 @@ snapshots) needs 14 days of history. These sources publish the dates directly:
   wodp  whatsondisneyplus.com monthly "What's Coming To Disney+ (US) / Hulu / HBO Max In <Month>": daily = its feed +
         the automatic catch-up; backfill = its post sitemaps
   fb    Film-Book streaming-schedule category feed -> each post (robots Crawl-delay 5 s)
-  plex  plex.tv blog "New on Plex in <Month>" (month precision)
 Politeness: identifiable User-Agent, <= 1 request/s per host (Crawl-delay honoured), on-disk HTTP cache with ETag /
 Last-Modified conditional GET (cache/http/arrivals-v2: validators + parsed rows only, never page text). Only title /
 date / service / TMDB id / source URL are kept - never the sources' text; nothing is republished except TMDB ids and
@@ -170,7 +169,7 @@ def get_parsed(url, parser, parse, max_age=LISTING_MAX_AGE):
                 _stopped[host] = f'HTTP {e.code} twice (after honouring Retry-After): stopped for this run'
                 fetch_stats['errors'] += 1
                 return _blocked(rec, usable)
-            return _http_error(e, host, rec, rec_p, usable)
+            return _http_error(e, rec, rec_p, usable)
         except Exception:                          # network error: the stored parsed data beats nothing
             _last[host] = time.time()
             fetch_stats['errors'] += 1
@@ -194,7 +193,7 @@ def _blocked(rec, usable):
     return BLOCKED, None, False
 
 
-def _http_error(e, host, rec, rec_p, usable):
+def _http_error(e, rec, rec_p, usable):
     if e.code == 304 and usable:
         fetch_stats['not_modified'] += 1
         rec['fetched'] = time.time()
@@ -1003,54 +1002,6 @@ def src_fb(months, backfill, stats):
     return rows
 
 
-def _plex_month(it):
-    m = re.match(r'new on plex in (\w+)', it['title'], re.I)
-    if not m or m.group(1).lower() not in MONTHS or not it['pub']:
-        return None
-    mon = MONTHS[m.group(1).lower()]
-    return near_year(it['pub'].year, it['pub'].month, mon), mon
-
-
-def _plex_rows(text, year, mon, link):
-    return dated_rows(text_lines(text), 'plex', year, mon, 'plex', link, start=r'^##h\d new on plex in',
-                      stop=r'^##h\d', default_date=(dt.date(year, mon, 1), 'month'))
-
-
-def plex_feed(xml):
-    """Parser: the Plex blog feed -> items; a "New on Plex in <Month>" item carries its parsed rows when the feed
-    holds the post (rows None = fetch the post page)."""
-    out = []
-    for it in feed_items(xml):
-        ym = _plex_month(it)
-        out.append({'title': it['title'], 'link': it['link'], 'pub': it['pub'].isoformat() if it['pub'] else None,
-                    'rows': _plex_rows(it['content'], *ym, it['link']) if ym and it['content'] else None})
-    return out
-
-
-def src_plex(months, backfill, stats):
-    rows, posts, errs, notes = [], 0, [], []
-    st, data, _ = get_parsed('https://www.plex.tv/blog/feed/', 'plex-feed', plex_feed)
-    items = _dates(data) if st == 200 else []
-    if st != 200:
-        errs.append(f'feed HTTP {st}')
-    for it in items:
-        m = re.match(r'new on plex in (\w+)', it['title'], re.I)
-        if not m or m.group(1).lower() not in months:
-            continue
-        year, mon = _plex_month(it)
-        r = it['rows']
-        if r is None:                                   # the feed did not carry the post: its page
-            s, r, _ = get_parsed(it['link'], 'plex-post', lambda t, year=year, mon=mon, link=it['link']:
-                                 _plex_rows(t, year, mon, link), max_age=72)
-            r = r if s == 200 else []
-        posts += 1
-        if not r:
-            notes.append(f"{it['link']}: 0 rows")
-        rows += r
-    stats['plex'] = {'posts': posts, 'items': len(items), 'errors': errs, 'notes': notes}
-    return rows
-
-
 def prune_http_cache(days=120):
     """Drop records not fetched for `days` (the durable cache is saved every run; posts that old are unused)."""
     cut = time.time() - days * 86400
@@ -1073,7 +1024,7 @@ def in_window(year, mon):
     return not lo or (lo - dt.timedelta(days=31) <= first <= hi)
 
 
-SOURCES = {'won': src_won, 'vt': src_vt, 'wodp': src_wodp, 'fb': src_fb, 'plex': src_plex}
+SOURCES = {'won': src_won, 'vt': src_vt, 'wodp': src_wodp, 'fb': src_fb}
 
 
 # ---------------------------------------------------------------- TMDB resolution ---------------------------------
@@ -1491,8 +1442,8 @@ def write_candidates(state, state_dir, today, present=None):
 # ---------------------------------------------------------------- resolve-rate alert ------------------------------
 # A source whose rows suddenly resolve to TMDB far less often than usual has most likely changed its page format (the
 # parser now reads junk titles). Rate = accepted / rows (parse_stats.csv resolved_pct). Measured on every run with
-# arrivals, 2026-09-28 (daily + backfill, PARSER_VERSION 3-5): won 90-92%, vt 62-73%, wodp 63-73%, fb 68-78%,
-# plex 72-73% - at most 11 points of spread per source. A drop of 25+ points below the baseline is > 2x that spread.
+# arrivals, 2026-09-28 (daily + backfill, PARSER_VERSION 3-5): won 90-92%, vt 62-73%, wodp 63-73%, fb 68-78% -
+# at most 11 points of spread per source. A drop of 25+ points below the baseline is > 2x that spread.
 # 40 rows: the binomial noise at p ~0.65 is ~7.5 points, so 25 points is > 3 sigma (smallest daily source: 101 rows).
 RESOLVE_DROP = 0.25             # warn when today's rate < baseline - 25 points
 RESOLVE_MIN_ROWS = 40           # fewer rows: not measured, not recorded
@@ -1610,10 +1561,8 @@ def main():
     except Exception as e:
         rate_warn, rate_info = [], {'error': f'{type(e).__name__}: {str(e)[:200]}'}
     if state is not None:
-        tmp = STATE_DIR / 'first_seen.json.gz.tmp'
-        with gzip.open(tmp, 'wt', encoding='utf-8') as fh:
-            json.dump(state, fh, separators=(',', ':'))
-        tmp.replace(STATE_DIR / 'first_seen.json.gz')   # never a half-written state
+        import first_seen                               # here, not at the top: first_seen.py runs as a script
+        first_seen.save_state(STATE_DIR, state)         # never a half-written state
         (STATE_DIR / 'signal_candidates.json').write_text(json.dumps({'date': today, 'providers': cands},
                                                                      separators=(',', ':')), encoding='utf-8')
     # today's merged signals, in the shape of the accuracy re-score (services -> key -> record)

@@ -34,11 +34,11 @@ import datetime as dt, random, time
 
 import accuracy_frame as af
 import accuracy_corrections as ac
+from arrivals import ORPHAN_NETWORKS   # F2 / F3
 
 WINDOW = 45                        # the New card's arrival window (arrivals.WINDOW)
 TRUTH_K = 40                       # truth titles per medium (two TMDB pages)
 PRECISION_N = 20                   # card titles checked per card
-ORPHAN_NETWORKS = {'netflix': {213}, 'hbo-max': {49, 3186, 8304}}      # arrivals.py F2 / F3 (as accuracy_check.ORPHAN_NETWORKS)
 DETAIL = 'watch/providers,keywords,release_dates'
 
 

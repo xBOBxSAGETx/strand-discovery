@@ -208,7 +208,6 @@ def shade_for_text(base, card):
 def render(card):
     """Returns (path, log dict, list of failed checks)."""
     size = SIZES[card['shape']]
-    w, h = size
     fails, log = [], {'slug': card['slug'], 'shape': card['shape']}
     bg_path = background_path(card['bg']) if card.get('bg') else None
     if bg_path:

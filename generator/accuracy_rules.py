@@ -61,8 +61,6 @@ NETWORKS = {
     174: ['Q294660'],          # AMC
     88: ['Q651228'],           # FX
     4: ['Q191472', 'Q9531'],   # BBC One + the BBC itself (Wikidata's usual broadcaster for BBC shows)
-    2552: ['Q62446736'],       # Apple TV (Apple TV+)
-    213: ['Q907311'],          # Netflix
     67: ['Q23589'],            # Showtime
     80: ['Q379052'],           # Adult Swim
     47: ['Q131439'],           # Comedy Central
@@ -73,14 +71,10 @@ NETWORKS = {
     64: ['Q43404'],            # Discovery Channel
     43: ['Q157118'],           # National Geographic
     129: ['Q277561'],          # A&E
-    453: ['Q1630304', 'Q108409114'],   # Hulu + FX on Hulu
-    1024: ['Q4740856'],        # Amazon Prime Video
     3353: None,                # Peacock: no Wikidata item used as an original broadcaster was found
     3186: ['Q65359104'],       # HBO Max
-    4330: ['Q27903045'],       # Paramount+
     14: ['Q215616'],           # PBS
     33: ['Q43359'],            # MTV
-    318: ['Q2422698'],         # Starz
     71: ['Q212252'],           # The CW
 }
 
@@ -239,7 +233,7 @@ def wikidata(query):
     _WD['fails'] += 1
     _WD['last'] = time.time()
     print(f'  wikidata gave up ({why}) after {round(time.time() - start)} s, {_WD["fails"]} in a row: {query[:60]!r}', flush=True)
-    raise RuntimeError(f'Wikidata {why}' if why.startswith('HTTP') else f'Wikidata {why}')
+    raise RuntimeError(f'Wikidata {why}')
 
 
 def _values(qs):
@@ -297,7 +291,7 @@ def parse_truth(rows, media, today):
     return [f"{media}:{r['id']}" for r in rows if not ((r.get('d') or '')[:10] > today)]
 
 
-def judge_query(kind, media, ids, qs):
+def judge_query(kind, media, ids):
     """One row per TMDB id: how many statements its item has (broadcasters P449 / genres+types P31,P136) and whether one
     of them is (a subclass of) the classes."""
     p = 'P4947' if media == 'movie' else 'P4983'
@@ -450,10 +444,10 @@ def measure_rules(kind, cards, spec, order_of, tmdb, sparql, today, n_sample, se
                 if kind == 'network':
                     qs = network_qs(card) + JUDGE_ALSO.get(card['network_id'], [])
                     if ids and qs:
-                        jr = ask(slug, judge_query(kind, media, ids, qs))
+                        jr = ask(slug, judge_query(kind, media, ids))
                         judge.update(parse_judge(jr, media, qs) if jr is not None else {})
                 elif ids:
-                    judge.update(parse_judge_classes(sparql(judge_query(kind, media, ids, STANDUP_CLASSES)), media, closure()))
+                    judge.update(parse_judge_classes(sparql(judge_query(kind, media, ids)), media, closure()))
         for k in sample:
             media, tid = k.split(':')
             f = detail(media, int(tid))
