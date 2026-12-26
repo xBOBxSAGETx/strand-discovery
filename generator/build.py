@@ -1194,14 +1194,18 @@ def bundled_ids(card, media):
     return _names[key]
 
 
-def from_bundle(card, meta):
+def from_bundle(card, meta, adds=None):
     """True = leave the title off. Kept despite being on the bundled service: the brand's own titles, G / PG / TV-PG and
-    younger (the service's own family library: Home Alone, Ice Age), and the card's hand-kept ids and hand additions."""
+    younger (the service's own family library: Home Alone, Ice Age), and the card's hand-kept ids and hand additions.
+    adds = the hand additions as (type, 'tmdb:N') keys, so a caller looping over titles reads the list only once."""
     if not card.get('bundle'):
         return False
     media, tid = _ident(meta)
-    keep = card['bundle'].get('keep', []) + [e for e in corrections_of(card) if e.get('side') == 'add']
-    if tid not in bundled_ids(card, media) or any((e['type'], int(e['tmdb'])) == (media, tid) for e in keep):
+    if adds is None:
+        adds = {(e['type'], f"tmdb:{int(e['tmdb'])}") for e in corrections_of(card) if e.get('side') == 'add'}
+    keep = card['bundle'].get('keep', [])
+    if (tid not in bundled_ids(card, media) or (media, f'tmdb:{tid}') in adds
+            or any((e['type'], int(e['tmdb'])) == (media, tid) for e in keep)):
         return False
     certs = set(us_ratings(media, tid))
     return not (certs and certs <= KIDS_RATINGS)
@@ -1317,7 +1321,7 @@ def build_one(card, dflt):
     if len(metas) < n:
         skipped.append(f'rating rule removed {n - len(metas)}')
     n = len(metas)
-    metas = [m for m in metas if not from_bundle(card, m)]
+    metas = [m for m in metas if not from_bundle(card, m, adds)]
     if len(metas) < n:
         skipped.append(f'bundle rule removed {n - len(metas)}')
     n = len(metas)
