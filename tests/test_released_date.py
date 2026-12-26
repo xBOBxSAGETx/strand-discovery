@@ -5,6 +5,7 @@
 """
 import json, os, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 os.environ.setdefault('TMDB_API_KEY', 'unused-in-tests')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'generator'))
@@ -12,6 +13,14 @@ import build  # noqa: E402
 
 
 class ReleasedDate(unittest.TestCase):
+    def setUp(self):
+        # No test here may reach TMDB (an AssertionError is not swallowed like tmdb()'s RuntimeError), and none
+        # may depend on rows another test module left in build._keys. Both are restored after each test.
+        for p in (mock.patch.object(build, 'tmdb', side_effect=AssertionError('live TMDB call')),
+                  mock.patch.dict(build._keys, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+
     def test_preview_has_released_and_keeps_release_info(self):
         m = build.preview({'id': 1, 'title': 'A', 'release_date': '2024-05-17'}, 'movie')
         self.assertEqual(m['released'], '2024-05-17T00:00:00.000Z')
@@ -26,7 +35,8 @@ class ReleasedDate(unittest.TestCase):
         old = {'p': {'id': 'tmdb:77', 'type': 'movie', 'name': 'Old', 'releaseInfo': '2020', '_g': []}, 'd': '2020-03-04'}
         build._stable['movie:77'] = old
         try:
-            m = build.details_preview('movie', 77)       # cached: must not call TMDB (the key is a dummy)
+            with mock.patch.object(build, 'RATING_BACKFILL_MAX', 0):    # backfill cap spent: no rating refetch
+                m = build.details_preview('movie', 77)       # cached: must not call TMDB
         finally:
             build._stable.pop('movie:77', None)
         self.assertEqual(m['released'], '2020-03-04T00:00:00.000Z')
@@ -44,7 +54,7 @@ class ReleasedDate(unittest.TestCase):
         build._stable['movie:78'] = self._old(78)
         build._keys[('movie', 78)] = {'pop': 1, 'vote': 6.66, 'votes': 400, 'date': '2020-03-04'}
         try:
-            m = build.details_preview('movie', 78)       # no TMDB call: the key is a dummy
+            m = build.details_preview('movie', 78)       # no TMDB call
         finally:
             build._stable.pop('movie:78', None)
             build._keys.pop(('movie', 78), None)

@@ -30,7 +30,7 @@ class SlicedNoFirstSeen(unittest.TestCase):
         build.discover = lambda card, media, depth, dflt: [dict(m) for m in RELEASE]
         build.details_preview = lambda media, tid: {'id': f'tmdb:{tid}', 'type': media, 'name': f'Sig{tid}', 'poster': 'p'}
         try:
-            return build.first_seen_mode(CARD), build.build_one(CARD, {'depth': {'new': 8}, **DFLT})
+            return build.first_seen_mode(CARD), build.build_one(CARD, {**DFLT, 'depth': {**DFLT['depth'], 'new': 8}})
         finally:
             build.FS_SUMMARY, build.FS_CANDIDATES, build.SIGNALS, build.discover, build.details_preview = saved
 
@@ -40,6 +40,7 @@ class SlicedNoFirstSeen(unittest.TestCase):
         ids = [m['id'] for m in metas]
         self.assertEqual({i for i in ids if i.startswith('tmdb:1')} & {m['id'] for m in DRIFT}, set())  # no drift
         self.assertEqual(len([i for i in ids if i.startswith('tmdb:') and int(i[5:]) < 10]), 6)          # all signals
+        self.assertEqual(len(ids), 8)                                                  # depth.new cap: 6 signals + 2 of 3
         self.assertIn('0 first seen', note)
 
     def test_unsliced_still_first_seen(self):                         # control: the non-sliced path is unchanged

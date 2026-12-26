@@ -20,9 +20,14 @@ BY_SLUG = {c['slug']: c for c in CARDS}
 
 class PlanRules(unittest.TestCase):
     def test_one_field_colour_source_per_brand(self):
-        for c in CARDS:
-            if c['slug'].startswith('network-') and f"streaming-{c['slug'][8:]}" in BY_SLUG:
-                self.assertEqual(c['icon_provider'], BY_SLUG[f"streaming-{c['slug'][8:]}"]['icon_provider'], c['slug'])
+        # synthetic cards: no shipped network card shares a title with a streaming card today
+        card = lambda title, eyebrow, icon, **kw: {'title': title, 'eyebrow': eyebrow, 'icon_provider': icon, **kw}
+        _, network, photo, lone = art_plan.apply_rules([
+            card('Brand', 'Streaming', 8, style='logo'), card('Brand', 'Network', 99, style='logo'),
+            card('Brand', 'Studio', 77), card('Other', 'Network', 55, style='logo')])
+        self.assertEqual(network['icon_provider'], 8)       # same brand: the streaming card's colour source
+        self.assertEqual(photo['icon_provider'], 77)        # not a logo card: untouched
+        self.assertEqual(lone['icon_provider'], 55)         # no streaming twin: untouched
         self.assertTrue(BY_SLUG['streaming-netflix']['icon_provider'])
 
 @unittest.skipIf(art is None, 'Pillow not installed')
