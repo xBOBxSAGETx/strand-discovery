@@ -7,7 +7,7 @@ only: a local 127.0.0.1 server stands in for the sites; TMDB is never called.
 Fake Vital Thrills: 30 in-window monthly posts (10 services x Aug/Sep/Oct 2026) + out-of-window posts in 2 post
 sitemaps; its tag feed carries 3 of them. Fake whatsondisneyplus: 9 in-window posts (3 services x 3 months), feed 1.
 Each simulated day is a separate process (this file with --runner) over the SAME state dir, like the daily workflow.
-  run 1 (09-28) VT answers 429 (Retry-After: 1) after 8 posts -> breaker stops VT; step exits 0; 8 VT posts done
+  run 1 (09-28) VT answers 429 (Retry-After: 0) after 8 posts -> breaker stops VT; step exits 0; 8 VT posts done
                 (3 feed + 5 catch-up) persisted in the first_seen state with their signals; no VT health warning
   run 2 (09-29) HTTP cache DELETED first (progress must come from the first_seen state): resumes, 20 new posts,
                 0 requests for the 5 posts the catch-up read in run 1; wodp (done in run 1) makes 0 requests
@@ -25,11 +25,13 @@ Also: health.py (dry run) prints the progress lines and writes them to the step 
 
 The runner (one simulated daily run, child process) patches: urlopen (the real hosts are rewritten to the fake
 server; any other host = AssertionError, never sent), TMDB resolution + presence (deterministic fakes), SOURCES =
-vt + wodp only, per-host delays 0.05 s. Everything else - get_parsed, the circuit breaker, src_vt / src_wodp,
+vt + wodp only, per-host delays 0. Everything else - get_parsed, the circuit breaker, src_vt / src_wodp,
 catchup, merge, refresh, the state write - is the real code.
 """
 import gzip, hashlib, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unittest
+import email.message, urllib.error
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 GEN = REPO / 'generator'
@@ -57,8 +59,8 @@ def _runner():
         raise AssertionError(f'unexpected host (not sent): {url}')
 
     urllib.request.urlopen = fake_open
-    a.DELAY = {'film-book.com': 0.05, 'vitalthrills.com': 0.05}
-    a.DEFAULT_DELAY = 0.05
+    a.DELAY = {'film-book.com': 0, 'vitalthrills.com': 0}
+    a.DEFAULT_DELAY = 0
     a.SOURCES = {'vt': a.src_vt, 'wodp': a.src_wodp}
     a.CATCHUP_MAX = dict(a.CATCHUP_MAX)
     if os.environ.get('FAKE_PARSER_VERSION'):
@@ -130,7 +132,7 @@ class H(http.server.BaseHTTPRequestHandler):
             real = 'https://www.vitalthrills.com'
             slug = path.strip('/')
             if CTRL['vt_ok_posts'] is not None and CTRL['vt_posts_ok'] >= CTRL['vt_ok_posts']:
-                code, headers = 429, {'Retry-After': '1'}
+                code, headers = 429, {'Retry-After': '0'}
             elif path == '/sitemap_index.xml':
                 code, body = 200, ('<?xml version="1.0"?><sitemapindex>'
                                    f'<sitemap><loc>{real}/post-sitemap.xml</loc></sitemap>'
@@ -445,6 +447,65 @@ class CatchupFakeServerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='sd-catchup-') as tmp:
             problems = harness(Path(tmp) / 'work', verbose=bool(os.environ.get('SD_TEST_VERBOSE')))
         self.assertEqual(problems, [], 'catch-up fake-server checks failed (SD_TEST_VERBOSE=1 prints every check)')
+
+
+class RetryAfterTest(unittest.TestCase):
+    """get_parsed's 429 handling, in process: urlopen and time.sleep are mocked, nothing waits or is sent."""
+
+    URL = 'https://retry.invalid/feed/'
+
+    def setUp(self):
+        if str(GEN) not in sys.path:
+            sys.path.insert(0, str(GEN))
+        import arrivals
+        self.a = arrivals
+        tmp = tempfile.TemporaryDirectory(prefix='sd-retry-')
+        self.addCleanup(tmp.cleanup)
+        # politeness delays are 0 so that the only sleep left is the Retry-After one
+        self.patches = [mock.patch.object(arrivals, 'HTTP_CACHE', Path(tmp.name)),
+                        mock.patch.object(arrivals, 'DELAY', {}),
+                        mock.patch.object(arrivals, 'DEFAULT_DELAY', 0),
+                        mock.patch.dict(arrivals._stopped, clear=True),
+                        mock.patch.dict(arrivals._last, clear=True),
+                        mock.patch.dict(arrivals.fetch_stats)]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in reversed(self.patches):
+            p.stop()
+
+    def check_429_twice(self, retry_after, slept):
+        headers = email.message.Message()
+        if retry_after is not None:
+            headers['Retry-After'] = retry_after
+        err = urllib.error.HTTPError(self.URL, 429, 'Too Many Requests', headers, None)
+        with mock.patch.object(self.a.time, 'sleep') as sleep, \
+                mock.patch.object(self.a.urllib.request, 'urlopen', side_effect=err) as urlopen:
+            got = self.a.get_parsed(self.URL, 'test', str)
+            self.assertEqual(sleep.call_args_list, [mock.call(slept)])
+            self.assertEqual(urlopen.call_count, 2)
+            self.assertEqual(got, (self.a.BLOCKED, None, False))
+            self.assertIn('HTTP 429 twice', self.a._stopped['retry.invalid'])
+            # the stopped host gets no further request
+            self.assertEqual(self.a.get_parsed(self.URL, 'test', str), (self.a.BLOCKED, None, False))
+            self.assertEqual(urlopen.call_count, 2)
+
+    def test_seconds_are_honoured(self):
+        self.check_429_twice('7', 7)
+
+    def test_long_wait_is_capped(self):
+        self.assertEqual(self.a.RETRY_AFTER_MAX, 60)
+        self.check_429_twice('999', 60)
+
+    def test_zero(self):
+        self.check_429_twice('0', 0)
+
+    def test_missing_header(self):
+        self.check_429_twice(None, 60)
+
+    def test_http_date(self):
+        self.check_429_twice('Fri, 25 Sep 2026 10:00:00 GMT', 60)
 
 
 if __name__ == '__main__':
